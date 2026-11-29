@@ -32,7 +32,8 @@ client.urgent           $error    $surface  $error  $error    $error
 client.background       $surface
 
 # ---- apps ----
-bindsym $mod+Return exec --no-startup-id qterminal
+# qt6ct palette: dark splitters, primary-coloured frame on the active split
+bindsym $mod+Return exec --no-startup-id env QT_QPA_PLATFORMTHEME=qt6ct qterminal
 bindsym $mod+r exec --no-startup-id sh -c '[ -x ~/.config/rofi/launchers/launcher.sh ] && ~/.config/rofi/launchers/launcher.sh || rofi -show drun'
 bindsym $mod+Tab exec --no-startup-id sh -c '[ -x ~/.config/rofi/launchers/window-switcher.sh ] && ~/.config/rofi/launchers/window-switcher.sh || rofi -show window'
 bindsym $mod+w exec --no-startup-id firefox-esr

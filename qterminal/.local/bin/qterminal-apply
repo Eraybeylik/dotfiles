@@ -21,5 +21,15 @@ set_key ScrollbarPosition 0
 set_key HistoryLimited true
 set_key HistoryLimitedTo 20000
 set_key showTerminalSizeHint false
-set_key highlightCurrentTerminal false  # no loud frame around the active split
-echo "qterminal.ini patched"
+set_key highlightCurrentTerminal true   # frame the active split (palette below makes it the only visible one)
+
+# Qt palette for qterminal only (i3 launches it with QT_QPA_PLATFORMTHEME=qt6ct): dark splitters, primary-coloured active frame.
+qt6="$HOME/.config/qt6ct/qt6ct.conf"
+if [ -f "$qt6" ]; then
+  cp -n "$qt6" "$qt6.kali-backup"
+  sed -i "s|^color_scheme_path=.*|color_scheme_path=$HOME/.config/qt6ct/colors/matugen.conf|" "$qt6"
+else
+  mkdir -p "$(dirname "$qt6")"
+  printf '[Appearance]\ncustom_palette=true\ncolor_scheme_path=%s\nstyle=Fusion\n' "$HOME/.config/qt6ct/colors/matugen.conf" > "$qt6"
+fi
+echo "qterminal.ini + qt6ct palette patched"
