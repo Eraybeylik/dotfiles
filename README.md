@@ -245,6 +245,23 @@ wallpaper ──▶ matugen ──▶ GTK 3/4 · Kitty · Rofi · Waybar · sway
 
 Colors land as Hyprland Lua variables too (`hyprland/.config/hypr/matugen/colors.lua`), so window borders, shadows, and glow follow the palette without a reload.
 
+## 🐉 Kali VM (i3)
+
+The same look on a Kali VM (virt-manager / QEMU, Spice): sharp 1px borders, gaps, translucent terminal, thin bar. Packages: `i3`, `polybar`, `picom`, `rofi`, `feh`, `dunst`, `qterminal`, `spice-vdagent`, `starship`, `eza`, `bat`, `fzf`, `zoxide`, `atuin`, `direnv`, `fd-find`, GeistMono Nerd Font.
+
+```bash
+git clone --depth 1 --filter=blob:none --sparse https://github.com/Eraybeylik/dotfiles.git ~/.dotfiles
+cd ~/.dotfiles && git sparse-checkout set i3 polybar picom rofi qterminal zsh starship
+mv ~/.zshrc ~/.zshrc.bak && stow i3 polybar picom rofi qterminal zsh starship
+mkdir -p ~/.local/bin && ln -s /usr/bin/batcat ~/.local/bin/bat && ln -s /usr/bin/fdfind ~/.local/bin/fd
+qterminal            # run once, close, then:  qterminal-apply
+```
+
+Notes:
+- `Super+Enter` opens QTerminal (its native shortcuts: `Ctrl+Shift+D` split below, `Ctrl+Shift+R` split right, `Ctrl+Shift+T` tab). It beat kitty in the VM: no 3D means software OpenGL, which doubled typing latency (32 vs 16 ms at 1080p). `kitty/kali.conf` and `kitty-vm` stay for a VM with real virgl.
+- The VM boots at 1280x800: i3 forces 1920x1080 and re-sets the wallpaper afterwards. To fix it at the source, add `<resolution x='1920' y='1080'/>` inside the `<video><model type='virtio'>` block of the libvirt XML and do a full shutdown/start.
+- `i3-msg reload` does not re-run `exec_always`; use `restart`.
+
 ## 🙏 Credits
 
 Some ideas here were ported from other projects and adapted to this stack (own Lua/bash implementations, not copied code):
