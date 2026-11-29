@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Patch ~/.config/qterminal.org/qterminal.ini with the desktop look.
+# The ini is runtime state (qterminal rewrites it on exit), so it is patched, not stowed.
+# Close every qterminal window first, otherwise it overwrites the patch on exit.
+set -euo pipefail
+ini="$HOME/.config/qterminal.org/qterminal.ini"
+[ -f "$ini" ] || { echo "run qterminal once first ($ini missing)"; exit 1; }
+if pgrep -x qterminal >/dev/null; then echo "close all qterminal windows first"; exit 1; fi
+
+set_key() {  # key value
+  if grep -q "^$1=" "$ini"; then sed -i "s|^$1=.*|$1=$2|" "$ini"
+  else sed -i "/^\[General\]/a $1=$2" "$ini"; fi
+}
+set_key colorScheme Matugen
+set_key fontFamily "GeistMono Nerd Font"
+set_key fontSize 12
+set_key TerminalTransparency 45     # percent see-through (needs picom)
+set_key TerminalMargin 12
+set_key MenuVisible false           # Ctrl+Shift+M toggles it
+set_key ScrollbarPosition 0
+set_key HistoryLimited true
+set_key HistoryLimitedTo 20000
+set_key showTerminalSizeHint false
+echo "qterminal.ini patched"
