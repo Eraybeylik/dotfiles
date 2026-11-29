@@ -1,0 +1,114 @@
+# i3 config - mirrors the Hyprland desktop: sharp 1px borders, gaps, glass bar.
+# Mod = Super (Mod4). If the host (virt-manager) steals Super, change to Mod1 (Alt).
+set $mod Mod4
+
+font pango:GeistMono Nerd Font 10
+floating_modifier $mod
+
+# ---- palette (static copy of the matugen colours) ----
+set $primary  #bcc2ff
+set $surface  #1e223e
+set $text     #e4e1e9
+set $outline  #46464f
+set $dim      #918f9a
+set $error    #ffb4ab
+
+# ---- look: no titlebars, 1px borders, gaps ----
+default_border pixel 1
+default_floating_border pixel 1
+hide_edge_borders none
+gaps inner 10
+gaps outer 6
+smart_gaps on
+smart_borders on
+focus_follows_mouse yes
+workspace_auto_back_and_forth yes
+
+#                       border    bg        text    indicator child_border
+client.focused          $primary  $surface  $text   $primary  $primary
+client.focused_inactive $outline  $surface  $dim    $outline  $outline
+client.unfocused        $outline  $surface  $dim    $outline  $outline
+client.urgent           $error    $surface  $error  $error    $error
+client.background       $surface
+
+# ---- apps ----
+bindsym $mod+Return exec --no-startup-id kitty
+bindsym $mod+r exec --no-startup-id sh -c '[ -x ~/.config/rofi/launchers/launcher.sh ] && ~/.config/rofi/launchers/launcher.sh || rofi -show drun'
+bindsym $mod+Tab exec --no-startup-id sh -c '[ -x ~/.config/rofi/launchers/window-switcher.sh ] && ~/.config/rofi/launchers/window-switcher.sh || rofi -show window'
+bindsym $mod+w exec --no-startup-id firefox-esr
+bindsym $mod+e exec --no-startup-id thunar
+
+# ---- windows ----
+bindsym $mod+q kill
+bindsym $mod+f floating toggle
+bindsym $mod+Shift+f fullscreen toggle
+
+bindsym $mod+Left  focus left
+bindsym $mod+Down  focus down
+bindsym $mod+Up    focus up
+bindsym $mod+Right focus right
+bindsym $mod+Shift+Left  move left
+bindsym $mod+Shift+Down  move down
+bindsym $mod+Shift+Up    move up
+bindsym $mod+Shift+Right move right
+
+# next window opens below (v) / to the right (b)
+bindsym $mod+v split v
+bindsym $mod+b split h
+bindsym $mod+t layout tabbed
+bindsym $mod+s layout toggle split
+
+# ---- workspaces ----
+bindsym $mod+1 workspace number 1
+bindsym $mod+2 workspace number 2
+bindsym $mod+3 workspace number 3
+bindsym $mod+4 workspace number 4
+bindsym $mod+5 workspace number 5
+bindsym $mod+6 workspace number 6
+bindsym $mod+7 workspace number 7
+bindsym $mod+8 workspace number 8
+bindsym $mod+9 workspace number 9
+bindsym $mod+0 workspace number 10
+bindsym $mod+Shift+1 move container to workspace number 1
+bindsym $mod+Shift+2 move container to workspace number 2
+bindsym $mod+Shift+3 move container to workspace number 3
+bindsym $mod+Shift+4 move container to workspace number 4
+bindsym $mod+Shift+5 move container to workspace number 5
+bindsym $mod+Shift+6 move container to workspace number 6
+bindsym $mod+Shift+7 move container to workspace number 7
+bindsym $mod+Shift+8 move container to workspace number 8
+bindsym $mod+Shift+9 move container to workspace number 9
+bindsym $mod+Shift+0 move container to workspace number 10
+
+# ---- session ----
+bindsym $mod+Shift+c reload
+bindsym $mod+Shift+r restart
+bindsym $mod+Shift+e exec --no-startup-id i3-nagbar -t warning -m 'Exit i3?' -B 'Yes, exit' 'i3-msg exit'
+
+mode "resize" {
+    bindsym Left  resize shrink width 40 px or 4 ppt
+    bindsym Right resize grow width 40 px or 4 ppt
+    bindsym Up    resize shrink height 40 px or 4 ppt
+    bindsym Down  resize grow height 40 px or 4 ppt
+    bindsym Escape mode "default"
+    bindsym Return mode "default"
+}
+bindsym $mod+Ctrl+r mode "resize"
+
+# ---- media keys (harmless if the VM has no audio) ----
+bindsym XF86AudioRaiseVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ +5%
+bindsym XF86AudioLowerVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ -5%
+bindsym XF86AudioMute exec --no-startup-id pactl set-sink-mute @DEFAULT_SINK@ toggle
+
+# ---- window rules ----
+for_window [class="Pavucontrol"] floating enable
+for_window [window_role="pop-up"] floating enable
+
+# ---- autostart ----
+# VM integration: clipboard sharing + auto screen resize (virt-manager / spice)
+exec --no-startup-id spice-vdagent
+exec --no-startup-id nm-applet
+exec --no-startup-id dunst
+exec_always --no-startup-id sh -c 'pkill -x picom; sleep 0.3; picom -b --config ~/.config/picom/picom.conf'
+exec_always --no-startup-id ~/.config/polybar/launch.sh
+exec_always --no-startup-id sh -c '[ -x ~/.fehbg ] && ~/.fehbg || feh --bg-fill ~/Pictures/wallpaper.* 2>/dev/null'
