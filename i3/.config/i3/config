@@ -107,8 +107,9 @@ for_window [window_role="pop-up"] floating enable
 # ---- autostart ----
 # VM integration: clipboard sharing + auto screen resize (virt-manager / spice)
 exec --no-startup-id spice-vdagent
-# Fixed 1920x1080 (the VM boots at 1280x800 until the window is resized). Delay lets spice-vdagent settle first.
-exec_always --no-startup-id sh -c 'sleep 2; xrandr --output Virtual-1 --mode 1920x1080'
+# Fixed 1920x1080 (the VM boots at 1280x800). Delay lets spice-vdagent settle; the wallpaper is set again
+# afterwards, otherwise the area added by the mode change stays black.
+exec_always --no-startup-id sh -c 'sleep 2; xrandr --output Virtual-1 --mode 1920x1080; sleep 1; [ -x ~/.fehbg ] && ~/.fehbg || feh --bg-fill ~/Pictures/wallpaper.* 2>/dev/null'
 exec --no-startup-id nm-applet
 exec --no-startup-id dunst
 exec_always --no-startup-id sh -c 'pkill -x picom; sleep 0.3; picom -b --config ~/.config/picom/picom.conf'
