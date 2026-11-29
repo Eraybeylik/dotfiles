@@ -10,6 +10,7 @@ Sharp 1px windows, blurred translucent glass, and a palette that follows the wal
 [![Kali Linux](https://img.shields.io/badge/Kali-i3-557C94?logo=kalilinux&logoColor=white)](#-part-ii--kali--i3-vm)
 [![Matugen](https://img.shields.io/badge/Theming-Matugen-8ab4f8)](https://github.com/InioX/matugen)
 [![Shell](https://img.shields.io/badge/Shell-Zsh%20%2B%20Starship-89e051)](https://zsh.org)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Last Commit](https://img.shields.io/github/last-commit/Eraybeylik/dotfiles)](https://github.com/Eraybeylik/dotfiles/commits/main)
 
 <img src="assets/screenshots/hyprland-desktop.webp" alt="Arch + Hyprland desktop: three translucent Kitty windows over the wallpaper, glass Waybar on top" width="100%">
@@ -75,6 +76,9 @@ Every top-level directory is a **GNU Stow package**: its contents mirror `$HOME`
 
 ```
 ~/.dotfiles
+├── LICENSE                 GPL-3.0
+├── THIRD_PARTY.md         Sources and licences of third-party parts
+├── LICENSES/               Licence texts of bundled third-party works (MIT)
 ├── install.sh              Arch bootstrap: packages, services, stow, shell (Arch only)
 ├── system/                 Root-level pieces (installed by install.sh with sudo)
 │   ├── reboot-to-windows   UEFI BootNext helper behind the system menu
@@ -352,6 +356,8 @@ The `pills` theme (in `themes/pills`) has grouped pills and hover drawers:
 
 The same look on a Kali Linux VM used for CTFs: tiled terminals, a thin bar, translucent windows, the same prompt and colours. It is built around one constraint: **the VM has no 3D acceleration**, so everything that depends on the GPU was replaced or tuned.
 
+> This is only a desktop environment. Use Kali tools only against targets you own or are explicitly authorised to test (CTFs, labs, your own systems).
+
 <div align="center">
 <img src="assets/screenshots/kali-desktop.webp" alt="Kali i3 desktop" width="85%">
 </div>
@@ -521,17 +527,26 @@ These are personal configs shared for reference. Check these before using them a
 
 ## 🌄 Wallpapers
 
-`wallpapers/` holds 76 images (about 170 MB) that the picker uses. **They are third-party artwork** (landscapes, game and anime fan art, car renders) collected from the web and are **not** covered by this repo's terms; they belong to their respective artists. If you are an author and want an image removed, open an issue. If you fork this repo, consider replacing them with your own or ones you have the rights to.
+`wallpapers/` holds 76 images (about 170 MB) that the picker uses. **They are third-party artwork** (landscapes, game, anime and film fan art, car renders) collected from the web; their authors and licences were not recorded. **They are not covered by this repository's licence** and no rights in them are granted: they belong to their respective authors. Some screenshots in `assets/screenshots/` show one of them in the background.
+
+If you are an author and want an image credited or removed, please open an issue. If you fork this repo, replace them with your own images or ones you have the right to redistribute. Details: [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
 ## 🙏 Credits
 
-Some ideas were ported from other projects and adapted to this stack (own Lua/bash implementations, not copied code):
+This setup stands on other people's work. Files that come from them keep their original headers and licences; the full list, with licences, is in [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
-- [omarchy](https://github.com/basecamp/omarchy) (MIT): inspiration for the system menu, keybind cheatsheet, clamshell mode, caffeine toggle, and full environment import on session start.
-- [gh0stzk](https://github.com/gh0stzk): original `wallSelect.sh` wallpaper picker.
-- [The HyDE Project](https://github.com/HyDE-Project/HyDE): base Rofi launcher styles under `rofi/launchers/`.
-- [Matugen](https://github.com/InioX/matugen), [SilentSDDM](https://github.com/uiriansan/SilentSDDM), [LazyVim](https://www.lazyvim.org): the tools doing the heavy lifting.
+| Project | Used for | Licence |
+|---|---|---|
+| [HyDE Project](https://github.com/HyDE-Project/HyDE) (and [adi1090x/rofi](https://github.com/adi1090x/rofi)) | Base Rofi launcher styles and applets under `rofi/` | GPL-3.0 |
+| [gh0stzk](https://github.com/gh0stzk/dotfiles) | `wallSelect.sh` wallpaper picker | GPL-3.0 |
+| [JaKooLit](https://github.com/JaKooLit/Hyprland-Dots) | `cliphist.sh`, `Weather.sh` | GPL-3.0 |
+| [Catppuccin](https://github.com/catppuccin/kitty) | Kitty colour theme, palette values | MIT |
+| [LazyVim](https://www.lazyvim.org) | Neovim starter in `nvim/` | Apache-2.0 |
+| [omarchy](https://github.com/basecamp/omarchy) | Ideas only (system menu, cheatsheet, clamshell, caffeine), re-implemented from scratch | MIT |
+| [Matugen](https://github.com/InioX/matugen), [SilentSDDM](https://github.com/uiriansan/SilentSDDM) | Colour generation, login theme (not bundled) | GPL-2.0, see upstream |
 
 ## 📄 License
 
-Personal configuration files, shared as-is for reference. No warranty. Read before you `stow`.
+Copyright (C) 2026 Eraybeylik. Licensed under the **GNU General Public License v3.0**: see [`LICENSE`](LICENSE). The repository includes GPL-3.0 code from other projects (see above), which is why the whole is GPL-3.0; MIT and Apache-2.0 parts keep their own licences ([`LICENSES/`](LICENSES/), `nvim/.config/nvim/LICENSE`). Wallpapers and images are **excluded**: see [Wallpapers](#-wallpapers).
+
+These are personal configuration files, shared for reference, with **no warranty**. Read the scripts before you run them (`install.sh` uses `sudo` and downloads installers).
