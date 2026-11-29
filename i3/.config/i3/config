@@ -32,7 +32,7 @@ client.urgent           $error    $surface  $error  $error    $error
 client.background       $surface
 
 # ---- apps ----
-bindsym $mod+Return exec --no-startup-id kitty -o linux_display_server=x11
+bindsym $mod+Return exec --no-startup-id ~/.local/bin/kitty-vm
 bindsym $mod+r exec --no-startup-id sh -c '[ -x ~/.config/rofi/launchers/launcher.sh ] && ~/.config/rofi/launchers/launcher.sh || rofi -show drun'
 bindsym $mod+Tab exec --no-startup-id sh -c '[ -x ~/.config/rofi/launchers/window-switcher.sh ] && ~/.config/rofi/launchers/window-switcher.sh || rofi -show window'
 bindsym $mod+w exec --no-startup-id firefox-esr
