@@ -11,7 +11,7 @@ set_key() {  # key value
   if grep -q "^$1=" "$ini"; then sed -i "s|^$1=.*|$1=$2|" "$ini"
   else sed -i "/^\[General\]/a $1=$2" "$ini"; fi
 }
-set_key colorScheme Matugen
+set_key colorScheme "$HOME/.local/share/qtermwidget6/color-schemes/Matugen.colorscheme"  # absolute path: name lookup skips user dirs
 set_key fontFamily "GeistMono Nerd Font"
 set_key fontSize 12
 set_key TerminalTransparency 45     # percent see-through (needs picom)
@@ -21,4 +21,5 @@ set_key ScrollbarPosition 0
 set_key HistoryLimited true
 set_key HistoryLimitedTo 20000
 set_key showTerminalSizeHint false
+set_key highlightCurrentTerminal false  # no loud frame around the active split
 echo "qterminal.ini patched"
