@@ -110,5 +110,5 @@ exec --no-startup-id spice-vdagent
 exec --no-startup-id nm-applet
 exec --no-startup-id dunst
 exec_always --no-startup-id sh -c 'pkill -x picom; sleep 0.3; picom -b --config ~/.config/picom/picom.conf'
-exec_always --no-startup-id ~/.config/polybar/launch.sh
 exec_always --no-startup-id sh -c '[ -x ~/.fehbg ] && ~/.fehbg || feh --bg-fill ~/Pictures/wallpaper.* 2>/dev/null'
+exec_always --no-startup-id ~/.config/polybar/launch.sh
