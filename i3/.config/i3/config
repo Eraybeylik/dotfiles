@@ -107,6 +107,8 @@ for_window [window_role="pop-up"] floating enable
 # ---- autostart ----
 # VM integration: clipboard sharing + auto screen resize (virt-manager / spice)
 exec --no-startup-id spice-vdagent
+# Fixed 1920x1080 (the VM boots at 1280x800 until the window is resized). Delay lets spice-vdagent settle first.
+exec_always --no-startup-id sh -c 'sleep 2; xrandr --output Virtual-1 --mode 1920x1080'
 exec --no-startup-id nm-applet
 exec --no-startup-id dunst
 exec_always --no-startup-id sh -c 'pkill -x picom; sleep 0.3; picom -b --config ~/.config/picom/picom.conf'
