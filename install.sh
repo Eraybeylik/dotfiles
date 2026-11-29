@@ -42,11 +42,9 @@ PACMAN_PKGS=(
   blueman
   bluez
   bluez-utils
-  bridge-utils
   capitaine-cursors
   brightnessctl
   btop
-  burpsuite
   cliphist
   curl
   ddcutil
@@ -129,7 +127,7 @@ PACMAN_PKGS=(
   qt6-wayland
   qt6ct
   ripgrep
-  rofi-wayland
+  rofi
   sddm
   sof-firmware
   speedtest-cli
@@ -180,6 +178,8 @@ PACMAN_PKGS=(
 )
 
 AUR_PKGS=(
+  bridge-utils
+  burpsuite
   cloudflare-warp-bin
   matugen
   google-chrome
