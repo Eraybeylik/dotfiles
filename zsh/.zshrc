@@ -107,7 +107,7 @@ _cache_eval starship init zsh
 [ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
 
 # Auto-start Hyprland on tty1
-if [ -z "$DISPLAY" ] && [ "$XDG_VTNR" = 1 ]; then
+if [ -z "$DISPLAY" ] && [ "$XDG_VTNR" = 1 ] && command -v Hyprland >/dev/null; then
     exec Hyprland
 fi
 
