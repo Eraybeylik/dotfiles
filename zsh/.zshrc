@@ -50,6 +50,13 @@ bindkey '^[[H' beginning-of-line                  # home
 bindkey '^[[F' end-of-line                        # end
 bindkey '^[[Z' undo                               # shift + tab undo
 
+# Ctrl+D: zsh-vi-mode binds it to list-choices (no exit) in vi modes. Exit on an empty line,
+# otherwise keep the usual delete-char-or-list. Lets Ctrl+D close a terminal pane/window.
+_ctrl_d() { if [[ -z $BUFFER ]]; then exit; else zle delete-char-or-list; fi }
+zle -N _ctrl_d
+bindkey -M viins '^D' _ctrl_d
+bindkey -M vicmd '^D' _ctrl_d
+
 # Plugins — turbo mode (lazy load after prompt, big startup win).
 # Order matters: fzf-tab first (after compinit via atinit),
 # syntax highlighting after it, autosuggestions last.
