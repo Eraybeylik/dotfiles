@@ -279,11 +279,11 @@ The full list is always one keypress away (`SUPER + K`), generated from `keybind
 | `Ctrl + Shift + T` | New window |
 | `Ctrl + D` | Close the pane (the shell exits on an empty line; with text on the line it works as before) |
 | `Ctrl + Shift + W` | Close the pane |
-| `Ctrl + Shift + ←/→/↑/↓` | Move between panes |
+| `Alt + ←/→/↑/↓` (or `Ctrl + Shift + ←/→/↑/↓`) | Move between panes |
 | `Ctrl + Shift + F5` | Reload the config |
 | `Ctrl + Shift + P` / `O` | Terminal opacity down / up (adaptive default, see Look and feel) |
 
-The same four keys work in QTerminal on the Kali side, so the muscle memory carries over. `Ctrl + D` needs the small widget in `zsh/.zshrc`: `zsh-vi-mode` binds it to `list-choices`, which never exits.
+The active pane has a bright frame in the wallpaper's primary colour (Matugen) and the other panes get a dark frame and dimmed text (`window_border_width`, `inactive_text_alpha`). The same keys work in QTerminal on the Kali side, so the muscle memory carries over. `Ctrl + D` needs the small widget in `zsh/.zshrc`: `zsh-vi-mode` binds it to `list-choices`, which never exits.
 
 </details>
 
