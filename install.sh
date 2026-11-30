@@ -142,7 +142,6 @@ PACMAN_PKGS=(
   swappy
   thunar
   thunar-archive-plugin
-  tmux
   udiskie
   ttf-fira-code
   ttf-fira-sans
@@ -346,7 +345,7 @@ fi
 if [ -d "${DOTFILES_DIR}" ]; then
   cd "${DOTFILES_DIR}"
   info "Linking dotfiles with stow..."
-  for pkg in btop fastfetch gtk-3.0 gtk-4.0 hyprland kitty matugen nvim rofi starship swaync tmux wallpapers waybar wlogout zsh; do
+  for pkg in btop fastfetch gtk-3.0 gtk-4.0 hyprland kitty matugen nvim rofi starship swaync wallpapers waybar wlogout zsh; do
     [ -d "${pkg}" ] && stow "${pkg}" || warn "Directory '${pkg}' not found, skipping"
   done
   success "Dotfiles linked"
@@ -391,7 +390,7 @@ fi
 # ------------------------------------------------------------
 step "15. Final checks"
 # ------------------------------------------------------------
-for cmd in waybar rofi swaync pavucontrol blueman-manager nmtui brightnessctl playerctl docker virt-manager Hyprland matugen fastfetch waypaper tmux fzf eza atuin direnv yazi delta flameshot swappy subl opencode uv lazygit lazydocker checkupdates; do
+for cmd in waybar rofi swaync pavucontrol blueman-manager nmtui brightnessctl playerctl docker virt-manager Hyprland matugen fastfetch waypaper fzf eza atuin direnv yazi delta flameshot swappy subl opencode uv lazygit lazydocker checkupdates; do
   if command -v "${cmd}" >/dev/null 2>&1; then
     success "${cmd} found"
   else

@@ -91,7 +91,7 @@ Every top-level directory is a **GNU Stow package**: its contents mirror `$HOME`
 ├── starship/               Prompt (generated from a Matugen template)
 ├── rofi/                   Launcher styles, applets, window switcher, scripts
 ├── kitty/                  Kitty (Arch) + kali.conf (VM overrides, unused by default)
-├── tmux/  nvim/  btop/  fastfetch/  gtk-3.0/  gtk-4.0/   (Arch)
+├── nvim/  btop/  fastfetch/  gtk-3.0/  gtk-4.0/   (Arch)
 │
 │   ── Arch · Hyprland only ──
 ├── hyprland/               hyprland.lua, keybinds.lua, programs.lua, hypridle, hyprlock, scripts/
@@ -140,7 +140,7 @@ Personal Wayland desktop: wallpaper-driven Material You theming across every app
 | `matugen` | Colour generation: `config.toml` plus 20+ templates |
 | `starship` | Prompt: path on the left, git / duration / clock on the right |
 | `zsh` | Shell, Zinit plugins, aliases |
-| `tmux`, `nvim` (LazyVim), `btop`, `fastfetch`, `gtk-3.0`, `gtk-4.0` | Supporting configs |
+| `nvim` (LazyVim), `btop`, `fastfetch`, `gtk-3.0`, `gtk-4.0` | Supporting configs |
 | `wallpapers` | Image library used by the picker |
 
 ## Installation
@@ -171,7 +171,7 @@ sudo reboot
 7. Set Zsh as the default shell
 8. Run a final check for every tool it just installed
 
-The stow list used by the script: `btop fastfetch gtk-3.0 gtk-4.0 hyprland kitty matugen nvim rofi starship swaync tmux wallpapers waybar wlogout zsh`. The Kali-only packages (`i3`, `polybar`, `picom`, `qterminal`) are deliberately not in it.
+The stow list used by the script: `btop fastfetch gtk-3.0 gtk-4.0 hyprland kitty matugen nvim rofi starship swaync wallpapers waybar wlogout zsh`. The Kali-only packages (`i3`, `polybar`, `picom`, `qterminal`) are deliberately not in it.
 
 **Manual alternative** (skip the script, keep your own packages): install the dependencies yourself, then `cd ~/.dotfiles && stow hyprland waybar rofi kitty matugen …` for just the packages you want. `stow` refuses to overwrite existing files, so move your old configs away first.
 
@@ -270,6 +270,24 @@ The full list is always one keypress away (`SUPER + K`), generated from `keybind
 </details>
 
 <details>
+<summary><strong>Terminal (Kitty)</strong></summary>
+
+| Keybind | Action |
+|---|---|
+| `Ctrl + Shift + D` | Split below |
+| `Ctrl + Shift + R` | Split right |
+| `Ctrl + Shift + T` | New window |
+| `Ctrl + D` | Close the pane (the shell exits on an empty line; with text on the line it works as before) |
+| `Ctrl + Shift + W` | Close the pane |
+| `Ctrl + Shift + ←/→/↑/↓` | Move between panes |
+| `Ctrl + Shift + F5` | Reload the config |
+| `Ctrl + Shift + P` / `O` | Terminal opacity down / up (adaptive default, see Look and feel) |
+
+The same four keys work in QTerminal on the Kali side, so the muscle memory carries over. `Ctrl + D` needs the small widget in `zsh/.zshrc`: `zsh-vi-mode` binds it to `list-choices`, which never exits.
+
+</details>
+
+<details>
 <summary><strong>Screenshots, OCR, volume, media, brightness</strong></summary>
 
 | Keybind | Action |
@@ -338,7 +356,7 @@ The `pills` theme (in `themes/pills`) has grouped pills and hover drawers:
 - **Cached init.** `starship`, `zoxide`, `fzf`, `atuin` and `direnv` init output is cached in `~/.cache/zsh/` and refreshed when the binary changes.
 - **Starship** prompt: `path ❯` on the left; git, language toolchain, command duration and clock on the right. Colours come from Matugen.
 - **Atuin** on `Ctrl+R`, **fzf** with `fd`/`bat` previews, **zoxide** as `cd`, **direnv**, **Yazi** (`y` changes directory on exit), **delta** as git pager.
-- Aliases: `eza`, `bat`, `lazygit` (`lzg`), tmux helpers (`t`, `ta`, `tt`), AUR helpers.
+- Aliases: `eza`, `bat`, `lazygit` (`lzg`), AUR helpers. Panes and windows come from the terminal itself (see Kitty keybindings below).
 
 ## Laptop behaviour
 
@@ -431,7 +449,7 @@ The first `zsh` start downloads the Zinit plugins from GitHub, so give it a few 
 | `qterminal/.local/share/qtermwidget6/color-schemes/Matugen.colorscheme` | Navy background + Catppuccin-style ANSI colours (readable tool output) |
 | `qterminal/.config/qt6ct/colors/matugen.conf` | Qt palette used by QTerminal only: dark splitters, frame on the active pane |
 | `qterminal/.local/bin/qterminal-apply` | Patches `qterminal.ini` (font, transparency, scheme, frame) and `qt6ct.conf`. The ini is runtime state, so it is patched, not stowed |
-| `kitty/.config/kitty/kali.conf` | VM overrides for Kitty (X11, no cursor trail, splits). Not used by default |
+| `kitty/.config/kitty/kali.conf` | VM overrides for Kitty (X11, no cursor trail, low-latency repaint). Not used by default |
 
 ## i3 keybindings
 
