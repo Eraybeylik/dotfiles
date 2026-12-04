@@ -67,6 +67,7 @@ tooltip {
 #network,
 #pulseaudio,
 #battery,
+#custom-updates,
 #custom-nightlight,
 #custom-ebook,
 #custom-caffeine,
@@ -78,6 +79,9 @@ tooltip {
   background-color: transparent;
   color: @on_surface;
 }
+
+#custom-updates.pending { color: @tertiary; }
+#custom-updates.updated { padding: 0; }
 
 #custom-media.playing { color: @primary; }
 #custom-media.paused { color: @outline; }

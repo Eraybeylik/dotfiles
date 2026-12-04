@@ -19,6 +19,7 @@
 		"network",
 		"pulseaudio",
 		"battery",
+		"custom/updates",
 		"custom/nightlight",
 		"custom/ebook",
 		"custom/caffeine",
@@ -112,6 +113,15 @@
 		"tooltip-format": "{timeTo}"
 	},
 
+	// Pending pacman + AUR updates; hidden when up to date. Click = yay -Syu, then refresh.
+	"custom/updates": {
+		"format": "󰅢 {}",
+		"return-type": "json",
+		"interval": 1800,
+		"exec": "~/.config/waybar/scripts/updates.sh",
+		"on-click": "kitty --title PacUpdate sh -c 'sleep 0.1; yay -Syu; echo; echo Done - press enter to exit; read'; pkill -SIGRTMIN+8 waybar",
+		"signal": 8
+	},
 	"custom/nightlight": {
 		"exec": "~/.config/hypr/scripts/screen-filter.sh status warm",
 		"return-type": "json",
