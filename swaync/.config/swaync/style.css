@@ -27,8 +27,10 @@
   font-family: "GeistMono Nerd Font Propo";
 }
 
-/* Panel */
+/* Panel. GTK 4 asks the compositor for blur itself, which overrides the
+ * Hyprland layer rule, so the blur has to be requested here. */
 .control-center {
+  backdrop-filter: blur(24px);
   border: 1px solid @outline_variant;
   border-radius: 16px;
 }
@@ -170,6 +172,7 @@ scale slider {
 }
 
 .floating-notifications .notification-row .notification-background .notification {
+  backdrop-filter: blur(24px);
   background: @glass;
   border: 1px solid @outline_variant;
 }

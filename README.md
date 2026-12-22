@@ -13,7 +13,7 @@ Rounded glass windows, a floating bar, and one fixed high-contrast palette. Ever
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Last Commit](https://img.shields.io/github/last-commit/Eraybeylik/dotfiles)](https://github.com/Eraybeylik/dotfiles/commits/main)
 
-<img src="assets/screenshots/hyprland-desktop.webp" alt="Arch + Hyprland desktop: three translucent Kitty windows over the wallpaper, glass Waybar on top" width="100%">
+<img src="assets/screenshots/hyprland-desktop.webp" alt="Arch + Hyprland desktop: three blurred Kitty windows over the wallpaper, floating Waybar on top" width="100%">
 
 </div>
 
@@ -96,6 +96,7 @@ Every top-level directory is a **GNU Stow package**: its contents mirror `$HOME`
 │   ── Arch · Hyprland only ──
 ├── hyprland/               hyprland.lua, keybinds.lua, programs.lua, hypridle, hyprlock, scripts/
 ├── waybar/                 Bar: config, style, scripts/
+├── qtct/                   Qt 5 / Qt 6 palette
 ├── swaync/  swayosd/  wlogout/   Notification center, volume/brightness popup, logout menu
 ├── matugen/                palette.json, config.toml + templates/ (one palette → every app)
 │
@@ -118,7 +119,7 @@ Personal Wayland desktop: one fixed palette across every app, a Lua-configured H
 
 ## Highlights
 
-- **One palette, everywhere.** `matugen/palette.json` is rendered into GTK, Kitty, Rofi, Waybar, swaync, wlogout, hyprlock, the SDDM login screen, starship, and an Obsidian snippet in one pass. Any wallpaper works, because wallpapers never touch the colours.
+- **One palette, everywhere.** `matugen/palette.json` is rendered into GTK, Qt, Kitty, Rofi, Waybar, swaync, wlogout, hyprlock, the SDDM login screen, starship, and an Obsidian snippet in one pass. Any wallpaper works, because wallpapers never touch the colours.
 - **Hyprland in Lua.** `hyprland.lua` / `keybinds.lua` / `programs.lua` use Hyprland's native Lua config (0.55+) instead of raw `hyprland.conf`: real variables, loops, and shared program definitions.
 - **Modern glass desktop.** Rounded windows with a thin blue-violet border and a neutral shadow, a floating translucent bar, matching launcher, menus and notifications, calm `popin` animations, and a dense blurred terminal that stays readable on every wallpaper.
 - **One-key system menu.** `SUPER + SPACE` opens a Rofi menu for capture, wallpaper, toggles and power, with a live searchable keybind cheatsheet (`SUPER + K`) generated from `keybinds.lua`.
@@ -137,6 +138,7 @@ Personal Wayland desktop: one fixed palette across every app, a Lua-configured H
 | `rofi` | Launcher, window switcher, clipboard, wallpaper and system menus; one base theme (`applets/menu.rasi`) |
 | `swaync` | Notification center and notification popups |
 | `swayosd` | Volume and brightness popup |
+| `qtct` | Qt 5 / Qt 6 apps: Fusion style with the shared palette |
 | `wlogout` | Logout / power menu |
 | `matugen` | Theme: `palette.json`, `config.toml` plus one template per app |
 | `starship` | Prompt: path on the left, git / duration / clock on the right |
@@ -166,13 +168,15 @@ sudo reboot
 1. Update the system and install `yay`
 2. Install all pacman + AUR packages (Hyprland, GTK stack, Nvidia drivers, dev tools, apps)
 3. Bootstrap `uv` and `opencode` via their official installers (`curl | sh`, read them first if you care)
-4. Enable services (NetworkManager, Bluetooth, power-profiles-daemon, Docker, SDDM, PipeWire) and load `i2c-dev` for external-monitor brightness
+4. Enable services (NetworkManager, Bluetooth, power-profiles-daemon, Docker, libvirt, SDDM, PipeWire) and load `i2c-dev` for external-monitor brightness
 5. Apply GTK/GSettings/XDG fixes
 6. Clone (or update) this repo, symlink every package with `stow`, install `reboot-to-windows` (root-owned copy with a validated sudoers rule), and wire the SilentSDDM theme to Matugen
 7. Set Zsh as the default shell
 8. Run a final check for every tool it just installed
 
-The stow list used by the script: `btop fastfetch gtk-3.0 gtk-4.0 hyprland kitty matugen nvim rofi starship swaync swayosd wallpapers waybar wlogout zsh`. The Kali-only packages (`i3`, `polybar`, `picom`, `qterminal`) are deliberately not in it.
+The stow list used by the script: `btop fastfetch gtk-3.0 gtk-4.0 hyprland kitty matugen nvim qtct rofi starship swaync swayosd wallpapers waybar wlogout zsh`. The Kali-only packages (`i3`, `polybar`, `picom`, `qterminal`) are deliberately not in it.
+
+**Hibernate needs one manual step.** The idle setup hibernates on battery (suspend breaks the NVIDIA driver on this laptop), and the script does not touch your bootloader. Create a swapfile at least as large as your RAM, add `resume=UUID=<root partition> resume_offset=<offset>` to the kernel command line (`sudo filefrag -v /swapfile | awk '$1=="0:"{print $4}'` prints the offset on ext4), put `resume` after `block` in the `HOOKS` of `/etc/mkinitcpio.conf`, then run `sudo mkinitcpio -P` and regenerate the GRUB config.
 
 **Manual alternative** (skip the script, keep your own packages): install the dependencies yourself, then `cd ~/.dotfiles && stow hyprland waybar rofi kitty matugen …` for just the packages you want. `stow` refuses to overwrite existing files, so move your old configs away first.
 
@@ -186,7 +190,7 @@ All of it lives in `hyprland/.config/hypr/hyprland.lua`:
 | Border / shadow | Gradient border from the palette (`matugen/colors.lua`, falls back to static colours), neutral black shadow, no glow |
 | Depth | `dim_inactive` at 10%, so the focused window stands out |
 | Blur | Size 6, 3 passes, `brightness 0.85`, light vibrancy; motion blur off (it caused stutter) |
-| Glass layers | A `layer_rule` blurs `waybar`, `rofi`, `swaync`, `swayosd` and `wlogout` |
+| Glass layers | A `layer_rule` blurs `waybar`, `rofi` and `wlogout`; `swaync` and `swayosd` (GTK 4) request blur in their CSS |
 | Terminal | Blurred like every other window; opacity comes from Kitty itself (`background_opacity 0.88`) |
 | Animations | Soft `popin 94%` for windows, `fade` for workspaces, calm layer slides |
 | Cursor / icons / fonts | Capitaine cursors (32), Papirus-Dark icons, `adw-gtk3-dark`, GeistMono Nerd Font |
@@ -198,7 +202,7 @@ All of it lives in `hyprland/.config/hypr/hyprland.lua`:
 Colours live in one file, `matugen/.config/matugen/palette.json`. After editing it (or a template), run `apply-theme.sh`; Matugen reads `config.toml` and regenerates every wired template in one pass:
 
 ```
-palette.json ──▶ apply-theme.sh ──▶ matugen ──▶ GTK 3/4 · Kitty · Rofi · Waybar · swaync · wlogout · hyprlock · SDDM · starship · Obsidian
+palette.json ──▶ apply-theme.sh ──▶ matugen ──▶ GTK 3/4 · Qt 5/6 · Kitty · Rofi · Waybar · swaync · wlogout · hyprlock · SDDM · starship · Obsidian
                  └─ post hooks: reload Kitty (SIGUSR1) · Waybar (SIGUSR2) · swaync CSS · hyprctl reload
 wallpaper    ──▶ apply-wallpaper.sh ──▶ lock screen image · sddm-sync.sh (no colours)
 ```

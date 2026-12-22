@@ -46,7 +46,6 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("xdg-user-dirs-update")
 	hl.exec_cmd("udiskie --automount --no-tray")
 	hl.exec_cmd("blueman-applet")
-	hl.exec_cmd("flameshot")
 	-- Machine-local, not tracked in dotfiles; skip silently where absent
 	hl.exec_cmd("[ -f ~/.local/bin/news_digest.py ] && /usr/bin/python3 ~/.local/bin/news_digest.py")
 end)
@@ -68,11 +67,10 @@ hl.env("NVD_BACKEND", "direct")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 
 -- QT
-hl.env("QT_QPA_PLATFORM", "wayland")
-hl.env("QT_QPA_PLATFORMTHEME", "qt5ct")
+hl.env("QT_QPA_PLATFORM", "wayland;xcb") -- X11 fallback for apps without Wayland support
+hl.env("QT_QPA_PLATFORMTHEME", "qt5ct") -- qt6ct answers to this name too
 hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
 hl.env("QT_AUTO_SCREEN_SCALE_FACTOR", "1")
-hl.env("QT_STYLE_OVERRIDE", "kvantum")
 
 -- Toolkit Backend Variables
 hl.env("GDK_BACKEND", "wayland,x11,*")
@@ -197,6 +195,7 @@ hl.animation({
 hl.animation({ leaf = "shadowangle", enabled = false, speed = 100, bezier = "linear", style = "loop" })
 
 -- Glass layers: blur behind bar, launcher, notifications, logout.
+-- GTK 4 clients (swaync, swayosd) request blur in their own CSS instead.
 -- ignore_alpha keeps fully transparent pixels from being blurred.
 hl.layer_rule({
 	name = "glass-layers",
@@ -277,7 +276,6 @@ require("keybinds")
 
 -- Float rules
 local floatMatches = {
-	{ name = "float-kvantum", class = "^(kvantummanager)$" },
 	{ name = "float-qt5ct", class = "^(qt5ct)$" },
 	{ name = "float-qt6ct", class = "^(qt6ct)$" },
 	{ name = "float-nwg-look", class = "^(nwg-look)$" },

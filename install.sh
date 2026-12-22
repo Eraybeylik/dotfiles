@@ -59,7 +59,6 @@ PACMAN_PKGS=(
   eza
   fastfetch
   fd
-  flameshot
   fuse3
   fzf
   git-delta
@@ -76,12 +75,12 @@ PACMAN_PKGS=(
   imagemagick
   jq
   kitty
-  kvantum
   lazydocker
   lazygit
   less
   libnotify
   libpulse
+  libva-nvidia-driver
   libvirt
   linux
   linux-firmware
@@ -142,6 +141,8 @@ PACMAN_PKGS=(
   swappy
   thunar
   thunar-archive-plugin
+  file-roller
+  tumbler
   udiskie
   ttf-fira-code
   ttf-fira-sans
@@ -159,7 +160,6 @@ PACMAN_PKGS=(
   xdg-desktop-portal-hyprland
   xdg-user-dirs
   xdg-utils
-  xxhash
   zoxide
   yazi
   zram-generator
@@ -274,6 +274,9 @@ sudo systemctl enable --now power-profiles-daemon
 info "Enabling Docker..."
 sudo systemctl enable --now docker
 
+info "Enabling libvirt (virt-manager)..."
+sudo systemctl enable --now libvirtd.socket
+
 info "Enabling SDDM..."
 sudo systemctl enable sddm
 
@@ -328,7 +331,8 @@ step "12. Dotfiles"
 # ------------------------------------------------------------
 if [ ! -d "${DOTFILES_DIR}" ]; then
   info "Cloning dotfiles..."
-  if ssh -T git@github.com >/dev/null 2>&1; then
+  # GitHub always exits 1 here, so check the greeting instead of the exit code
+  if { ssh -o BatchMode=yes -T git@github.com 2>&1 || true; } | grep -q "successfully authenticated"; then
     git clone git@github.com:Eraybeylik/dotfiles.git "${DOTFILES_DIR}"
   else
     warn "No SSH key found, cloning via HTTPS..."
@@ -345,8 +349,8 @@ fi
 if [ -d "${DOTFILES_DIR}" ]; then
   cd "${DOTFILES_DIR}"
   info "Linking dotfiles with stow..."
-  for pkg in btop fastfetch gtk-3.0 gtk-4.0 hyprland kitty matugen nvim rofi starship swaync swayosd wallpapers waybar wlogout zsh; do
-    [ -d "${pkg}" ] && stow "${pkg}" || warn "Directory '${pkg}' not found, skipping"
+  for pkg in btop fastfetch gtk-3.0 gtk-4.0 hyprland kitty matugen nvim qtct rofi starship swaync swayosd wallpapers waybar wlogout zsh; do
+    stow "${pkg}" || warn "Could not link '${pkg}' (existing files in the way?), skipping"
   done
   success "Dotfiles linked"
 
@@ -366,6 +370,9 @@ if [ -d "${DOTFILES_DIR}" ]; then
 
   info "Configuring SilentSDDM login theme (matugen-synced)..."
   sudo system/sddm/setup-sddm-theme.sh && success "SDDM theme configured" || warn "SDDM theme setup failed, keeping default greeter"
+
+  info "Rendering the color palette..."
+  "${HOME}/.config/hypr/scripts/apply-theme.sh" || warn "Run ~/.config/hypr/scripts/apply-theme.sh after logging in to Hyprland"
 else
   warn "Dotfiles directory not found, skipping stow"
 fi
@@ -390,7 +397,7 @@ fi
 # ------------------------------------------------------------
 step "15. Final checks"
 # ------------------------------------------------------------
-for cmd in waybar rofi swaync pavucontrol blueman-manager nmtui brightnessctl playerctl docker virt-manager Hyprland matugen fastfetch waypaper fzf eza atuin direnv yazi delta flameshot swappy subl opencode uv lazygit lazydocker checkupdates; do
+for cmd in waybar rofi swaync pavucontrol blueman-manager nmtui brightnessctl playerctl docker virt-manager Hyprland matugen fastfetch waypaper fzf eza atuin direnv yazi delta swappy subl opencode uv lazygit lazydocker checkupdates; do
   if command -v "${cmd}" >/dev/null 2>&1; then
     success "${cmd} found"
   else
