@@ -85,7 +85,7 @@ Every top-level directory is a **GNU Stow package**: its contents mirror `$HOME`
 │   ├── reboot-to-windows   UEFI BootNext helper behind the system menu
 │   └── sddm/               SilentSDDM drop-in + setup script
 ├── assets/screenshots/     Images used by this README
-├── wallpapers/             76 wallpapers (see Wallpapers below)
+├── wallpapers/             3 wallpapers (see Wallpapers below)
 │
 │   ── used by both setups (Kali uses zsh, starship, rofi) ──
 ├── zsh/                    .zshrc, aliases (Zinit, fzf, atuin, zoxide, direnv)
@@ -402,7 +402,7 @@ Without the `<resolution>` line the VM boots at 1280x800; the i3 config forces 1
 ## Installation
 
 ```bash
-# Clone only what the VM needs (skips the 170 MB wallpaper folder)
+# Clone only what the VM needs (skips the desktop packages and wallpapers)
 sudo apt install -y git
 git clone --depth 1 --filter=blob:none --sparse https://github.com/Eraybeylik/dotfiles.git ~/.dotfiles
 cd ~/.dotfiles
@@ -541,7 +541,7 @@ These are personal configs shared for reference. Check these before using them a
 
 ## 🌄 Wallpapers
 
-`wallpapers/` holds 76 images (about 170 MB) that the picker uses. **They are third-party artwork** (landscapes, game, anime and film fan art, car renders) collected from the web; their authors and licences were not recorded. **They are not covered by this repository's licence** and no rights in them are granted: they belong to their respective authors. Some screenshots in `assets/screenshots/` show one of them in the background.
+`wallpapers/` holds 3 images (about 4 MB) that the picker uses. **They are third-party artwork** (game, film and Linux themed) collected from the web; their authors and licences were not recorded. **They are not covered by this repository's licence** and no rights in them are granted: they belong to their respective authors. Some screenshots in `assets/screenshots/` show one of them in the background.
 
 If you are an author and want an image credited or removed, please open an issue. If you fork this repo, replace them with your own images or ones you have the right to redistribute. Details: [`THIRD_PARTY.md`](THIRD_PARTY.md).
 

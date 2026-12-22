@@ -28,7 +28,7 @@ These came from the owner's earlier setup and the original authors were not writ
 
 ## 3. Wallpapers and images
 
-`wallpapers/` contains 76 images that are **third-party artwork** (landscapes, game, anime and film fan art, car renders) collected from the web. The authors and licences of the individual images were not recorded. **No rights in them are granted by this repository**, and the GPL-3.0 above does not apply to them. They belong to their respective authors.
+`wallpapers/` contains 3 images that are **third-party artwork** (game, film and Linux themed) collected from the web. The authors and licences of the individual images were not recorded. **No rights in them are granted by this repository**, and the GPL-3.0 above does not apply to them. They belong to their respective authors.
 
 Some screenshots under `assets/screenshots/` show one of these wallpapers behind the windows. The screenshots are provided to illustrate the configuration.
 
