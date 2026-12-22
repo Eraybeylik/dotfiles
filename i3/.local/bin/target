@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Current CTF target, shown in polybar.
+#   target 10.10.11.5   set        target         print, e.g. nmap $(target)
+#   target copy         clipboard  target clear   forget
+file="${XDG_RUNTIME_DIR:-/run/user/$UID}/target"  # RAM only: gone after a reboot
+refresh() { polybar-msg action '#target.hook.0' >/dev/null 2>&1; }
+
+case "$1" in
+    "") [ -s "$file" ] && cat "$file" ;;
+    copy)
+        [ -s "$file" ] || exit 0
+        tr -d '\n' < "$file" | xclip -selection clipboard
+        notify-send -t 2000 "Target copied" "$(cat "$file")" ;;
+    clear) rm -f "$file"; refresh ;;
+    *)
+        [[ "$1" =~ ^[A-Za-z0-9][A-Za-z0-9.:-]*$ ]] || { echo "target: not an IP or hostname: $1" >&2; exit 1; }
+        printf '%s\n' "$1" > "$file"; refresh ;;
+esac

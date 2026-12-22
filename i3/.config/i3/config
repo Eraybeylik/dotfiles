@@ -36,6 +36,8 @@ client.background       $surface
 # qt6ct palette: dark splitters, primary-coloured frame on the active split
 ## Terminal
 bindsym $mod+Return exec --no-startup-id env QT_QPA_PLATFORMTHEME=qt6ct qterminal
+## Floating terminal: show / hide
+bindsym $mod+Shift+Return exec --no-startup-id ~/.config/i3/scripts/dropdown.sh
 ## App launcher
 bindsym $mod+r exec --no-startup-id ~/.config/rofi/launchers/launcher.sh
 ## Window switcher
@@ -143,6 +145,7 @@ bindsym XF86AudioMute exec --no-startup-id pactl set-sink-mute @DEFAULT_SINK@ to
 # ---- window rules ----
 for_window [class="Pavucontrol"] floating enable
 for_window [window_role="pop-up"] floating enable
+for_window [instance="^dropterm$"] move scratchpad, scratchpad show, resize set 1200 640, move position center
 
 # ---- autostart ----
 # VM integration: clipboard sharing + auto screen resize (virt-manager / spice)

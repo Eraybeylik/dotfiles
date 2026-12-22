@@ -440,13 +440,14 @@ The first `zsh` start downloads the Zinit plugins from GitHub, so give it a few 
 | File | What it does |
 |---|---|
 | `i3/.config/i3/config` | Modifier `Super`; colours; 2px borders, gaps (`inner 10`, `outer 6`, `smart_gaps`); keybinds; autostart; forces 1920x1080 and re-sets the wallpaper afterwards |
-| `i3/.config/i3/scripts/` | `screenshot.sh`, `lock.sh`, `keybinds.sh`, `confirm-exit.sh` |
+| `i3/.config/i3/scripts/` | `screenshot.sh`, `lock.sh`, `keybinds.sh`, `dropdown.sh`, `confirm-exit.sh` |
 | `dunst/.config/dunst/dunstrc` | Dark notification cards, red frame for critical ones |
 | `flameshot/.config/flameshot/flameshot.ini` | `useX11LegacyScreenshot`: i3 has no screenshot portal, without this Flameshot 14 never opens |
 | `i3/.local/bin/kitty-vm` | Wrapper for running Kitty in the VM (X11, 2 llvmpipe threads). **Not used by default**, kept for a VM that gets real 3D |
 | `polybar/.config/polybar/config.ini` | Bar: workspaces + window title, clock, cpu / mem / ip / volume / tray, VPN |
 | `polybar/.config/polybar/launch.sh` | Restarts polybar (`exec_always` from i3) |
-| `polybar/.config/polybar/vpn.sh` | Prints the `tun0` IP, or nothing, so the VPN module hides itself |
+| `polybar/.config/polybar/vpn.sh` | Prints the tunnel IP, or nothing, so the VPN module hides itself; `copy` puts it on the clipboard |
+| `i3/.local/bin/target` | Stores the current target for the bar and for commands |
 | `qterminal/.local/share/qtermwidget6/color-schemes/Matugen.colorscheme` | Same dark background and ANSI colours as Kitty on Arch (readable tool output) |
 | `qterminal/.config/qt6ct/colors/matugen.conf` | Qt palette used by QTerminal only: dark splitters, frame on the active pane |
 | `qterminal/.local/bin/qterminal-apply` | Patches `qterminal.ini` (font, transparency, scheme, frame) and `qt6ct.conf`. The ini is runtime state, so it is patched, not stowed |
@@ -459,6 +460,7 @@ The first `zsh` start downloads the Zinit plugins from GitHub, so give it a few 
 | Keybind | Action |
 |---|---|
 | `Super + Enter` | Terminal (QTerminal, with the Qt palette) |
+| `Super + Shift + Enter` | Floating terminal: show / hide, keeps its content |
 | `Super + R` / `Super + Tab` | Launcher / window switcher (Rofi) |
 | `Super + W` / `E` / `C` | Browser (Firefox ESR) / file manager (Thunar) / editor (code-oss) |
 | `Super + K` | Searchable list of these keys, generated from the config |
@@ -481,6 +483,16 @@ The first `zsh` start downloads the Zinit plugins from GitHub, so give it a few 
 | `Super + Shift + R` | Restart i3 (re-runs `exec_always`) |
 
 Screenshots go to `~/Pictures/Screenshots` and to the clipboard.
+
+## CTF helpers
+
+| Command | What it does |
+|---|---|
+| `target 10.10.11.5` | Shows the target in the bar until reboot (click to copy) |
+| `nmap $(target)` | `target` alone prints it, so it works inside any command |
+| `target copy` / `target clear` | Copy to the clipboard / forget it |
+
+The VPN address appears in the bar while a `tun*`, `tap*` or `wg*` interface is up. Click it to copy your own IP (`LHOST`).
 
 ## Terminal: QTerminal
 
