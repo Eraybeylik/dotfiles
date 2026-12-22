@@ -3,7 +3,7 @@
 return {
     terminal    = "kitty",
     fileManager = "thunar",
-    menu        = "~/.config/rofi/launchers/launcher.sh",
+    menu        = "qs ipc call menu toggle apps || ~/.config/rofi/launchers/launcher.sh",
     browser     = "google-chrome-stable --enable-features=UseOzonePlatform --ozone-platform=wayland",
     notes       = "obsidian",
     editor      = "opencode",

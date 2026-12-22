@@ -5,4 +5,6 @@ ShellRoot {
     Osd {}
     NotifPopups {}
     Wallpapers {}
+    Menu {}
+    Power {}
 }
