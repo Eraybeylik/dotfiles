@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
-# Caffeine: temporarily disable idle management (hypridle) so the screen
-# stays awake. Toggled from waybar (custom/caffeine) or SUPER+CTRL+I.
+# Caffeine: hold a systemd idle inhibitor so the screen stays awake. hypridle
+# honours it but keeps running, so locking (manual or before hibernate) still
+# works. Toggled from waybar (custom/caffeine) or SUPER+CTRL+I.
+
+UNIT=caffeine.service
+
+active() { systemctl --user is-active --quiet "$UNIT"; }
 
 notify() {
     notify-send -e -h string:x-canonical-private-synchronous:caffeine "Caffeine" "$1"
@@ -8,20 +13,22 @@ notify() {
 
 case "$1" in
     toggle)
-        if pidof hypridle >/dev/null; then
-            pkill -x hypridle
+        if active; then
+            systemctl --user stop "$UNIT"
+            notify "Off - normal idle behavior"
+        elif systemd-run --user --quiet --collect --unit="$UNIT" \
+            systemd-inhibit --what=idle --who=caffeine --why="Caffeine is on" sleep infinity; then
             notify "On - screen stays awake"
         else
-            hypridle >/dev/null 2>&1 & disown
-            notify "Off - normal idle behavior"
+            notify "Could not start the idle inhibitor"
         fi
         pkill -SIGRTMIN+9 waybar
         ;;
     status)
-        if pidof hypridle >/dev/null; then
-            printf '{"text":"󰒲","tooltip":"Idle: normal - click to keep screen awake","class":"inactive"}\n'
-        else
+        if active; then
             printf '{"text":"󰅶","tooltip":"Caffeine on - screen stays awake","class":"active"}\n'
+        else
+            printf '{"text":"󰒲","tooltip":"Idle: normal - click to keep screen awake","class":"inactive"}\n'
         fi
         ;;
     *)

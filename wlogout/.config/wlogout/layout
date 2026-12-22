@@ -18,8 +18,8 @@
 }
 {
     "label" : "sleep",
-    "action" : "loginctl lock-session && systemctl suspend",
-    "text" : "Sleep",
+    "action" : "loginctl lock-session && systemctl hibernate",
+    "text" : "Hibernate",
     "keybind" : "h"
 }
 {
