@@ -36,6 +36,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("/usr/lib/polkit-kde-authentication-agent-1")
 	hl.exec_cmd("swaync")
 	hl.exec_cmd("waybar")
+	hl.exec_cmd("swayosd-server")
 	hl.exec_cmd("awww-daemon")
 	hl.exec_cmd("~/.config/hypr/scripts/restore-wallpaper.sh")
 	hl.exec_cmd("wl-paste --type text --watch cliphist store")
@@ -199,7 +200,7 @@ hl.animation({ leaf = "shadowangle", enabled = false, speed = 100, bezier = "lin
 -- ignore_alpha keeps fully transparent pixels from being blurred.
 hl.layer_rule({
 	name = "glass-layers",
-	match = { namespace = "^(waybar|rofi|swaync-control-center|swaync-notification-window|wlogout|logout_dialog)$" },
+	match = { namespace = "^(waybar|rofi|swaync-control-center|swaync-notification-window|swayosd|wlogout|logout_dialog)$" },
 	blur = true,
 	ignore_alpha = 0.3,
 })
@@ -295,6 +296,40 @@ for _, m in ipairs(floatMatches) do
 		float = true,
 	})
 end
+
+-- File pickers and save dialogs: floating, centered, sane size
+hl.window_rule({
+	name = "file-dialogs",
+	match = { class = "^(xdg-desktop-portal-gtk|org\\.freedesktop\\.impl\\.portal\\.desktop\\.kde)$" },
+	float = true,
+	center = true,
+	size = { 1000, 680 },
+})
+
+-- Picture-in-Picture: small, on top, bottom right, on every workspace
+hl.window_rule({
+	name = "picture-in-picture",
+	match = { title = "^([Pp]icture[- ]in[- ][Pp]icture|Pencere içinde pencere)$" },
+	float = true,
+	pin = true,
+	keep_aspect_ratio = true,
+	size = { 480, 270 },
+	move = "monitor_w-500 monitor_h-290",
+})
+
+-- Ignore maximize requests from apps (they break tiling)
+hl.window_rule({
+	name = "suppress-maximize",
+	match = { class = ".*" },
+	suppress_event = "maximize",
+})
+
+-- Fix drag and drop glitches in XWayland apps
+hl.window_rule({
+	name = "fix-xwayland-drags",
+	match = { class = "^$", title = "^$", xwayland = true, float = true, fullscreen = false, pin = false },
+	no_focus = true,
+})
 
 -- Google Calendar popup (waybar clock)
 hl.window_rule({

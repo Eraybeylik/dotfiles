@@ -1,0 +1,39 @@
+/* Volume/brightness popup: dark glass like the bar and the panel.
+ * Colors come from gtk-4.0/gtk.css, which apply-theme.sh renders. */
+window#osd {
+  border-radius: 16px;
+  border: 1px solid alpha(@window_fg_color, 0.14);
+  background: alpha(@window_bg_color, 0.82);
+}
+
+window#osd #container {
+  margin: 14px 20px;
+}
+
+window#osd image,
+window#osd label {
+  color: @window_fg_color;
+  font-family: "GeistMono Nerd Font Propo";
+}
+
+window#osd progressbar:disabled,
+window#osd image:disabled {
+  opacity: 0.45;
+}
+
+window#osd progressbar,
+window#osd trough,
+window#osd progress {
+  min-height: 8px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+}
+
+window#osd trough {
+  background: alpha(@window_fg_color, 0.14);
+}
+
+window#osd progress {
+  background: @accent_color;
+}

@@ -96,7 +96,7 @@ Every top-level directory is a **GNU Stow package**: its contents mirror `$HOME`
 │   ── Arch · Hyprland only ──
 ├── hyprland/               hyprland.lua, keybinds.lua, programs.lua, hypridle, hyprlock, scripts/
 ├── waybar/                 Bar: config, style, scripts/
-├── swaync/  wlogout/       Notification center, logout menu
+├── swaync/  swayosd/  wlogout/   Notification center, volume/brightness popup, logout menu
 ├── matugen/                palette.json, config.toml + templates/ (one palette → every app)
 │
 │   ── Kali · i3 only ──
@@ -136,6 +136,7 @@ Personal Wayland desktop: one fixed palette across every app, a Lua-configured H
 | `kitty` | Terminal, dark glass with fixed ANSI colours |
 | `rofi` | Launcher, window switcher, clipboard, wallpaper and system menus; one base theme (`applets/menu.rasi`) |
 | `swaync` | Notification center and notification popups |
+| `swayosd` | Volume and brightness popup |
 | `wlogout` | Logout / power menu |
 | `matugen` | Theme: `palette.json`, `config.toml` plus one template per app |
 | `starship` | Prompt: path on the left, git / duration / clock on the right |
@@ -171,7 +172,7 @@ sudo reboot
 7. Set Zsh as the default shell
 8. Run a final check for every tool it just installed
 
-The stow list used by the script: `btop fastfetch gtk-3.0 gtk-4.0 hyprland kitty matugen nvim rofi starship swaync wallpapers waybar wlogout zsh`. The Kali-only packages (`i3`, `polybar`, `picom`, `qterminal`) are deliberately not in it.
+The stow list used by the script: `btop fastfetch gtk-3.0 gtk-4.0 hyprland kitty matugen nvim rofi starship swaync swayosd wallpapers waybar wlogout zsh`. The Kali-only packages (`i3`, `polybar`, `picom`, `qterminal`) are deliberately not in it.
 
 **Manual alternative** (skip the script, keep your own packages): install the dependencies yourself, then `cd ~/.dotfiles && stow hyprland waybar rofi kitty matugen …` for just the packages you want. `stow` refuses to overwrite existing files, so move your old configs away first.
 
@@ -185,7 +186,7 @@ All of it lives in `hyprland/.config/hypr/hyprland.lua`:
 | Border / shadow | Gradient border from the palette (`matugen/colors.lua`, falls back to static colours), neutral black shadow, no glow |
 | Depth | `dim_inactive` at 10%, so the focused window stands out |
 | Blur | Size 6, 3 passes, `brightness 0.85`, light vibrancy; motion blur off (it caused stutter) |
-| Glass layers | A `layer_rule` blurs `waybar`, `rofi`, `swaync` and `wlogout` |
+| Glass layers | A `layer_rule` blurs `waybar`, `rofi`, `swaync`, `swayosd` and `wlogout` |
 | Terminal | Blurred like every other window; opacity comes from Kitty itself (`background_opacity 0.88`) |
 | Animations | Soft `popin 94%` for windows, `fade` for workspaces, calm layer slides |
 | Cursor / icons / fonts | Capitaine cursors (32), Papirus-Dark icons, `adw-gtk3-dark`, GeistMono Nerd Font |
@@ -235,10 +236,13 @@ The full list is always one keypress away (`SUPER + K`), generated from `keybind
 | Keybind | Action |
 |---|---|
 | `SUPER + Q` | Kill active window |
-| `SUPER + M` | Exit Hyprland |
+| `SUPER + M` | Log out (asks first) |
 | `SUPER + F` / `SUPER + SHIFT + F` | Toggle floating / fullscreen |
 | `SUPER + ←/→/↑/↓` | Move focus |
 | `SUPER + SHIFT + ←/→/↑/↓` | Move window |
+| `SUPER + CTRL + ←/→/↑/↓` | Resize window |
+| `SUPER + CTRL + SHIFT + ←/→` | Send window to the other monitor |
+| `SUPER + J` | Flip the split: side by side / stacked |
 | `SUPER + 1-9`, `SUPER + 0` | Switch to workspace 1–10 |
 | `SUPER + SHIFT + 1-9`, `SUPER + SHIFT + 0` | Move window to workspace 1–10 |
 | `SUPER + S` / `SUPER + SHIFT + S` | Toggle special workspace / move window to it |
@@ -318,6 +322,7 @@ Everything in `hyprland/.config/hypr/scripts/` and `rofi/.config/rofi/scripts/`,
 | `apply-theme.sh` | Renders `matugen/palette.json` into every app and reloads them |
 | `sddm-sync.sh` | Copies the Matugen SDDM config and a 1080p wallpaper to `/var/lib/silent-matugen` |
 | `wlogout.sh` | Logout menu launcher |
+| `confirm-exit.sh` | Asks before ending the session (`SUPER + M`) |
 | `webapp.sh` (rofi) | Opens a site from `rofi/webapps.list` as its own `chrome --app` window |
 | `window-switcher.sh` (`rofi/.config/rofi/launchers/`) | Window switcher in the launcher's glass style |
 

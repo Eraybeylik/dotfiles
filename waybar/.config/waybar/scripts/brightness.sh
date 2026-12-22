@@ -32,9 +32,15 @@ sync_externals() {
   echo $! >"$pid_file"
 }
 
+show_osd() {
+  local pct; pct="$(laptop_pct)"
+  swayosd-client --custom-icon display-brightness-symbolic \
+    --custom-progress "$(awk "BEGIN {print $pct / 100}")" --custom-progress-text "${pct}%" >/dev/null 2>&1 &
+}
+
 case "$1" in
-  up)   brightnessctl -q set "${STEP}%+"; sync_externals; pkill -RTMIN+10 waybar ;;
-  down) brightnessctl -q -n"$MIN" set "${STEP}%-"; sync_externals; pkill -RTMIN+10 waybar ;;
+  up)   brightnessctl -q set "${STEP}%+"; show_osd; sync_externals; pkill -RTMIN+10 waybar ;;
+  down) brightnessctl -q -n"$MIN" set "${STEP}%-"; show_osd; sync_externals; pkill -RTMIN+10 waybar ;;
   *)
     pct="$(laptop_pct)"
     icons=(󰃞 󰃟 󰃠)

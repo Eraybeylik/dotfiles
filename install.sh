@@ -102,7 +102,6 @@ PACMAN_PKGS=(
   otf-geist-mono-nerd
   pacman-contrib
   papirus-icon-theme
-  pamixer
   pavucontrol
   pciutils
   pipewire
@@ -136,6 +135,7 @@ PACMAN_PKGS=(
   stow
   sudo
   swaync
+  swayosd
   tesseract
   tesseract-data-eng
   tesseract-data-tur
@@ -345,7 +345,7 @@ fi
 if [ -d "${DOTFILES_DIR}" ]; then
   cd "${DOTFILES_DIR}"
   info "Linking dotfiles with stow..."
-  for pkg in btop fastfetch gtk-3.0 gtk-4.0 hyprland kitty matugen nvim rofi starship swaync wallpapers waybar wlogout zsh; do
+  for pkg in btop fastfetch gtk-3.0 gtk-4.0 hyprland kitty matugen nvim rofi starship swaync swayosd wallpapers waybar wlogout zsh; do
     [ -d "${pkg}" ] && stow "${pkg}" || warn "Directory '${pkg}' not found, skipping"
   done
   success "Dotfiles linked"
