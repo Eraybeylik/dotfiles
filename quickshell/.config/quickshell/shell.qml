@@ -7,4 +7,5 @@ ShellRoot {
     Wallpapers {}
     Menu {}
     Power {}
+    NotesPanel {}
 }
