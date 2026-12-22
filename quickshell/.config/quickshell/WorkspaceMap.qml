@@ -70,8 +70,10 @@ Item {
     function move(toplevel: var, name: string): void {
         Hyprland.dispatch(`hl.dsp.window.move({ window = "address:0x${toplevel.address}", workspace = "${name}", follow = false })`);
         settle.restart();
+        moving.restart();
     }
     // Hyprland reports the new positions only when asked
+    Timer { id: moving; interval: 1500 }
     Timer { id: settle; interval: 120; onTriggered: Hyprland.refreshToplevels() }
 
     // ---- workspaces ----
@@ -148,19 +150,22 @@ Item {
     // ---- windows, above all workspaces so they can travel ----
     property var dropPlace: null
     Repeater {
-        model: ScriptModel { values: MenuItems.windows; objectProp: "key" }
+        // Hyprland's own list, so a picture never changes its window: taking a new one
+        // of a window that is just closing ends the whole shell
+        model: Hyprland.toplevels
         Item {
             id: window
-            required property var modelData
-            readonly property HyprlandToplevel toplevel: modelData.toplevel
+            required property HyprlandToplevel modelData
+            readonly property HyprlandToplevel toplevel: modelData
+            readonly property var item: MenuItems.windows.find(w => w.key === toplevel?.address) ?? null
             readonly property string workspace: toplevel?.workspace?.name ?? ""
             property string movedTo: "" // until Hyprland confirms the move
             onWorkspaceChanged: movedTo = ""
-            // A resized window ends its picture: take a new one
+            // A moved window gets a new size, which ends its picture: take a new one
             readonly property string size: toplevel?.lastIpcObject.size?.join("x") ?? ""
-            onSizeChanged: if (root.wave === 1) restart.restart()
+            onSizeChanged: if (moving.running) restart.restart()
             readonly property var frame: root.frame(toplevel, movedTo || workspace)
-            readonly property int match: root.items.findIndex(i => i.key === modelData.key)
+            readonly property int match: root.items.findIndex(i => i.key === toplevel?.address)
             readonly property bool selected: match >= 0 && match === root.index
 
             x: frame.x + (drag.active ? drag.activeTranslation.x : 0)
@@ -168,7 +173,7 @@ Item {
             width: frame.width
             height: frame.height
             z: drag.active ? 3 : selected ? 2 : toplevel?.lastIpcObject.floating ? 1 : 0
-            visible: width > 0
+            visible: width > 0 && item !== null
             opacity: (match < 0 ? 0.18 : 1) * Math.max(0, Math.min(1, root.wave * 2.4 - 0.5))
             scale: drag.active ? 0.9 : 1
             Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
@@ -185,7 +190,7 @@ Item {
                 ScreencopyView {
                     anchors.fill: parent
                     captureSource: restart.running ? null : window.toplevel?.wayland ?? null
-                    live: window.selected // the others are a still picture
+                    live: false // the same goes for a live picture
                 }
                 Timer { id: restart; interval: 300 }
             }
@@ -196,9 +201,9 @@ Item {
                 radius: 10
                 visible: parent.width > 50 && parent.height > 50
                 color: window.selected ? Theme.primary : Theme.glass
-                readonly property string path: window.modelData.icon ? Quickshell.iconPath(window.modelData.icon, true) : ""
+                readonly property string path: window.item?.icon ? Quickshell.iconPath(window.item.icon, true) : ""
                 IconImage { anchors.centerIn: parent; implicitSize: 24; source: parent.path; visible: parent.path }
-                Label { anchors.centerIn: parent; visible: !parent.path; text: window.modelData.glyph; font.pixelSize: 18; color: window.selected ? Theme.onPrimary : Theme.text }
+                Label { anchors.centerIn: parent; visible: !parent.path; text: window.item?.glyph ?? ""; font.pixelSize: 18; color: window.selected ? Theme.onPrimary : Theme.text }
             }
 
             HoverHandler { cursorShape: Qt.PointingHandCursor }
@@ -206,7 +211,7 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 onPositionChanged: if (window.match >= 0) root.hovered(window.match)
-                onClicked: root.chosen(window.modelData)
+                onClicked: root.chosen(window.item)
             }
             DragHandler {
                 id: drag

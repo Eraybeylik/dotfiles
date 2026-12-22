@@ -7,8 +7,8 @@ StartLimitIntervalSec=60
 StartLimitBurst=4
 
 [Service]
-# Only one notification server can run; D-Bus starts swaync when it is still installed
-ExecStartPre=-/usr/bin/pkill -x swaync
+# Only one notification server can run; D-Bus starts another one when it is installed
+ExecStartPre=-/usr/bin/pkill -x 'swaync|dunst'
 ExecStart=/usr/bin/qs
 Environment=QS_DISABLE_CRASH_HANDLER=1
 Restart=on-failure
