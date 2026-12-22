@@ -39,7 +39,7 @@ The two setups share one visual language, but they are built for very different 
 | Runs on | Laptop, bare metal (Nvidia, 2 monitors) | VM (QEMU/KVM, virt-manager, Spice, **no 3D**) |
 | Display server | Wayland | X11 |
 | Window manager | Hyprland, configured in **Lua** | i3 (gaps built in) |
-| Bar | Waybar (`tty` and `pills` themes) | Polybar |
+| Bar | Waybar | Polybar |
 | Compositor effects | Hyprland: blur, glow, dim, animations | picom (`xrender`): transparency and fades only |
 | Launcher | Rofi (Wayland build) + window switcher | Rofi + window switcher |
 | Terminal | Kitty, blurred dark glass | QTerminal, Qt palette via `qt6ct` |
@@ -57,7 +57,7 @@ The two setups share one visual language, but they are built for very different 
 | | |
 |---|---|
 | <img src="assets/screenshots/hyprland-launcher.webp" alt="Rofi launcher with glass background"> | <img src="assets/screenshots/hyprland-sysmenu.webp" alt="System menu"> |
-| **Launcher** (`SUPER + R`): blurred glass | **System menu** (`SUPER + SPACE`): capture, style, toggles, power |
+| **Launcher** (`SUPER + R`): blurred glass | **System menu** (`SUPER + SPACE`): capture, wallpaper, toggles, power |
 | <img src="assets/screenshots/hyprland-keybinds.webp" alt="Searchable keybind cheatsheet"> | <img src="assets/screenshots/hyprland-notifications.webp" alt="swaync notifications"> |
 | **Keybind cheatsheet** (`SUPER + K`): generated live from `keybinds.lua` | **Notifications** (swaync), the critical one for low battery |
 
@@ -89,13 +89,13 @@ Every top-level directory is a **GNU Stow package**: its contents mirror `$HOME`
 │   ── used by both setups (Kali uses zsh, starship, rofi) ──
 ├── zsh/                    .zshrc, aliases (Zinit, fzf, atuin, zoxide, direnv)
 ├── starship/               Prompt (generated from a Matugen template)
-├── rofi/                   Launcher styles, applets, window switcher, scripts
+├── rofi/                   Launcher, window switcher, menus (all built on applets/menu.rasi), scripts
 ├── kitty/                  Kitty (Arch) + kali.conf (VM overrides, unused by default)
 ├── nvim/  btop/  fastfetch/  gtk-3.0/  gtk-4.0/   (Arch)
 │
 │   ── Arch · Hyprland only ──
 ├── hyprland/               hyprland.lua, keybinds.lua, programs.lua, hypridle, hyprlock, scripts/
-├── waybar/                 Bar: config, style, scripts/, themes/ (tty, pills, …)
+├── waybar/                 Bar: config, style, scripts/
 ├── swaync/  wlogout/       Notification center, logout menu
 ├── matugen/                palette.json, config.toml + templates/ (one palette → every app)
 │
@@ -121,8 +121,8 @@ Personal Wayland desktop: one fixed palette across every app, a Lua-configured H
 - **One palette, everywhere.** `matugen/palette.json` is rendered into GTK, Kitty, Rofi, Waybar, swaync, wlogout, hyprlock, the SDDM login screen, starship, and an Obsidian snippet in one pass. Any wallpaper works, because wallpapers never touch the colours.
 - **Hyprland in Lua.** `hyprland.lua` / `keybinds.lua` / `programs.lua` use Hyprland's native Lua config (0.55+) instead of raw `hyprland.conf`: real variables, loops, and shared program definitions.
 - **Modern glass desktop.** Rounded windows with a thin blue-violet border and a neutral shadow, a floating translucent bar, matching launcher, menus and notifications, calm `popin` animations, and a dense blurred terminal that stays readable on every wallpaper.
-- **One-key system menu.** `SUPER + SPACE` opens a Rofi menu for capture, style, toggles and power, with a live searchable keybind cheatsheet (`SUPER + K`) generated from `keybinds.lua`.
-- **Two Waybar themes.** `tty` (default) is an airy three-zone bar; `pills` is the older grouped-pill bar with hover drawers. Switch with `SUPER + SHIFT + B`.
+- **One-key system menu.** `SUPER + SPACE` opens a Rofi menu for capture, wallpaper, toggles and power, with a live searchable keybind cheatsheet (`SUPER + K`) generated from `keybinds.lua`.
+- **Airy floating bar.** Three zones, icon status, and a calendar one click away on the clock.
 - **Laptop-aware.** Clamshell mode when docked, a caffeine toggle, a staged `hypridle` (lock, screen off, hibernate on battery only), automatic power profile, and brightness synced to external monitors over DDC/CI.
 - **Reproducible.** `install.sh` takes a bare Arch install to the full desktop: packages, AUR, services, dotfiles, shell.
 - **Fast shell.** Zsh + Zinit in turbo mode, cached tool init, `zsh-vi-mode`, fzf-tab, autosuggestions, Atuin history, direnv, Yazi, delta for git.
@@ -132,12 +132,12 @@ Personal Wayland desktop: one fixed palette across every app, a Lua-configured H
 | Config | Purpose |
 |---|---|
 | `hyprland` | Compositor, keybinds, hypridle, hyprlock, helper scripts (Lua config) |
-| `waybar` | Status bar: `tty` (default) and `pills` themes, plus 6 alternates |
+| `waybar` | Status bar and its helper scripts |
 | `kitty` | Terminal, dark glass with fixed ANSI colours |
-| `rofi` | Launcher (11 styles, `style-10` is the glass one), window switcher, applets |
+| `rofi` | Launcher, window switcher, clipboard, wallpaper and system menus; one base theme (`applets/menu.rasi`) |
 | `swaync` | Notification center and notification popups |
 | `wlogout` | Logout / power menu |
-| `matugen` | Theme: `palette.json`, `config.toml` plus 20+ templates |
+| `matugen` | Theme: `palette.json`, `config.toml` plus one template per app |
 | `starship` | Prompt: path on the left, git / duration / clock on the right |
 | `zsh` | Shell, Zinit plugins, aliases |
 | `nvim` (LazyVim), `btop`, `fastfetch`, `gtk-3.0`, `gtk-4.0` | Supporting configs |
@@ -199,11 +199,10 @@ Colours live in one file, `matugen/.config/matugen/palette.json`. After editing 
 ```
 palette.json ──▶ apply-theme.sh ──▶ matugen ──▶ GTK 3/4 · Kitty · Rofi · Waybar · swaync · wlogout · hyprlock · SDDM · starship · Obsidian
                  └─ post hooks: reload Kitty (SIGUSR1) · Waybar (SIGUSR2) · swaync CSS · hyprctl reload
-wallpaper    ──▶ matugenMagick.sh ──▶ Rofi preview images · lock screen image · sddm-sync.sh (no colours)
+wallpaper    ──▶ apply-wallpaper.sh ──▶ lock screen image · sddm-sync.sh (no colours)
 ```
 
 - **Neutral glass.** The bar, Kitty, Rofi, swaync, wlogout and hyprlock backgrounds all use the same near-black (`#111318`) plus an alpha; only accents are coloured.
-- **Extra templates** (`bat`, `cava`, `foot`, `zathura`, `kvantum`, `qt5ct/6ct`, `spotify`, `pywalfox`, `librewolf`, `nvchad`) are included but not wired into `config.toml`; add a `[templates.x]` block to use one.
 - **Login screen.** SDDM uses [SilentSDDM](https://github.com/uiriansan/SilentSDDM) (AUR `sddm-silent-theme`). The greeter runs as the `sddm` user and cannot read `$HOME`, so `sddm-sync.sh` copies the rendered config and wallpaper into the user-owned `/var/lib/silent-matugen`; `system/sddm/setup-sddm-theme.sh` (run once with sudo) creates that directory, installs `/etc/sddm.conf.d/10-silent-theme.conf`, and links the theme's `configs/matugen.conf` and `backgrounds/matugen.jpg` to it. Only data lives there, never QML. Preview without logging out: `cd /usr/share/sddm/themes/silent && ./test.sh`.
 
 ## Keybindings
@@ -223,10 +222,9 @@ The full list is always one keypress away (`SUPER + K`), generated from `keybind
 | `SUPER + E` | File manager (Thunar) |
 | `SUPER + R` | Launcher (Rofi) |
 | `SUPER + TAB` | Window switcher (Rofi, same glass style) |
-| `SUPER + SHIFT + R` | Rofi launcher style changer |
 | `SUPER + I` | Web search: type to search Google, or pick a site |
 | `SUPER + A` | Webapp launcher (sites as `chrome --app` windows) |
-| `SUPER + SPACE` | System menu (capture / style / toggle / power) |
+| `SUPER + SPACE` | System menu (capture / wallpaper / toggle / power) |
 | `SUPER + K` | Keybind cheatsheet (Rofi, searchable) |
 
 </details>
@@ -260,7 +258,6 @@ The full list is always one keypress away (`SUPER + K`), generated from `keybind
 | `SUPER + L` | Lock screen (hyprlock) |
 | `SUPER + ESCAPE` | Logout menu (wlogout) |
 | `CTRL + ESCAPE` | Toggle Waybar |
-| `SUPER + SHIFT + B` | Waybar theme selector |
 | `SUPER + CTRL + I` | Caffeine toggle (hold off idle/lock) |
 | `SUPER + CTRL + N` | Night light (warm screen filter) |
 | `SUPER + CTRL + G` | E-book mode (grayscale screen filter) |
@@ -310,44 +307,35 @@ Everything in `hyprland/.config/hypr/scripts/` and `rofi/.config/rofi/scripts/`,
 
 | Script | Purpose |
 |---|---|
-| `sysmenu.sh` | Rofi system menu: Capture / Style / Toggle / System (incl. reboot to Windows or BIOS) / Keybinds / Webapps |
+| `sysmenu.sh` | Rofi system menu: Capture / Wallpaper / Toggle / System (incl. reboot to Windows or BIOS) / Keybinds / Webapps |
 | `keybinds-cheatsheet.sh` | Parses `keybinds.lua` live and shows a searchable Rofi list |
 | `caffeine.sh` | Holds a systemd idle inhibitor (`hypridle` keeps running, so locking still works), reports status to Waybar |
 | `screen-filter.sh` | Full-screen shaders: `warm` (night light) / `grayscale` (e-book), reports status to Waybar |
 | `lid.sh` | Clamshell mode: disables the internal panel on lid close only if an external monitor is active |
 | `power-auto.sh` | Balanced by default, power-saver on battery at ≤30%, balanced again when plugged in or above 35%; a manual pick sticks until the next transition. Critical "plug in" notification at ≤10% |
 | `ocr.sh` | Region select, Tesseract (tur+eng), clipboard |
-| `wallSelect.sh`, `wallpaper-picker.sh`, `apply-wallpaper.sh`, `restore-wallpaper.sh` | Pick, apply and restore the wallpaper |
-| `matugenMagick.sh` | After a wallpaper change: Rofi preview images, lock screen image, then `sddm-sync.sh` |
+| `wallSelect.sh`, `apply-wallpaper.sh`, `restore-wallpaper.sh` | Pick, apply and restore the wallpaper |
 | `apply-theme.sh` | Renders `matugen/palette.json` into every app and reloads them |
 | `sddm-sync.sh` | Copies the Matugen SDDM config and a 1080p wallpaper to `/var/lib/silent-matugen` |
-| `waybarSelect.sh`, `wlogout.sh`, `swappy-clipboard.sh` | Waybar theme switcher, logout menu launcher, open a clipboard image in Swappy |
+| `wlogout.sh` | Logout menu launcher |
 | `webapp.sh` (rofi) | Opens a site from `rofi/webapps.list` as its own `chrome --app` window |
 | `window-switcher.sh` (`rofi/.config/rofi/launchers/`) | Window switcher in the launcher's glass style |
 
 ## Waybar
 
-Default `tty` theme: workspaces and the active window title on the left, a centred clock, icon status on the right. The VPN module appears only while a tunnel interface (`tun*` / `wg*`) is up.
+Workspaces and the active window title on the left, a centred clock, icon status on the right. The VPN module appears only while a tunnel interface (`tun*` / `wg*`) is up.
 
 ```
 [workspaces][window title]            [clock + date]            [media · cpu · mem · wifi · vpn · volume · battery | filters · caffeine · profile · notifications · tray]
 ```
 
-The `pills` theme (in `themes/pills`) has grouped pills and hover drawers:
-
-```
-[launcher][workspaces + app icons][updates · weather · color picker]   [now playing][notifications][battery]   [cpu ▸ ram · temp · gpu][wifi · bt][volume ▸ mic · brightness][profile · caffeine][date][time][tray]
-```
-
-`▸` groups are drawers: hover to slide out the rest. Switch themes with `SUPER + SHIFT + B`. Helper scripts live in `waybar/.config/waybar/scripts/`:
+Helper scripts live in `waybar/.config/waybar/scripts/`:
 
 | Script / module | Behaviour |
 |---|---|
 | `updates.sh` | Repo + AUR update count (`checkupdates`, `yay -Qua`), hidden when up to date |
 | `media.sh` | Now playing for any MPRIS player, cleaned title, hidden when stopped. Click play/pause, scroll next/prev |
-| `gpu.sh` | NVIDIA usage / temp / VRAM; checks runtime PM first so polling never wakes a suspended dGPU |
 | `brightness.sh` | Scroll changes the laptop panel; external monitors follow over DDC/CI after a short debounce |
-| `Weather.py` | wttr.in with retry on startup, keyword-matched icons |
 | clock | Click toggles Google Calendar (`calendar.sh`); hover shows a month calendar (scroll months, right click for year view) |
 | power-profiles-daemon | Click to cycle performance / balanced / power-saver |
 
@@ -540,7 +528,7 @@ These are personal configs shared for reference. Check these before using them a
 
 - **Hardware and names.** `hyprland.lua` hard-codes monitors (`HDMI-A-1` at 180 Hz, `eDP-1` at 144 Hz), Nvidia environment variables and a Turkish keyboard layout (`tr`).
 - **Personal aliases.** `zsh/.zsh_aliases.zsh` has Docker/MSSQL helpers, `ssh es1/es2/es3` Elasticsearch shortcuts, a WireGuard `sudo` alias, and an `ai-up` (Ollama + Open WebUI) alias. Remove what you do not need.
-- **Paths.** A few personal files contain `/home/xera` (`gtk-3.0` bookmarks, `hyprpaper.conf`). `apply-theme.sh` regenerates the generated ones; edit the bookmarks by hand. The Obsidian template writes to `~/Documents/Vault/.obsidian/snippets/`.
+- **Paths.** A few personal files contain `/home/xera` (`gtk-3.0` bookmarks). `apply-theme.sh` regenerates the generated ones; edit the bookmarks by hand. The Obsidian template writes to `~/Documents/Vault/.obsidian/snippets/`.
 - **`install.sh`** installs a lot (Nvidia drivers, Docker, libvirt, Burp Suite, apps). Read it before running it.
 - `stow` will not overwrite existing files. Move your old configs away first (`stow --adopt` pulls them into the repo, which you probably do not want).
 
@@ -556,9 +544,9 @@ This setup stands on other people's work. Files that come from them keep their o
 
 | Project | Used for | Licence |
 |---|---|---|
-| [HyDE Project](https://github.com/HyDE-Project/HyDE) (and [adi1090x/rofi](https://github.com/adi1090x/rofi)) | Base Rofi launcher styles and applets under `rofi/` | GPL-3.0 |
+| [HyDE Project](https://github.com/HyDE-Project/HyDE) (and [adi1090x/rofi](https://github.com/adi1090x/rofi)) | Origin of the Rofi launcher and applets under `rofi/` (since rewritten) | GPL-3.0 |
 | [gh0stzk](https://github.com/gh0stzk/dotfiles) | `wallSelect.sh` wallpaper picker | GPL-3.0 |
-| [JaKooLit](https://github.com/JaKooLit/Hyprland-Dots) | `cliphist.sh`, `Weather.sh` | GPL-3.0 |
+| [JaKooLit](https://github.com/JaKooLit/Hyprland-Dots) | `cliphist.sh` | GPL-3.0 |
 | [Catppuccin](https://github.com/catppuccin/kitty) | Kitty colour theme, palette values | MIT |
 | [LazyVim](https://www.lazyvim.org) | Neovim starter in `nvim/` | Apache-2.0 |
 | [omarchy](https://github.com/basecamp/omarchy) | Ideas only (system menu, cheatsheet, clamshell, caffeine), re-implemented from scratch | MIT |

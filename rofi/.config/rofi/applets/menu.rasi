@@ -1,100 +1,95 @@
-/***
- *    ┳┳┓┏┓┳┓┳┳
- *    ┃┃┃┣ ┃┃┃┃
- *    ┛ ┗┗┛┛┗┗┛
- *
- * Compact centered text-list theme in the launcher's glass style
- * (launchers/styles/style-10.rasi). Used by sysmenu.sh, webapp.sh and
- * keybinds-cheatsheet.sh (the cheatsheet widens it via -theme-str); imported
- * as the base of cliphist.rasi, emojiSelector.rasi and waybarSelect.rasi.
- */
+/* Base theme of every Rofi menu: centered dark glass list, palette colors.
+ * Used as is by sysmenu.sh, webapp.sh, websearch.sh and keybinds-cheatsheet.sh;
+ * imported by launcher.rasi, cliphist.rasi and wallSelect.rasi. */
 
 configuration {
     show-icons:                  false;
 }
 
-@import '~/.config/rofi/applets/shared/colors.rasi'
-@import '~/.config/rofi/applets/shared/fonts.rasi'
+@import '~/.config/rofi/matugen/matugen-rofi.rasi'
+
+* {
+    font:                        "GeistMono Nerd Font Medium 11";
+    background-color:            transparent;
+    text-color:                  @on-surface;
+}
 
 window {
     transparency:                "real";
     location:                    center;
     anchor:                      center;
-    width:                       26em;
+    width:                       28em;
     border:                      1px;
-    border-radius:               14px;
+    border-radius:               16px;
     border-color:                @outline-variant;
-    background-color:            @background-alpha;
+    background-color:            @surface-alpha;
     cursor:                      "default";
 }
 
 mainbox {
-    orientation:                 vertical;
     children:                    [ "inputbar", "listview" ];
-    background-color:            transparent;
-    spacing:                     10px;
-    padding:                     20px;
 }
 
+/* Search row: no box, only a hairline under it */
 inputbar {
     children:                    [ "textbox-prompt", "entry" ];
-    orientation:                 horizontal;
-    background-color:            @selected-alpha;
-    border-radius:               10px;
-    padding:                     15px;
-    spacing:                     10px;
+    padding:                     16px 20px;
+    spacing:                     12px;
+    border:                      0px 0px 1px 0px;
+    border-color:                @outline-variant;
 }
 
 textbox-prompt {
     expand:                      false;
-    content:                     "";
-    background-color:            transparent;
-    text-color:                  @active;
+    content:                     "󰍉";
+    text-color:                  @primary;
 }
 
 entry {
     cursor:                      text;
     placeholder:                 "Search";
-    placeholder-color:           @foreground;
-    background-color:            transparent;
-    text-color:                  @foreground;
+    placeholder-color:           @outline;
 }
 
 listview {
     columns:                     1;
     lines:                       8;
-    layout:                      vertical;
     cycle:                       true;
     dynamic:                     true;
     scrollbar:                   false;
     fixed-height:                false;
-    background-color:            transparent;
-    spacing:                     4px;
+    padding:                     10px;
+    spacing:                     2px;
 }
 
 element {
     cursor:                      pointer;
+    padding:                     10px 12px;
+    spacing:                     12px;
     border-radius:               10px;
-    background-color:            transparent;
-    text-color:                  @foreground;
-    padding:                     10px 15px;
+}
+
+/* Selection: soft accent tint instead of a solid block */
+element selected {
+    background-color:            @primary-tint;
+}
+
+element-icon {
+    size:                        28px;
+    cursor:                      inherit;
 }
 
 element-text {
-    background-color:            transparent;
     text-color:                  inherit;
-    highlight:                   inherit;
+    highlight:                   bold;
     cursor:                      inherit;
     vertical-align:              0.5;
-    horizontal-align:            0.0;
 }
 
 element selected.normal {
-    background-color:            @primary;
-    text-color:                  @on-primary;
+    text-color:                  #ffffff;
 }
 
-element alternate.normal {
-    background-color:            transparent;
-    text-color:                  @foreground;
+error-message {
+    padding:                     16px;
 }

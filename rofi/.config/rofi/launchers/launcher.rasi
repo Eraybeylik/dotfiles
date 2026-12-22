@@ -1,0 +1,19 @@
+/* App launcher and window switcher: the base menu with icons */
+configuration {
+    show-icons:                  true;
+    drun-display-format:         "{name}";
+}
+
+@import '~/.config/rofi/applets/menu.rasi'
+
+configuration {
+    show-icons:                  true;
+}
+
+window {
+    width:                       36em;
+}
+
+listview {
+    lines:                       7;
+}

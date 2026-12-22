@@ -10,6 +10,7 @@
     primary: #4d9fff;
     primary-fixed: #4d9fff;
     primary-fixed-alpha: rgba(77, 159, 255, 0.1);
+    primary-tint: rgba(77, 159, 255, 0.2);
     primary-fixed-dim: #3d86dc;
     on-primary: #06101f;
     on-primary-fixed: #06101f;

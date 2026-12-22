@@ -15,6 +15,8 @@ fi
 
 [[ -f "$WALLPAPER" ]] || { echo "File not found: $WALLPAPER" >&2; exit 1; }
 
-# Save last wallpaper
+# Remember it (restore-wallpaper.sh), then update the lock and login screens
 printf '%s\n' "$WALLPAPER" > "$HOME/.cache/last_wallpaper"
-~/.config/hypr/scripts/matugenMagick.sh
+ln -sfn "$WALLPAPER" "$HOME/.local/share/bg"
+~/.config/hypr/scripts/sddm-sync.sh
+notify-send -e -h string:x-canonical-private-synchronous:wallpaper "Wallpaper" "$(basename "$WALLPAPER")" -i "$WALLPAPER"

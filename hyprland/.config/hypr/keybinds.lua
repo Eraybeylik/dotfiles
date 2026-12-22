@@ -21,9 +21,6 @@ hl.bind(mainMod .. " + R",         hl.dsp.exec_cmd(programs.menu))
 -- Window switcher (overview alternative)
 hl.bind(mainMod .. " + TAB",       hl.dsp.exec_cmd("~/.config/rofi/launchers/window-switcher.sh"))
 
--- Rofi launcher style changer
-hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("~/.config/rofi/launchers/launcher-style-changer.sh"))
-
 -- Web search
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("~/.config/rofi/scripts/websearch.sh"))
 
@@ -111,9 +108,6 @@ end)
 hl.bind(mainMod .. " + CTRL + ALT + Z", function()
     hl.config({ cursor = { zoom_factor = 1 } })
 end)
-
--- Waybar theme selector
-hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("~/.config/hypr/scripts/waybarSelect.sh"))
 
 -- Screenshots
 hl.bind("SUPER + Print",         hl.dsp.exec_cmd("grimblast save area - | swappy -f -"))

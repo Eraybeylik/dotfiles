@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# System menu (SUPER+SPACE): one entry point for capture, style, toggles and
+# System menu (SUPER+SPACE): one entry point for capture, wallpaper, toggles and
 # power actions, omarchy-menu style but built on rofi.
 
 THEME="$HOME/.config/rofi/applets/menu.rasi"
@@ -14,7 +14,7 @@ BACK="󰌍  Back"
 while true; do
     choice=$(printf '%s\n' \
         "󰄀  Capture" \
-        "󰏘  Style" \
+        "󰸉  Wallpaper" \
         "󰔡  Toggle" \
         "󰒓  System" \
         "󰌌  Keybinds" \
@@ -37,19 +37,8 @@ while true; do
                 *)          exit 0 ;;
             esac
             ;;
-        *Style)
-            sub=$(printf '%s\n' \
-                "󰸉  Wallpaper" \
-                "󰍜  Waybar theme" \
-                "󱓞  Launcher style" \
-                "$BACK" | menu "Style")
-            case "$sub" in
-                *Wallpaper)  exec "$SCRIPTS/wallSelect.sh" ;;
-                *Waybar*)    exec "$SCRIPTS/waybarSelect.sh" ;;
-                *Launcher*)  exec "$HOME/.config/rofi/launchers/launcher-style-changer.sh" ;;
-                "$BACK")     continue ;;
-                *)           exit 0 ;;
-            esac
+        *Wallpaper)
+            exec "$SCRIPTS/wallSelect.sh"
             ;;
         *Toggle)
             sub=$(printf '%s\n' \
