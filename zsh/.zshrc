@@ -84,7 +84,7 @@ export PATH=$PATH:/var/lib/snapd/snap/bin
 export PATH="$HOME/.opencode/bin:$PATH"
 export PATH="$HOME/.local/share/npm-global/bin:$PATH"
 export PATH="$PATH:$HOME/go/bin"
-export XDG_DATA_DIRS="/var/lib/snapd/desktop:$XDG_DATA_DIRS"
+export XDG_DATA_DIRS="/var/lib/snapd/desktop:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 
 # History
 HISTFILE=~/.zsh_history

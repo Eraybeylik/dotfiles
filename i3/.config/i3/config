@@ -1,21 +1,22 @@
-# i3 config - mirrors the Hyprland desktop: sharp 1px borders, gaps, glass bar.
+# i3 config - the Hyprland desktop's keys and colours, tuned for speed in a VM.
+# No compositor on purpose: picom adds 13 ms to every key press (16 -> 29 ms).
 # Mod = Super (Mod4). If the host (virt-manager) steals Super, change to Mod1 (Alt).
 set $mod Mod4
 
 font pango:GeistMono Nerd Font 10
 floating_modifier $mod
 
-# ---- palette (static copy of the matugen colours) ----
-set $primary  #bcc2ff
-set $surface  #1e223e
-set $text     #e4e1e9
-set $outline  #46464f
-set $dim      #918f9a
-set $error    #ffb4ab
+# ---- palette (static copy of matugen/palette.json) ----
+set $primary  #4d9fff
+set $surface  #111318
+set $text     #e6e8ee
+set $outline  #2a2f39
+set $dim      #868e9c
+set $error    #ef596f
 
-# ---- look: no titlebars, 1px borders, gaps ----
-default_border pixel 1
-default_floating_border pixel 1
+# ---- look: no titlebars, 2px borders, gaps ----
+default_border pixel 2
+default_floating_border pixel 2
 hide_edge_borders none
 gaps inner 10
 gaps outer 6
@@ -113,6 +114,7 @@ exec --no-startup-id spice-vdagent
 exec_always --no-startup-id sh -c 'sleep 2; xrandr --output Virtual-1 --mode 1920x1080; sleep 1; [ -x ~/.fehbg ] && ~/.fehbg || feh --bg-fill ~/Pictures/wallpaper.* 2>/dev/null'
 exec --no-startup-id nm-applet
 exec --no-startup-id dunst
-exec_always --no-startup-id sh -c 'pkill -x picom; sleep 0.3; picom -b --config ~/.config/picom/picom.conf'
+# Terminal look (skips itself while a qterminal is open)
+exec --no-startup-id ~/.local/bin/qterminal-apply
 exec_always --no-startup-id sh -c '[ -x ~/.fehbg ] && ~/.fehbg || feh --bg-fill ~/Pictures/wallpaper.* 2>/dev/null'
 exec_always --no-startup-id ~/.config/polybar/launch.sh

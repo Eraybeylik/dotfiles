@@ -25,7 +25,7 @@ Rounded glass windows, a floating bar, and one fixed high-contrast palette. Ever
 - [Screenshots](#-screenshots)
 - [Repository layout](#-repository-layout)
 - [**Part I · Arch + Hyprland**](#-part-i--arch--hyprland) — [install](#installation) · [look and feel](#look-and-feel) · [theming](#theming-pipeline) · [keybindings](#keybindings) · [scripts](#scripts) · [Waybar](#waybar) · [shell](#shell) · [laptop](#laptop-behaviour)
-- [**Part II · Kali + i3 (VM)**](#-part-ii--kali--i3-vm) — [host setup](#host-setup-virt-manager) · [install](#installation-1) · [config map](#configuration-map) · [keybindings](#i3-keybindings) · [terminal](#terminal-qterminal) · [compositor](#compositor-picom) · [troubleshooting](#troubleshooting)
+- [**Part II · Kali + i3 (VM)**](#-part-ii--kali--i3-vm) — [host setup](#host-setup-virt-manager) · [install](#installation-1) · [config map](#configuration-map) · [keybindings](#i3-keybindings) · [terminal](#terminal-qterminal) · [no compositor](#no-compositor) · [troubleshooting](#troubleshooting)
 - [Before you stow](#-before-you-stow) · [Wallpapers](#-wallpapers) · [Credits](#-credits) · [License](#-license)
 
 ---
@@ -40,12 +40,12 @@ The two setups share one visual language, but they are built for very different 
 | Display server | Wayland | X11 |
 | Window manager | Hyprland, configured in **Lua** | i3 (gaps built in) |
 | Bar | Waybar | Polybar |
-| Compositor effects | Hyprland: blur, glow, dim, animations | picom (`xrender`): transparency and fades only |
+| Compositor effects | Hyprland: blur, glow, dim, animations | None on purpose: typing latency drops from 29 ms to 16 ms |
 | Launcher | Rofi (Wayland build) + window switcher | Rofi + window switcher |
 | Terminal | Kitty, blurred dark glass | QTerminal, Qt palette via `qt6ct` |
 | Notifications | swaync | dunst |
 | Lock / login | hyprlock, SilentSDDM (themed) | Kali's default |
-| Theme source | One fixed palette (`matugen/palette.json`), rendered by **Matugen** | Static copy of one Matugen palette |
+| Theme source | One fixed palette (`matugen/palette.json`), rendered by **Matugen** | Static copy of the same palette |
 | Install | `install.sh` (one command) | A few `stow` commands, see [Part II](#installation-1) |
 
 **Why two stacks?** Hyprland needs a real GPU and Wayland, which a VM with no 3D acceleration cannot give. The Kali side keeps the same keybindings, colours, fonts and prompt, but swaps every piece that depends on the GPU for something that stays fast in software rendering. The measurements behind those choices are in [Part II](#terminal-qterminal).
@@ -103,7 +103,6 @@ Every top-level directory is a **GNU Stow package**: its contents mirror `$HOME`
 │   ── Kali · i3 only ──
 ├── i3/                     i3 config, kitty-vm wrapper
 ├── polybar/                config.ini, launch.sh, vpn.sh
-├── picom/                  picom.conf
 └── qterminal/              Colour scheme, qt6ct palette, qterminal-apply
 ```
 
@@ -174,7 +173,7 @@ sudo reboot
 7. Set Zsh as the default shell
 8. Run a final check for every tool it just installed
 
-The stow list used by the script: `btop fastfetch gtk-3.0 gtk-4.0 hyprland kitty matugen nvim qtct rofi starship swaync swayosd wallpapers waybar wlogout zsh`. The Kali-only packages (`i3`, `polybar`, `picom`, `qterminal`) are deliberately not in it.
+The stow list used by the script: `btop fastfetch gtk-3.0 gtk-4.0 hyprland kitty matugen nvim qtct rofi starship swaync swayosd wallpapers waybar wlogout zsh`. The Kali-only packages (`i3`, `polybar`, `qterminal`) are deliberately not in it.
 
 **Hibernate needs one manual step.** The idle setup hibernates on battery (suspend breaks the NVIDIA driver on this laptop), and the script does not touch your bootloader. Create a swapfile at least as large as your RAM, add `resume=UUID=<root partition> resume_offset=<offset>` to the kernel command line (`sudo filefrag -v /swapfile | awk '$1=="0:"{print $4}'` prints the offset on ext4), put `resume` after `block` in the `HOOKS` of `/etc/mkinitcpio.conf`, then run `sudo mkinitcpio -P` and regenerate the GRUB config.
 
@@ -370,7 +369,7 @@ Helper scripts live in `waybar/.config/waybar/scripts/`:
 
 # 🐉 Part II · Kali + i3 (VM)
 
-The same look on a Kali Linux VM used for CTFs: tiled terminals, a thin bar, translucent windows, the same prompt and colours. It is built around one constraint: **the VM has no 3D acceleration**, so everything that depends on the GPU was replaced or tuned.
+The same look on a Kali Linux VM used for CTFs: tiled terminals, a thin bar, solid dark windows, the same prompt and colours. It is built around one constraint: **the VM has no 3D acceleration**, so everything that depends on the GPU was replaced or tuned.
 
 > This is only a desktop environment. Use Kali tools only against targets you own or are explicitly authorised to test (CTFs, labs, your own systems).
 
@@ -380,8 +379,8 @@ The same look on a Kali Linux VM used for CTFs: tiled terminals, a thin bar, tra
 
 ## Highlights
 
-- **Same visual language.** 1px borders, gaps, glass bar, translucent terminal, the same Rofi launcher, GeistMono Nerd Font and starship prompt.
-- **Fast in software rendering.** QTerminal (16 ms key-to-screen at 1080p) instead of GPU terminals, `picom` on the `xrender` backend, no blur.
+- **Same visual language.** Blue active border, gaps, dark bar and terminal, the same Rofi launcher, GeistMono Nerd Font and starship prompt.
+- **Fast in software rendering.** QTerminal (16 ms key-to-screen at 1080p) instead of GPU terminals, and no compositor.
 - **Terminal muscle memory kept.** `Ctrl+Shift+D` splits below, `Ctrl+Shift+R` splits right, `Ctrl+Shift+T` opens a tab, `Ctrl+D` closes a pane.
 - **Active split is obvious.** A dedicated Qt palette frames only the active pane.
 - **VM integration.** Clipboard sharing and resize through `spice-vdagent`; fixed 1920x1080; the OpenVPN tunnel IP (`tun0`, e.g. HTB) shows in the bar only while the tunnel is up.
@@ -402,7 +401,7 @@ Without the `<resolution>` line the VM boots at 1280x800; the i3 config forces 1
 
 ```bash
 # 1. Packages
-sudo apt install -y kali-desktop-i3 polybar picom rofi feh dunst qterminal spice-vdagent \
+sudo apt install -y kali-desktop-i3 polybar rofi feh dunst qterminal spice-vdagent \
     git stow starship eza bat fzf zoxide atuin direnv fd-find ripgrep firefox-esr
 
 # 2. Font (bar, Rofi and terminal expect GeistMono Nerd Font)
@@ -413,9 +412,9 @@ unzip -o GeistMono.zip -d ~/.local/share/fonts/GeistMono && fc-cache -f
 # 3. Dotfiles: clone only what the VM needs (skips the 170 MB wallpaper folder)
 git clone --depth 1 --filter=blob:none --sparse https://github.com/Eraybeylik/dotfiles.git ~/.dotfiles
 cd ~/.dotfiles
-git sparse-checkout set i3 polybar picom rofi qterminal zsh starship kitty
+git sparse-checkout set i3 polybar rofi qterminal zsh starship kitty
 mv ~/.zshrc ~/.zshrc.bak                    # stow will not overwrite it
-stow i3 polybar picom rofi qterminal zsh starship
+stow i3 polybar rofi qterminal zsh starship
 
 # 4. Debian names these differently from what the configs expect
 mkdir -p ~/.local/bin
@@ -432,19 +431,18 @@ mkdir -p ~/Pictures && ln -sf /usr/share/backgrounds/kali-16x9/<file> ~/Pictures
 
 The first `zsh` start downloads the Zinit plugins from GitHub, so give it a few seconds.
 
-**Packages in the VM** (versions seen): i3 4.25, polybar 3.7, picom 13, rofi 2.0, QTerminal 2.4 (qtermwidget6), plus `feh`, `dunst`, `spice-vdagent`, `nm-applet`, `thunar` (from Kali's Xfce) and `firefox-esr`. `code-oss` (VS Code) is optional: `sudo apt install code-oss`.
+**Packages in the VM** (versions seen): i3 4.25, polybar 3.7, rofi 2.0, QTerminal 2.4 (qtermwidget6), plus `feh`, `dunst`, `spice-vdagent`, `nm-applet`, `thunar` (from Kali's Xfce) and `firefox-esr`. `code-oss` (VS Code) is optional: `sudo apt install code-oss`.
 
 ## Configuration map
 
 | File | What it does |
 |---|---|
-| `i3/.config/i3/config` | Modifier `Super`; colours; 1px borders, gaps (`inner 10`, `outer 6`, `smart_gaps`); keybinds; autostart; forces 1920x1080 and re-sets the wallpaper afterwards |
+| `i3/.config/i3/config` | Modifier `Super`; colours; 2px borders, gaps (`inner 10`, `outer 6`, `smart_gaps`); keybinds; autostart; forces 1920x1080 and re-sets the wallpaper afterwards |
 | `i3/.local/bin/kitty-vm` | Wrapper for running Kitty in the VM (X11, 2 llvmpipe threads). **Not used by default**, kept for a VM that gets real 3D |
 | `polybar/.config/polybar/config.ini` | Bar: workspaces + window title, clock, cpu / mem / ip / volume / tray, VPN |
 | `polybar/.config/polybar/launch.sh` | Restarts polybar (`exec_always` from i3) |
 | `polybar/.config/polybar/vpn.sh` | Prints the `tun0` IP, or nothing, so the VPN module hides itself |
-| `picom/.config/picom/picom.conf` | Compositor: `xrender`, fades, **`use-damage = false`** |
-| `qterminal/.local/share/qtermwidget6/color-schemes/Matugen.colorscheme` | Navy background + Catppuccin-style ANSI colours (readable tool output) |
+| `qterminal/.local/share/qtermwidget6/color-schemes/Matugen.colorscheme` | Same dark background and ANSI colours as Kitty on Arch (readable tool output) |
 | `qterminal/.config/qt6ct/colors/matugen.conf` | Qt palette used by QTerminal only: dark splitters, frame on the active pane |
 | `qterminal/.local/bin/qterminal-apply` | Patches `qterminal.ini` (font, transparency, scheme, frame) and `qt6ct.conf`. The ini is runtime state, so it is patched, not stowed |
 | `kitty/.config/kitty/kali.conf` | VM overrides for Kitty (X11, no cursor trail, low-latency repaint). Not used by default |
@@ -498,21 +496,19 @@ The resolution matters: with software rendering the same Kitty went from 19 ms a
 
 QTerminal is also 10x slower at dumping 300k lines, but typing latency is what you feel. Kitty stays in the repo for a VM that gets virgl.
 
-**Look.** QTerminal reads a konsole-format colour scheme. Two details cost time to find: `qtermwidget` does **not** search the user directory when a scheme is selected by *name*, so `qterminal-apply` stores the absolute path; and the file must follow the system format (every section has `Bold` / `Transparency`), otherwise the text renders invisible. Transparency is the terminal's own (45%), which needs the compositor.
+**Look.** QTerminal reads a konsole-format colour scheme. Two details cost time to find: `qtermwidget` does **not** search the user directory when a scheme is selected by *name*, so `qterminal-apply` stores the absolute path; and the file must follow the system format (every section has `Bold` / `Transparency`), otherwise the text renders invisible. The background is opaque, because see-through windows need a compositor.
 
-## Compositor: picom
+## No compositor
 
-`picom` runs with the `xrender` backend (no GL) and `use-damage = false`.
+The setup used `picom` for see-through windows. It was removed because it slowed down typing. Median key-to-screen time in QTerminal at 1920x1080 (50 key presses each):
 
-Why the last line matters: with damage tracking on, translucent Qt windows lost their content when they were not focused and left black patches after heavy output. Measured with `xtest` key events and pixel counts:
+| Setup | Latency |
+|---|---|
+| picom (`xrender`, `use-damage = false`), see-through terminal | 29 ms |
+| picom, opaque terminal | 29 ms |
+| **no picom, opaque terminal** | **16 ms** |
 
-| picom setting | Text left after focus moved away | Wrong pixels after a flood of output | Cost |
-|---|---|---|---|
-| `xrender`, damage on (default) | **19%** | **5.9%** | 16 ms typing |
-| `xrender`, `use-damage = false` | normal | **0.00%** | 33 ms typing |
-| `glx` | normal | not measured | picom at ~150% CPU, unusable without 3D |
-
-So damage tracking is off: a small latency cost for a correct picture.
+With damage tracking on, picom was fast too, but unfocused Qt windows lost their text. Rofi draws a solid menu when it runs on X11.
 
 ## Troubleshooting
 
@@ -522,7 +518,6 @@ So damage tracking is off: a small latency cost for a correct picture.
 | Wallpaper has black edges after boot | `feh` ran at 1280x800, then the mode switch added unpainted area | The wallpaper is set again after `xrandr` in the i3 config |
 | VM boots at 1280x800 | The virtual GPU's preferred mode | i3 forces 1920x1080; add `<resolution>` to the libvirt XML for the login screen too |
 | Kitty does not start in the VM | `kitty.conf` pins `linux_display_server wayland` for the Hyprland host | Use QTerminal (default) or `kitty-vm` (forces X11) |
-| QTerminal text vanishes or black patches | picom damage tracking with ARGB windows | `use-damage = false` (see above) |
 | QTerminal ignores the colour scheme / text invisible | Name lookup skips user dirs; scheme not in system format | `qterminal-apply` uses the absolute path and the generated scheme |
 | Cannot tell which split is active | Default Qt palette draws loud white splitters | The `qt6ct` palette, set only for QTerminal in the i3 keybind |
 | Autostart change has no effect | `i3-msg reload` skips `exec_always` | `Super + Shift + R` (restart) |

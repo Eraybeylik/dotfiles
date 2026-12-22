@@ -14,7 +14,7 @@ set_key() {  # key value
 set_key colorScheme "$HOME/.local/share/qtermwidget6/color-schemes/Matugen.colorscheme"  # absolute path: name lookup skips user dirs
 set_key fontFamily "GeistMono Nerd Font"
 set_key fontSize 12
-set_key TerminalTransparency 45     # percent see-through (needs picom)
+set_key TerminalTransparency 0      # opaque: see-through needs a compositor, which doubles typing latency
 set_key TerminalMargin 12
 set_key MenuVisible false           # Ctrl+Shift+M toggles it
 set_key ScrollbarPosition 0

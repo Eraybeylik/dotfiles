@@ -75,7 +75,7 @@ alias gl='git log --oneline --graph --decorate'
 
 # System
 alias grep='grep --color=auto'
-alias cat='bat --style=plain --paging=never'
+(( $+commands[bat] )) && alias cat='bat --style=plain --paging=never'
 
 # Hyprland configs
 alias hypr='nvim ~/.config/hypr/hyprland.lua'
