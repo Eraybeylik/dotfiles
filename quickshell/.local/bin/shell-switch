@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Turn the Quickshell panels on or off. Off: the bar's clock opens Google Calendar as before.
+case "$1" in
+    new) qs list 2>/dev/null | grep -q '^Instance' || qs -d ;;
+    old) qs kill ;;
+    *) echo "usage: shell-switch new|old" >&2; exit 1 ;;
+esac

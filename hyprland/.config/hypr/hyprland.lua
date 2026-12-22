@@ -37,6 +37,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("swaync")
 	hl.exec_cmd("waybar")
 	hl.exec_cmd("swayosd-server")
+	hl.exec_cmd("~/.local/bin/shell-switch new")
 	hl.exec_cmd("awww-daemon")
 	hl.exec_cmd("~/.config/hypr/scripts/restore-wallpaper.sh")
 	hl.exec_cmd("wl-paste --type text --watch cliphist store")
@@ -202,6 +203,15 @@ hl.layer_rule({
 	match = { namespace = "^(waybar|rofi|swaync-control-center|swaync-notification-window|swayosd|wlogout|logout_dialog)$" },
 	blur = true,
 	ignore_alpha = 0.3,
+})
+
+-- Quickshell animates its own panels; Hyprland only adds the blur
+hl.layer_rule({
+	name = "quickshell-panels",
+	match = { namespace = "^quickshell:.*$" },
+	blur = true,
+	ignore_alpha = 0.3,
+	no_anim = true,
 })
 
 hl.config({
