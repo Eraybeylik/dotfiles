@@ -22,6 +22,7 @@ Singleton {
     readonly property color primary: c("primary")
     readonly property color onPrimary: c("on_primary")
     readonly property color hover: Qt.alpha(text, 0.08)
+    readonly property color track: Qt.alpha(text, 0.14)
     readonly property color card: Qt.alpha(text, 0.04)
 
     readonly property string font: "GeistMono Nerd Font"

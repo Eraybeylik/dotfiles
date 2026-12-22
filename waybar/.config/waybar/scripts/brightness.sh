@@ -34,8 +34,9 @@ sync_externals() {
 
 show_osd() {
   local pct; pct="$(laptop_pct)"
-  swayosd-client --custom-icon display-brightness-symbolic \
-    --custom-progress "$(awk "BEGIN {print $pct / 100}")" --custom-progress-text "${pct}%" >/dev/null 2>&1 &
+  qs ipc call osd brightness "$pct" >/dev/null 2>&1 ||
+    swayosd-client --custom-icon display-brightness-symbolic \
+      --custom-progress "$(awk "BEGIN {print $pct / 100}")" --custom-progress-text "${pct}%" >/dev/null 2>&1 &
 }
 
 case "$1" in
