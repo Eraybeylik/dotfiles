@@ -1,10 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Wayland
 import Quickshell.Widgets
 
-// One menu entry: a row, a tile (system) or a window with its live picture.
+// One menu entry: a row or a tile (system).
 Item {
     id: root
 
@@ -81,42 +80,5 @@ Item {
         spacing: 9
         Face { Layout.alignment: Qt.AlignHCenter; size: 46; scale: root.selected ? 1.08 : 1; Behavior on scale { NumberAnimation { duration: 260; easing.type: Easing.OutBack } } }
         Label { Layout.alignment: Qt.AlignHCenter; text: root.item.name; font.pixelSize: 12; color: root.selected || root.item.on ? Theme.primary : Theme.textDim; font.weight: root.selected ? Font.Bold : Font.Medium }
-    }
-
-    // ---- window ----
-    Loader {
-        active: root.kind === "window"
-        anchors.fill: parent
-        anchors.margins: 10
-        sourceComponent: ColumnLayout {
-            spacing: 8
-            ClippingRectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                radius: 10
-                color: Theme.track
-                Face { anchors.centerIn: parent; visible: !shot.hasContent; size: 46 }
-                ScreencopyView {
-                    id: shot
-                    anchors.centerIn: parent
-                    captureSource: root.item.source
-                    constraintSize: Qt.size(parent.width, parent.height)
-                    live: root.selected // the others are a still picture
-                }
-                Rectangle {
-                    anchors { top: parent.top; right: parent.right; margins: 6 }
-                    width: Math.max(24, place.implicitWidth + 14)
-                    height: 24
-                    radius: 8
-                    color: root.selected ? Theme.primary : Theme.glass
-                    Label { id: place; anchors.centerIn: parent; text: root.item.place; font.pixelSize: 12; font.weight: Font.Bold; color: root.selected ? Theme.onPrimary : Theme.text }
-                }
-            }
-            RowLayout {
-                spacing: 8
-                Face { size: 24 }
-                Label { Layout.fillWidth: true; text: root.item.name; textFormat: Text.PlainText; elide: Text.ElideRight; font.pixelSize: 12; font.weight: root.selected ? Font.Bold : Font.Medium; color: root.selected ? Theme.text : Theme.textDim }
-            }
-        }
     }
 }

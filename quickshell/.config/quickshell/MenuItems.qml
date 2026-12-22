@@ -88,8 +88,7 @@ Singleton {
             detail: t.lastIpcObject.class,
             icon: DesktopEntries.heuristicLookup(t.lastIpcObject.class)?.icon ?? "",
             glyph: "󰖯",
-            place: t.workspace?.name.replace("special:magic", "S") ?? "",
-            source: t.wayland,
+            toplevel: t,
             afterClose: true,
             run: () => Hyprland.dispatch(`hl.dsp.focus({ window = "address:0x${t.address}" })`)
         }))

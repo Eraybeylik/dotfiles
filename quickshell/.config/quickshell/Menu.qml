@@ -61,9 +61,9 @@ Scope {
             id: win
 
             readonly property var info: MenuItems.pages.find(p => p.id === root.page)
-            readonly property string kind: ({ windows: "window", system: "tile" })[root.page] ?? "row"
-            readonly property int columns: ({ window: 3, tile: 5, row: 1 })[kind]
-            readonly property int cellHeight: ({ window: 196, tile: 104, row: 54 })[kind]
+            readonly property string kind: ({ windows: "map", system: "tile" })[root.page] ?? "row"
+            readonly property int columns: ({ map: 1, tile: 5, row: 1 })[kind]
+            readonly property int cellHeight: ({ map: 54, tile: 104, row: 54 })[kind]
             readonly property var items: MenuItems.list(root.page, input.text)
             property int index: 0
             property real reveal: 0
@@ -78,8 +78,8 @@ Scope {
                 index = Math.max(0, Math.min(items.length - 1, i));
                 view.positionViewAtIndex(index, GridView.Contain);
             }
-            function run(i: int): void {
-                const item = items[i];
+            function run(i: int): void { launch(items[i]); }
+            function launch(item: var): void {
                 if (!item?.run)
                     return;
                 root.pending = item.afterClose ? item.run : null;
@@ -141,7 +141,7 @@ Scope {
                 id: panel
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: Math.round(parent.height * 0.14) + 30 * (1 - win.reveal)
-                width: win.kind === "window" ? 960 : 700
+                width: win.kind === "map" ? 1480 : 700
                 height: hero.height + tabs.height + body.height + footer.height + 26
                 radius: 22
                 color: Theme.glass
@@ -225,6 +225,12 @@ Scope {
                             Keys.onPressed: event => {
                                 const grid = win.columns > 1;
                                 const ctrl = event.modifiers & Qt.ControlModifier;
+                                const way = { [Qt.Key_Left]: [-1, 0], [Qt.Key_Right]: [1, 0], [Qt.Key_Up]: [0, -1], [Qt.Key_Down]: [0, 1] }[event.key];
+                                if (win.kind === "map" && way) {
+                                    win.index = map.item.neighbor(win.index, way[0], way[1]);
+                                    event.accepted = true;
+                                    return;
+                                }
                                 event.accepted = true;
                                 switch (event.key) {
                                 case Qt.Key_Escape: input.text ? input.text = "" : root.open = false; break;
@@ -319,25 +325,41 @@ Scope {
                     x: 16
                     y: tabs.y + tabs.height + 10
                     width: parent.width - 32
-                    height: Math.max(120, Math.min(win.kind === "window" ? 3 * win.cellHeight : 8 * 54, Math.ceil(win.items.length / win.columns) * win.cellHeight))
+                    height: win.kind === "map" ? map.implicitHeight : Math.max(120, Math.min(8 * 54, Math.ceil(win.items.length / win.columns) * win.cellHeight))
                     Behavior on height { NumberAnimation { duration: 300; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveStandard } }
 
                     Column {
                         anchors.centerIn: parent
-                        visible: win.items.length === 0
+                        visible: win.items.length === 0 && win.kind !== "map"
                         spacing: 8
                         Label { anchors.horizontalCenter: parent.horizontalCenter; text: "󰍉"; font.pixelSize: 26; color: Theme.outline }
                         Label { text: "Nothing here"; color: Theme.outline }
                     }
 
+                    Loader {
+                        id: map
+                        active: win.kind === "map"
+                        width: 1448 // final width, so the map does not reflow while the panel grows
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        sourceComponent: WorkspaceMap {
+                            items: win.items
+                            index: win.index
+                            wave: win.wave
+                            screenName: win.screen?.name ?? ""
+                            onHovered: i => win.index = i
+                            onChosen: item => win.launch(item)
+                        }
+                    }
+
                     GridView {
                         id: view
+                        visible: win.kind !== "map"
                         anchors.fill: parent
                         clip: true
                         cellWidth: Math.floor(width / win.columns)
                         cellHeight: win.cellHeight
                         boundsBehavior: Flickable.StopAtBounds
-                        model: ScriptModel { values: win.items; objectProp: "key" }
+                        model: ScriptModel { values: win.kind === "map" ? [] : win.items; objectProp: "key" }
 
                         // Glides from entry to entry
                         Rectangle {
@@ -390,8 +412,18 @@ Scope {
                         color: win.wiping ? Theme.error : Theme.outline
                         text: win.wiping ? "Alt+Del again deletes the whole clipboard history"
                             : (root.page === "keys" ? "" : root.page === "clipboard" ? "Enter copy   " : "Enter open   ") + "Tab next page   Esc close"
-                                + (root.page === "clipboard" ? "   Ctrl+Del delete   Alt+Del clear" : root.page === "web" ? "   Ctrl+Enter search" : "")
+                                + (root.page === "windows" ? "   Drag a window to move it" : root.page === "clipboard" ? "   Ctrl+Del delete   Alt+Del clear" : root.page === "web" ? "   Ctrl+Enter search" : "")
                     }
+                    Label {
+                        visible: win.kind === "map"
+                        Layout.maximumWidth: 700
+                        text: win.items[win.index]?.name ?? "No window"
+                        textFormat: Text.PlainText
+                        elide: Text.ElideRight
+                        font.pixelSize: 12
+                        font.weight: Font.Bold
+                    }
+                    Item { visible: win.kind === "map"; Layout.fillWidth: true }
                     Label { font.pixelSize: 11; color: Theme.outline; text: win.items.length ? `${win.index + 1} / ${win.items.length}` : "" }
                 }
             }
