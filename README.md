@@ -101,7 +101,8 @@ Every top-level directory is a **GNU Stow package**: its contents mirror `$HOME`
 ├── matugen/                palette.json, config.toml + templates/ (one palette → every app)
 │
 │   ── Kali · i3 only ──
-├── i3/                     i3 config, kitty-vm wrapper
+├── i3/                     i3 config, scripts/ (screenshot, lock, keybind list, exit), kitty-vm wrapper
+├── dunst/  flameshot/      Notification cards, screenshot tool settings
 ├── polybar/                config.ini, launch.sh, vpn.sh
 └── qterminal/              Colour scheme, qt6ct palette, qterminal-apply
 ```
@@ -173,7 +174,7 @@ sudo reboot
 7. Set Zsh as the default shell
 8. Run a final check for every tool it just installed
 
-The stow list used by the script: `btop fastfetch gtk-3.0 gtk-4.0 hyprland kitty matugen nvim qtct rofi starship swaync swayosd wallpapers waybar wlogout zsh`. The Kali-only packages (`i3`, `polybar`, `qterminal`) are deliberately not in it.
+The stow list used by the script: `btop fastfetch gtk-3.0 gtk-4.0 hyprland kitty matugen nvim qtct rofi starship swaync swayosd wallpapers waybar wlogout zsh`. The Kali-only packages (`i3`, `polybar`, `qterminal`, `dunst`, `flameshot`) are deliberately not in it.
 
 **Hibernate needs one manual step.** The idle setup hibernates on battery (suspend breaks the NVIDIA driver on this laptop), and the script does not touch your bootloader. Create a swapfile at least as large as your RAM, add `resume=UUID=<root partition> resume_offset=<offset>` to the kernel command line (`sudo filefrag -v /swapfile | awk '$1=="0:"{print $4}'` prints the offset on ext4), put `resume` after `block` in the `HOOKS` of `/etc/mkinitcpio.conf`, then run `sudo mkinitcpio -P` and regenerate the GRUB config.
 
@@ -402,6 +403,7 @@ Without the `<resolution>` line the VM boots at 1280x800; the i3 config forces 1
 ```bash
 # 1. Packages
 sudo apt install -y kali-desktop-i3 polybar rofi feh dunst qterminal spice-vdagent \
+    flameshot xfce4-clipman i3lock-color xclip xdotool imagemagick \
     git stow starship eza bat fzf zoxide atuin direnv fd-find ripgrep firefox-esr
 
 # 2. Font (bar, Rofi and terminal expect GeistMono Nerd Font)
@@ -412,9 +414,9 @@ unzip -o GeistMono.zip -d ~/.local/share/fonts/GeistMono && fc-cache -f
 # 3. Dotfiles: clone only what the VM needs (skips the 170 MB wallpaper folder)
 git clone --depth 1 --filter=blob:none --sparse https://github.com/Eraybeylik/dotfiles.git ~/.dotfiles
 cd ~/.dotfiles
-git sparse-checkout set i3 polybar rofi qterminal zsh starship kitty
+git sparse-checkout set dunst flameshot i3 polybar rofi qterminal zsh starship kitty
 mv ~/.zshrc ~/.zshrc.bak                    # stow will not overwrite it
-stow i3 polybar rofi qterminal zsh starship
+stow dunst flameshot i3 polybar rofi qterminal zsh starship
 
 # 4. Debian names these differently from what the configs expect
 mkdir -p ~/.local/bin
@@ -438,6 +440,9 @@ The first `zsh` start downloads the Zinit plugins from GitHub, so give it a few 
 | File | What it does |
 |---|---|
 | `i3/.config/i3/config` | Modifier `Super`; colours; 2px borders, gaps (`inner 10`, `outer 6`, `smart_gaps`); keybinds; autostart; forces 1920x1080 and re-sets the wallpaper afterwards |
+| `i3/.config/i3/scripts/` | `screenshot.sh`, `lock.sh`, `keybinds.sh`, `confirm-exit.sh` |
+| `dunst/.config/dunst/dunstrc` | Dark notification cards, red frame for critical ones |
+| `flameshot/.config/flameshot/flameshot.ini` | `useX11LegacyScreenshot`: i3 has no screenshot portal, without this Flameshot 14 never opens |
 | `i3/.local/bin/kitty-vm` | Wrapper for running Kitty in the VM (X11, 2 llvmpipe threads). **Not used by default**, kept for a VM that gets real 3D |
 | `polybar/.config/polybar/config.ini` | Bar: workspaces + window title, clock, cpu / mem / ip / volume / tray, VPN |
 | `polybar/.config/polybar/launch.sh` | Restarts polybar (`exec_always` from i3) |
@@ -454,21 +459,28 @@ The first `zsh` start downloads the Zinit plugins from GitHub, so give it a few 
 | Keybind | Action |
 |---|---|
 | `Super + Enter` | Terminal (QTerminal, with the Qt palette) |
-| `Super + R` | Launcher (Rofi) |
-| `Super + Tab` | Window switcher (Rofi) |
-| `Super + W` / `Super + E` | Browser (Firefox ESR) / file manager (Thunar) |
+| `Super + R` / `Super + Tab` | Launcher / window switcher (Rofi) |
+| `Super + W` / `E` / `C` | Browser (Firefox ESR) / file manager (Thunar) / editor (code-oss) |
+| `Super + K` | Searchable list of these keys, generated from the config |
+| `Super + V` | Clipboard history |
+| `Super + Print` | Screenshot: select an area, annotate, `Enter` copies and saves |
+| `Print` / `Super + Shift + Print` | Screenshot: active window / whole screen |
 | `Super + Q` | Close window |
 | `Super + F` / `Super + Shift + F` | Toggle floating / fullscreen |
 | `Super + ←/→/↑/↓` | Move focus |
 | `Super + Shift + ←/→/↑/↓` | Move window |
-| `Super + V` / `Super + B` | Next window opens below / to the right |
-| `Super + T` / `Super + S` | Tabbed layout / toggle split layout |
+| `Super + Ctrl + ←/→/↑/↓` | Resize window |
+| `Super + J` | Flip the split: side by side / stacked |
+| `Super + B` | Next window opens below / beside this one |
+| `Super + T` | Tabs on / off |
+| `Super + S` / `Super + Shift + S` | Show or hide the scratchpad / send window to it |
 | `Super + 1-9`, `Super + 0` | Switch to workspace 1–10 |
 | `Super + Shift + 1-9`, `0` | Move window to workspace 1–10 |
-| `Super + Ctrl + R` | Resize mode (arrows, `Esc` to leave) |
+| `Super + L` / `Super + M` | Lock / log out (asks first) |
 | `Super + Shift + C` | Reload config (does **not** re-run `exec_always`) |
 | `Super + Shift + R` | Restart i3 (re-runs `exec_always`) |
-| `Super + Shift + E` | Exit i3 |
+
+Screenshots go to `~/Pictures/Screenshots` and to the clipboard.
 
 ## Terminal: QTerminal
 

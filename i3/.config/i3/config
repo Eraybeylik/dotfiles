@@ -32,33 +32,76 @@ client.unfocused        $outline  $surface  $dim    $outline  $outline
 client.urgent           $error    $surface  $error  $error    $error
 client.background       $surface
 
-# ---- apps ----
+# ---- apps ("##" lines feed the SUPER+K list) ----
 # qt6ct palette: dark splitters, primary-coloured frame on the active split
+## Terminal
 bindsym $mod+Return exec --no-startup-id env QT_QPA_PLATFORMTHEME=qt6ct qterminal
-bindsym $mod+r exec --no-startup-id sh -c '[ -x ~/.config/rofi/launchers/launcher.sh ] && ~/.config/rofi/launchers/launcher.sh || rofi -show drun'
-bindsym $mod+Tab exec --no-startup-id sh -c '[ -x ~/.config/rofi/launchers/window-switcher.sh ] && ~/.config/rofi/launchers/window-switcher.sh || rofi -show window'
+## App launcher
+bindsym $mod+r exec --no-startup-id ~/.config/rofi/launchers/launcher.sh
+## Window switcher
+bindsym $mod+Tab exec --no-startup-id ~/.config/rofi/launchers/window-switcher.sh
+## Browser
 bindsym $mod+w exec --no-startup-id firefox-esr
+## File manager
 bindsym $mod+e exec --no-startup-id thunar
+## Editor
+bindsym $mod+c exec --no-startup-id code-oss
+## This list
+bindsym $mod+k exec --no-startup-id ~/.config/i3/scripts/keybinds.sh
+## Clipboard history
+bindsym $mod+v exec --no-startup-id xfce4-clipman-history
+
+# ---- screenshots (saved to ~/Pictures/Screenshots and copied) ----
+## Screenshot: select an area and annotate
+bindsym $mod+Print exec --no-startup-id ~/.config/i3/scripts/screenshot.sh area
+## Screenshot: active window
+bindsym Print exec --no-startup-id ~/.config/i3/scripts/screenshot.sh window
+## Screenshot: whole screen
+bindsym $mod+Shift+Print exec --no-startup-id ~/.config/i3/scripts/screenshot.sh screen
 
 # ---- windows ----
+## Close window
 bindsym $mod+q kill
+## Toggle floating
 bindsym $mod+f floating toggle
+## Toggle fullscreen
 bindsym $mod+Shift+f fullscreen toggle
 
-bindsym $mod+Left  focus left
-bindsym $mod+Down  focus down
-bindsym $mod+Up    focus up
+## Focus left
+bindsym $mod+Left focus left
+## Focus down
+bindsym $mod+Down focus down
+## Focus up
+bindsym $mod+Up focus up
+## Focus right
 bindsym $mod+Right focus right
-bindsym $mod+Shift+Left  move left
-bindsym $mod+Shift+Down  move down
-bindsym $mod+Shift+Up    move up
+## Move window left
+bindsym $mod+Shift+Left move left
+## Move window down
+bindsym $mod+Shift+Down move down
+## Move window up
+bindsym $mod+Shift+Up move up
+## Move window right
 bindsym $mod+Shift+Right move right
+## Resize: shrink width
+bindsym $mod+Ctrl+Left resize shrink width 40 px or 3 ppt
+## Resize: grow height
+bindsym $mod+Ctrl+Down resize grow height 40 px or 3 ppt
+## Resize: shrink height
+bindsym $mod+Ctrl+Up resize shrink height 40 px or 3 ppt
+## Resize: grow width
+bindsym $mod+Ctrl+Right resize grow width 40 px or 3 ppt
 
-# next window opens below (v) / to the right (b)
-bindsym $mod+v split v
-bindsym $mod+b split h
-bindsym $mod+t layout tabbed
-bindsym $mod+s layout toggle split
+## Flip the split: side by side / stacked
+bindsym $mod+j layout toggle split
+## Next window opens below / beside this one
+bindsym $mod+b split toggle
+## Tabs on / off
+bindsym $mod+t layout toggle tabbed split
+## Show / hide the scratchpad
+bindsym $mod+s scratchpad show
+## Send window to the scratchpad
+bindsym $mod+Shift+s move scratchpad
 
 # ---- workspaces ----
 bindsym $mod+1 workspace number 1
@@ -83,19 +126,14 @@ bindsym $mod+Shift+9 move container to workspace number 9
 bindsym $mod+Shift+0 move container to workspace number 10
 
 # ---- session ----
+## Lock the screen
+bindsym $mod+l exec --no-startup-id ~/.config/i3/scripts/lock.sh
+## Log out (asks first)
+bindsym $mod+m exec --no-startup-id ~/.config/i3/scripts/confirm-exit.sh
+## Reload the i3 config
 bindsym $mod+Shift+c reload
+## Restart i3 (also bar and wallpaper)
 bindsym $mod+Shift+r restart
-bindsym $mod+Shift+e exec --no-startup-id i3-nagbar -t warning -m 'Exit i3?' -B 'Yes, exit' 'i3-msg exit'
-
-mode "resize" {
-    bindsym Left  resize shrink width 40 px or 4 ppt
-    bindsym Right resize grow width 40 px or 4 ppt
-    bindsym Up    resize shrink height 40 px or 4 ppt
-    bindsym Down  resize grow height 40 px or 4 ppt
-    bindsym Escape mode "default"
-    bindsym Return mode "default"
-}
-bindsym $mod+Ctrl+r mode "resize"
 
 # ---- media keys (harmless if the VM has no audio) ----
 bindsym XF86AudioRaiseVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ +5%
@@ -114,6 +152,7 @@ exec --no-startup-id spice-vdagent
 exec_always --no-startup-id sh -c 'sleep 2; xrandr --output Virtual-1 --mode 1920x1080; sleep 1; [ -x ~/.fehbg ] && ~/.fehbg || feh --bg-fill ~/Pictures/wallpaper.* 2>/dev/null'
 exec --no-startup-id nm-applet
 exec --no-startup-id dunst
+exec --no-startup-id xfce4-clipman
 # Terminal look (skips itself while a qterminal is open)
 exec --no-startup-id ~/.local/bin/qterminal-apply
 exec_always --no-startup-id sh -c '[ -x ~/.fehbg ] && ~/.fehbg || feh --bg-fill ~/Pictures/wallpaper.* 2>/dev/null'
