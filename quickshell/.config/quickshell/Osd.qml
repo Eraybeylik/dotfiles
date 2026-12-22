@@ -40,6 +40,7 @@ Scope {
     IpcHandler {
         target: "osd"
         function brightness(percent: int): void {
+            Sys.brightness = percent / 100;
             root.show(percent < 34 ? "󰃞" : percent < 67 ? "󰃟" : "󰃠", percent / 100, false);
         }
     }

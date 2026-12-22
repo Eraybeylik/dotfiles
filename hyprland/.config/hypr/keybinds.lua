@@ -103,6 +103,9 @@ hl.bind("SUPER + L", hl.dsp.exec_cmd("hyprlock"))
 -- Logout menu
 hl.bind("SUPER + ESCAPE", hl.dsp.exec_cmd("~/.config/hypr/scripts/wlogout.sh"))
 
+-- Quick settings and notifications
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("qs ipc call popout toggle panel || swaync-client -t -sw"))
+
 -- Hide or show the bar
 hl.bind("CTRL + ESCAPE", hl.dsp.exec_cmd("qs ipc call bar toggle || killall waybar || waybar"))
 

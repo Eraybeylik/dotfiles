@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Waybar: laptop backlight + external monitors (DDC/CI via ddcutil), kept in sync.
-# Usage: brightness.sh [get|up|down]
+# Usage: brightness.sh [get|up|down|set PERCENT]
 # Laptop panel is the source of truth; externals follow its percentage after a
 # short debounce, because ddcutil is slow (~0.5s per write) and scrolls burst.
 
@@ -42,6 +42,7 @@ show_osd() {
 case "$1" in
   up)   brightnessctl -q set "${STEP}%+"; show_osd; sync_externals; pkill -RTMIN+10 waybar ;;
   down) brightnessctl -q -n"$MIN" set "${STEP}%-"; show_osd; sync_externals; pkill -RTMIN+10 waybar ;;
+  set)  brightnessctl -q -n"$MIN" set "$2%"; sync_externals ;;
   *)
     pct="$(laptop_pct)"
     icons=(󰃞 󰃟 󰃠)

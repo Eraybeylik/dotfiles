@@ -24,7 +24,7 @@ Scope {
         target: "bar"
         function toggle(): void { root.hidden = !root.hidden; }
     }
-    // Opens a popout by name on the focused monitor: clock, audio, network, battery, cpu, memory
+    // Opens a popout by name on the focused monitor: clock, audio, network, battery, cpu, memory, panel
     IpcHandler {
         target: "popout"
         function toggle(name: string): void {
@@ -123,7 +123,7 @@ Scope {
             // ---- window ----
             screen: modelData
             anchors { top: true; left: true; right: true }
-            implicitHeight: 600
+            implicitHeight: 900
             exclusionMode: ExclusionMode.Normal
             exclusiveZone: root.hidden ? 0 : 44
             color: "transparent"
@@ -211,7 +211,7 @@ Scope {
                         anchors.horizontalCenter: parent.horizontalCenter
                         sourceComponent: ({
                             clock: clockPopout, media: mediaPopout, audio: audioPopout, network: networkPopout, battery: batteryPopout,
-                            cpu: cpuPopout, memory: memoryPopout, tip: tipPopout, tray: trayPopout
+                            cpu: cpuPopout, memory: memoryPopout, panel: panelPopout, tip: tipPopout, tray: trayPopout
                         })[win.current] ?? null
                         opacity: win.open ? 1 : 0
                         Behavior on opacity { NumberAnimation { duration: win.open ? 260 : 120 } }
@@ -226,6 +226,7 @@ Scope {
                     Component { id: batteryPopout; BatteryPopout {} }
                     Component { id: cpuPopout; CpuPopout {} }
                     Component { id: memoryPopout; MemoryPopout {} }
+                    Component { id: panelPopout; PanelPopout { bar: win } }
                     Component { id: trayPopout; TrayPopout { bar: win; menu: win.item?.trayItem?.menu ?? null } }
                     Component {
                         id: tipPopout
@@ -398,10 +399,11 @@ Scope {
                         }
                         BarItem {
                             bar: win
-                            icon: Sys.dnd ? "󰂛" : "󰂚"
-                            iconColor: Sys.notifications > 0 && !Sys.dnd ? Theme.primary : Theme.textDim
-                            tip: Sys.dnd ? "Do not disturb" : Sys.notifications === 1 ? "1 notification" : Sys.notifications + " notifications"
-                            onClicked: event => Quickshell.execDetached(["swaync-client", event.button === Qt.RightButton ? "-d" : "-t", "-sw"])
+                            popout: "panel"
+                            icon: Notifs.dnd ? "󰂛" : "󰂚"
+                            iconColor: Notifs.list.length > 0 && !Notifs.dnd ? Theme.primary : Theme.textDim
+                            text: Notifs.list.length || ""
+                            onClicked: event => { if (event.button === Qt.RightButton) Notifs.dnd = !Notifs.dnd; }
                         }
 
                         Repeater {

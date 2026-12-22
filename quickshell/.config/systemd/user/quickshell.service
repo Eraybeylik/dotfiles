@@ -9,6 +9,8 @@ StartLimitBurst=4
 OnFailure=quickshell-fallback.service
 
 [Service]
+# Only one notification server can run; D-Bus may have started swaync meanwhile
+ExecStartPre=-/usr/bin/pkill -x swaync
 ExecStart=/usr/bin/qs
 Environment=QS_DISABLE_CRASH_HANDLER=1
 Restart=on-failure

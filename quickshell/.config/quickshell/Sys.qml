@@ -29,8 +29,6 @@ Singleton {
     property bool caffeine: false
     property bool nightLight: false
     property bool ebook: false
-    property int notifications: 0
-    property bool dnd: false
 
     function push(list: var, value: real): var {
         return [...list, value].slice(-40);
@@ -161,18 +159,23 @@ Singleton {
         }
     }
 
-    Process {
-        id: swaync
-        running: true
-        command: ["swaync-client", "-swb"]
-        stdout: SplitParser {
-            onRead: line => {
-                const s = JSON.parse(line);
-                root.notifications = Number(s.text);
-                root.dnd = s.alt.startsWith("dnd");
-            }
-        }
-        onExited: swayncRetry.start()
+    // 0..1. The script keeps the external monitor in step; only the last value of a drag is applied
+    property real brightness: 1
+    property real wantedBrightness: -1
+    function setBrightness(v: real): void {
+        brightness = wantedBrightness = Math.max(0.05, v);
+        if (!brightnessSet.running)
+            brightnessSet.running = true;
     }
-    Timer { id: swayncRetry; interval: 5000; onTriggered: swaync.running = true }
+    Process {
+        id: brightnessSet
+        onStarted: root.wantedBrightness = -1
+        command: [root.barScripts + "/brightness.sh", "set", Math.round(root.brightness * 100)]
+        onExited: if (root.wantedBrightness >= 0) running = true
+    }
+    Process {
+        running: true
+        command: ["brightnessctl", "-m"]
+        stdout: StdioCollector { onStreamFinished: root.brightness = parseInt(text.split(",")[3]) / 100 }
+    }
 }
