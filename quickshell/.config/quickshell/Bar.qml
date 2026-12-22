@@ -33,7 +33,7 @@ Scope {
         }
     }
 
-    PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
+    PwObjectTracker { objects: [Pipewire.defaultAudioSink, Pipewire.defaultAudioSource] }
 
     Variants {
         id: windows
@@ -285,6 +285,41 @@ Scope {
                         anchors.right: parent.right
                         anchors.rightMargin: 8
 
+                        // Only there while a program listens, films or records
+                        Repeater {
+                            model: [
+                                { name: "Microphone", icon: "󰍬", users: Privacy.microphone },
+                                { name: "Camera", icon: "󰄀", users: Privacy.camera },
+                                { name: "Screen", icon: "󰍹", users: Privacy.screen }
+                            ].filter(p => p.users.length)
+                            BarItem {
+                                id: use
+                                required property var modelData
+                                readonly property bool isMic: modelData.name === "Microphone"
+                                readonly property var mic: Pipewire.defaultAudioSource?.audio ?? null
+                                readonly property bool muted: isMic && (mic?.muted ?? false)
+                                bar: win
+                                icon: muted ? "󰍭" : modelData.icon
+                                iconColor: muted ? Theme.outline : Theme.error
+                                tip: modelData.name + (muted ? " muted, open in: " : " in use: ") + modelData.users.join(", ") + (isMic ? "\nClick to " + (muted ? "unmute" : "mute") : "")
+                                onClicked: if (isMic && mic) mic.muted = !mic.muted
+                                Rectangle {
+                                    x: parent.width - 13
+                                    y: 9
+                                    width: 6
+                                    height: 6
+                                    radius: 3
+                                    color: Theme.error
+                                    visible: !use.muted
+                                    SequentialAnimation on opacity {
+                                        running: !use.muted
+                                        loops: 4 // draws the eye, then rests: an endless blink would keep the bar repainting
+                                        NumberAnimation { to: 0.2; duration: 500 }
+                                        NumberAnimation { to: 1; duration: 500 }
+                                    }
+                                }
+                            }
+                        }
                         BarItem {
                             id: media
                             readonly property MprisPlayer player: Players.current
