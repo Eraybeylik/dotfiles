@@ -21,7 +21,7 @@ while true; do
         rofi -i -dmenu \
             -kb-custom-1 "Control-Delete" \
             -kb-custom-2 "ALT-Delete" \
-            -config ~/.config/rofi/applets/cliphist.rasi < <(cliphist list)
+            -theme ~/.config/rofi/applets/cliphist.rasi < <(cliphist list)
     )
 
     case "$?" in

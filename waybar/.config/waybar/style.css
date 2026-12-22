@@ -1,4 +1,4 @@
-/* tty: airy, flat, sharp. Matugen colors; glass via hyprland layer blur. */
+/* tty: airy, floating, rounded. Colors from matugen/palette.json; glass via hyprland layer blur. */
 @import "matugen/matugen-waybar.css";
 
 * {
@@ -14,17 +14,19 @@
 
 window#waybar {
   background-color: @surface-alpha;
-  border-bottom: 1px solid @outline_variant;
+  border: 1px solid @outline_variant;
+  border-radius: 12px;
   color: @on_surface;
 }
 
 tooltip {
   background-color: @surface;
   border: 1px solid @outline_variant;
+  border-radius: 10px;
 }
 
 /* ---- left: workspaces (active = accent underline) + window title ---- */
-#workspaces { margin-left: 6px; }
+#workspaces { margin-left: 10px; }
 
 #workspaces button {
   padding: 0 11px;
@@ -56,6 +58,7 @@ tooltip {
 
 /* ---- center ---- */
 #clock {
+  padding: 0 10px;
   font-weight: 700;
   letter-spacing: 0.5px;
 }
@@ -93,7 +96,7 @@ tooltip {
 
 #battery.charging,
 #battery.plugged { color: @primary; }
-#battery.warning:not(.charging) { color: @tertiary; }
+#battery.warning:not(.charging) { color: #e5c07b; }
 #battery.critical:not(.charging) { color: @error; }
 
 /* thin divider before the toggle cluster */

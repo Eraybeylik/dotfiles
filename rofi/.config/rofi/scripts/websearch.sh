@@ -1,66 +1,23 @@
 #!/usr/bin/env bash
-#  ┓ ┏┏┓┳┓┏┓┏┓┏┓┳┓┏┓┓┏
-#  ┃┃┃┣ ┣┫┗┓┣ ┣┫┣┫┃ ┣┫
-#  ┗┻┛┗┛┻┛┗┛┗┛┛┗┛┗┗┛┛┗
-#
+# Web search (SUPER+I): pick a site, or type anything else to search Google.
+# If the text also matches a site, Ctrl+Enter searches for it instead.
 
-# Rofi config
-rofiTheme="$HOME/.config/rofi/applets/webSearch.rasi"
+declare -A SITES=(
+    [Google]="https://www.google.com/"
+    [Gmail]="https://mail.google.com/"
+    [YouTube]="https://www.youtube.com/"
+    [GitHub]="https://www.github.com/"
+    [Reddit]="https://www.reddit.com/"
+    [Twitter]="https://www.twitter.com/"
+)
 
-# Websites
-option_1=""
-option_2="󰊫"
-option_3="󰗃"
-option_4="󰊤"
-option_5=""
-option_6="󰕄"
+choice=$(printf '%s\n' Google Gmail YouTube GitHub Reddit Twitter |
+    rofi -dmenu -i -p "Web" -theme "$HOME/.config/rofi/applets/menu.rasi" \
+        -theme-str 'entry { placeholder: "Search the web or pick a site"; }')
 
-# Rofi CMD
-rofi_cmd() {
-  rofi -markup-rows -dmenu -theme ${rofiTheme}
-}
+[[ -n "$choice" ]] || exit 0
 
-# Pass variables to rofi dmenu
-run_rofi() {
-  echo -e "$option_1\n$option_2\n$option_3\n$option_4\n$option_5\n$option_6" | rofi_cmd
-}
+url="${SITES[$choice]:-https://www.google.com/search?q=$(jq -rn --arg q "$choice" '$q | @uri')}"
 
-# Execute Command
-run_cmd() {
-  if [[ "$1" == '--opt1' ]]; then
-    xdg-open 'https://www.google.com/'
-  elif [[ "$1" == '--opt2' ]]; then
-    xdg-open 'https://mail.google.com/'
-  elif [[ "$1" == '--opt3' ]]; then
-    xdg-open 'https://www.youtube.com/'
-  elif [[ "$1" == '--opt4' ]]; then
-    xdg-open 'https://www.github.com/'
-  elif [[ "$1" == '--opt5' ]]; then
-    xdg-open 'https://www.reddit.com/'
-  elif [[ "$1" == '--opt6' ]]; then
-    xdg-open 'https://www.twitter.com/'
-  fi
-}
-
-# Actions
-chosen="$(run_rofi)"
-case ${chosen} in
-$option_1)
-  run_cmd --opt1
-  ;;
-$option_2)
-  run_cmd --opt2
-  ;;
-$option_3)
-  run_cmd --opt3
-  ;;
-$option_4)
-  run_cmd --opt4
-  ;;
-$option_5)
-  run_cmd --opt5
-  ;;
-$option_6)
-  run_cmd --opt6
-  ;;
-esac
+# New window: a tab in an existing Chrome could open unseen on another workspace
+exec google-chrome-stable --new-window "$url" --enable-features=UseOzonePlatform --ozone-platform=wayland

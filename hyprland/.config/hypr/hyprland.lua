@@ -87,7 +87,7 @@ hl.env("XDG_SESSION_DESKTOP", "Hyprland")
 ---- LOOK AND FEEL ----
 -----------------------
 
--- Matugen palette, regenerated on wallpaper change (matugen/colors.lua).
+-- Fixed palette, rendered by scripts/apply-theme.sh (matugen/colors.lua).
 -- Falls back to static Catppuccin colors if not generated yet.
 local haveMat, mat = pcall(require, "matugen.colors")
 
@@ -95,22 +95,16 @@ local function rgba(hex, alpha)
 	return "rgba(" .. hex .. alpha .. ")"
 end
 
-local glowColors = haveMat and { rgba(mat.primary, "66"), rgba(mat.tertiary, "66") }
-	or { "rgba(b4befe66)", "rgba(cba6f766)" }
-
-local shadowColors = haveMat and { rgba(mat.tertiary, "66"), rgba(mat.primary, "66") }
-	or { "rgba(cba6f766)", "rgba(89b4fa66)" }
-
-local borderColors = haveMat and { rgba(mat.primary, "ff"), rgba(mat.secondary, "ff"), rgba(mat.tertiary, "ff") }
+local borderColors = haveMat and { rgba(mat.primary, "ff"), rgba(mat.tertiary, "ff") }
 	or { "rgba(b4befeff)", "rgba(89b4faff)", "rgba(cba6f7ff)" }
 
 local borderInactive = haveMat and rgba(mat.surface_container_high, "99") or "rgba(1e1e2e99)"
 
 hl.config({
 	general = {
-		gaps_in = 10,
-		gaps_out = 22,
-		border_size = 1,
+		gaps_in = 5,
+		gaps_out = 10,
+		border_size = 2,
 
 		col = {
 			active_border = { colors = borderColors, angle = 45 },
@@ -123,7 +117,7 @@ hl.config({
 	},
 
 	decoration = {
-		rounding = 0, -- sharp rectangular windows (was 12 + squircle power 3)
+		rounding = 12,
 		rounding_power = 3,
 
 		active_opacity = 1.0,
@@ -131,22 +125,14 @@ hl.config({
 
 		-- Subtle depth: unfocused windows dim slightly
 		dim_inactive = true,
-		dim_strength = 0.1,
+		dim_strength = 0.05,
 
 		shadow = {
 			enabled = true,
 			range = 20,
 			render_power = 3,
-			color = { colors = shadowColors, angle = 45 },
-			color_inactive = 0x4D000000, -- rgba(0,0,0,0.3)
-		},
-
-		glow = {
-			enabled = true,
-			range = 14,
-			render_power = 3,
-			color = { colors = glowColors, angle = 45 },
-			color_inactive = 0x2E1E1E2E, -- subtle dark
+			color = 0x80000000, -- neutral: a tinted glow on top of the border looked noisy
+			color_inactive = 0x4D000000,
 		},
 
 		-- Off: multi-sample motion blur on every moving frame caused animation stutter
@@ -157,14 +143,14 @@ hl.config({
 
 		blur = {
 			enabled = true,
-			size = 4,
-			passes = 2,
+			size = 6,
+			passes = 3,
 			new_optimizations = true,
 			xray = false,
 			noise = 0.01,
 			contrast = 1.0, -- >1 washed light wallpapers out to white behind transparent windows
 			brightness = 0.85,
-			vibrancy = 0.0,
+			vibrancy = 0.2,
 			vibrancy_darkness = 0.0,
 		},
 	},
@@ -206,9 +192,8 @@ hl.animation({
 	bezier = "md3_decel",
 	style = "slidefadevert 15%",
 })
--- Rotating shadow/glow gradients force a full repaint every frame (~20% Hyprland CPU idle)
+-- Rotating shadow gradients force a full repaint every frame (~20% Hyprland CPU idle)
 hl.animation({ leaf = "shadowangle", enabled = false, speed = 100, bezier = "linear", style = "loop" })
-hl.animation({ leaf = "glowangle", enabled = false, speed = 100, bezier = "linear", style = "loop" })
 
 -- Glass layers: blur behind bar, launcher, notifications, logout.
 -- ignore_alpha keeps fully transparent pixels from being blurred.
@@ -218,9 +203,6 @@ hl.layer_rule({
 	blur = true,
 	ignore_alpha = 0.3,
 })
-
--- Smart gaps: a lone tiled window gets tight gaps (floating-glass look stays on multi-window workspaces)
-hl.workspace_rule({ workspace = "w[tv1]", gaps_in = 0, gaps_out = 6 })
 
 hl.config({
 	dwindle = {
@@ -314,11 +296,13 @@ for _, m in ipairs(floatMatches) do
 	})
 end
 
--- Terminal: no blur at all, so the wallpaper shows through crisp (opacity comes from kitty.conf)
+-- Google Calendar popup (waybar clock)
 hl.window_rule({
-	name = "noblur-kitty",
-	match = { class = "^(kitty)$" },
-	no_blur = true,
+	name = "calendar-popup",
+	match = { class = "^chrome-calendar\\.google\\.com.*$" },
+	float = true,
+	center = true,
+	size = { 1100, 760 },
 })
 
 -- Opacity rules

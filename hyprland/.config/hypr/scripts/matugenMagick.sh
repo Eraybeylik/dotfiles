@@ -10,20 +10,6 @@
 # utility vars
 wallpaper_path=$(cat "$HOME/.cache/last_wallpaper")
 
-# generate matugen colors
-if [ "$1" == "--light" ]; then
-  matugen image "$wallpaper_path" -m "light" --source-color-index 0
-else
-  matugen image "$wallpaper_path" -m "dark" --source-color-index 0
-fi 
-
-# adapt kitty opacity to the new wallpaper (needs the fresh colors.conf)
-"$HOME/.config/hypr/scripts/kitty-opacity.sh"
-
-# set gtk theme
-gsettings set org.gnome.desktop.interface gtk-theme ""
-gsettings set org.gnome.desktop.interface gtk-theme adw-gtk3
-
 #-------Imagemagick magick 👀--------------#
 
 # convert and resize the current wallpaper & make it image for rofi with blur
@@ -42,8 +28,8 @@ magick $HOME/.config/rofi/images/currentWal.sqre \( -size 500x500 xc:white -fill
 # copy the wallpaper in current-wallpaper file
 ln -sf "$wallpaper_path" "$HOME/.local/share/bg"
 
-# sync colors + wallpaper to the SDDM login screen
+# sync wallpaper + colors to the SDDM login screen
 "$HOME/.config/hypr/scripts/sddm-sync.sh"
 
 # send notification after completion
-notify-send -e -h string:x-canonical-private-synchronous:matugen_notif "MatugenMagick" "Matugen & ImageMagick has completed its job" -i $HOME/.local/share/bg
+notify-send -e -h string:x-canonical-private-synchronous:matugen_notif "Wallpaper" "Wallpaper applied" -i $HOME/.local/share/bg

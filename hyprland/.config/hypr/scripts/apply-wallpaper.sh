@@ -15,9 +15,6 @@ fi
 
 [[ -f "$WALLPAPER" ]] || { echo "File not found: $WALLPAPER" >&2; exit 1; }
 
-# Generate colors with matugen
-matugen image "$WALLPAPER" --source-color-index 0
-
 # Save last wallpaper
 printf '%s\n' "$WALLPAPER" > "$HOME/.cache/last_wallpaper"
 ~/.config/hypr/scripts/matugenMagick.sh

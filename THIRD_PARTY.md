@@ -42,6 +42,6 @@ These are installed separately by `install.sh` / the Kali instructions and keep 
 
 ## 5. Original work
 
-To the best of the owner's knowledge, these were written for this repository and are copyright (C) 2026 Eraybeylik, licensed under GPL-3.0: the Hyprland Lua configuration (`hyprland.lua`, `keybinds.lua`, `programs.lua`), the `tty` Waybar theme, `kitty-opacity.sh`, `screen-filter.sh`, `caffeine.sh`, `lid.sh`, `power-auto.sh`, `sysmenu.sh`, `keybinds-cheatsheet.sh`, the Matugen wiring and its tinted-glass recipe, the i3 / Polybar / picom / QTerminal setup for Kali, `install.sh` and the documentation. Anything not listed in sections 1 and 2 is believed to be original; if you recognise it from elsewhere, please say so.
+To the best of the owner's knowledge, these were written for this repository and are copyright (C) 2026 Eraybeylik, licensed under GPL-3.0: the Hyprland Lua configuration (`hyprland.lua`, `keybinds.lua`, `programs.lua`), the `tty` Waybar theme, `apply-theme.sh`, `screen-filter.sh`, `caffeine.sh`, `lid.sh`, `power-auto.sh`, `sysmenu.sh`, `keybinds-cheatsheet.sh`, the palette and Matugen wiring, the i3 / Polybar / picom / QTerminal setup for Kali, `install.sh` and the documentation. Anything not listed in sections 1 and 2 is believed to be original; if you recognise it from elsewhere, please say so.
 
 Several ideas were ported from [omarchy](https://github.com/basecamp/omarchy) (MIT) and re-implemented from scratch; no code was copied.

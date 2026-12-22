@@ -83,8 +83,8 @@ element {
     text-color:                  @foreground;
 }
 element selected.normal {
-    background-color:            @selected;
-    text-color:                  @selected-text;
+    background-color:            @primary;
+    text-color:                  @on-primary;
 }
 element-icon {
     cursor:                      inherit;

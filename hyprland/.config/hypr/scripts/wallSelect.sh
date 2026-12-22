@@ -130,7 +130,7 @@ awww query || awww-daemon &
 awww img "${wall_dir}/${wall_selection}" --transition-fps 60 --transition-type grow --transition-duration 1.5
 printf '%s\n' "${wall_dir}/${wall_selection}" > "$HOME/.cache/last_wallpaper"
 
-# Run matugen script
+# Refresh previews, lock/login screen
 sleep 0.5
-"$scriptsDir/matugenMagick.sh" --dark
+"$scriptsDir/matugenMagick.sh"
 

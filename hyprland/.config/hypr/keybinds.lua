@@ -75,7 +75,7 @@ hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- Clipboard
-hl.bind("SUPER + V", hl.dsp.exec_cmd("cliphist list | rofi -dmenu -config ~/.config/rofi/applets/cliphist.rasi | cliphist decode | wl-copy"))
+hl.bind("SUPER + V", hl.dsp.exec_cmd("~/.config/rofi/scripts/cliphist.sh"))
 
 -- Wallpaper picker
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/wallSelect.sh"))
@@ -96,7 +96,7 @@ hl.bind("SUPER + ESCAPE", hl.dsp.exec_cmd("~/.config/hypr/scripts/wlogout.sh"))
 -- Toggle waybar
 hl.bind("CTRL + ESCAPE", hl.dsp.exec_cmd("killall waybar || waybar"))
 
--- Caffeine: keep screen awake (disables hypridle until toggled back)
+-- Caffeine: keep screen awake (blocks idle actions until toggled back)
 hl.bind(mainMod .. " + CTRL + I", hl.dsp.exec_cmd("~/.config/hypr/scripts/caffeine.sh toggle"))
 
 -- Screen filters: night light (warm) / e-book (grayscale)

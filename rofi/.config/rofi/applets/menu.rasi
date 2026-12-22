@@ -3,8 +3,10 @@
  *    ┃┃┃┣ ┃┃┃┃
  *    ┛ ┗┗┛┛┗┗┛
  *
- * Compact centered text-list theme, used by sysmenu.sh, webapp.sh and
- * keybinds-cheatsheet.sh (the cheatsheet widens it via -theme-str).
+ * Compact centered text-list theme in the launcher's glass style
+ * (launchers/styles/style-10.rasi). Used by sysmenu.sh, webapp.sh and
+ * keybinds-cheatsheet.sh (the cheatsheet widens it via -theme-str); imported
+ * as the base of cliphist.rasi, emojiSelector.rasi and waybarSelect.rasi.
  */
 
 configuration {
@@ -19,9 +21,9 @@ window {
     location:                    center;
     anchor:                      center;
     width:                       26em;
-    border:                      2px;
-    border-radius:               16px;
-    border-color:                @border-color;
+    border:                      1px;
+    border-radius:               14px;
+    border-color:                @outline-variant;
     background-color:            @background-alpha;
     cursor:                      "default";
 }
@@ -30,17 +32,17 @@ mainbox {
     orientation:                 vertical;
     children:                    [ "inputbar", "listview" ];
     background-color:            transparent;
-    spacing:                     12px;
-    padding:                     16px;
+    spacing:                     10px;
+    padding:                     20px;
 }
 
 inputbar {
     children:                    [ "textbox-prompt", "entry" ];
     orientation:                 horizontal;
-    background-color:            @background-alt;
+    background-color:            @selected-alpha;
     border-radius:               10px;
-    padding:                     10px 14px;
-    spacing:                     8px;
+    padding:                     15px;
+    spacing:                     10px;
 }
 
 textbox-prompt {
@@ -75,7 +77,7 @@ element {
     border-radius:               10px;
     background-color:            transparent;
     text-color:                  @foreground;
-    padding:                     10px 14px;
+    padding:                     10px 15px;
 }
 
 element-text {
@@ -88,8 +90,8 @@ element-text {
 }
 
 element selected.normal {
-    background-color:            @selected;
-    text-color:                  @selected-text;
+    background-color:            @primary;
+    text-color:                  @on-primary;
 }
 
 element alternate.normal {

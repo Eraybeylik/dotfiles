@@ -16,7 +16,7 @@ while true; do
         "󰄀  Capture" \
         "󰏘  Style" \
         "󰔡  Toggle" \
-        "  System" \
+        "󰒓  System" \
         "󰌌  Keybinds" \
         "󰖟  Webapps" | menu "Menu")
 

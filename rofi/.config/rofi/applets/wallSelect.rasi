@@ -29,9 +29,9 @@ window {
     cursor:                      "default";
     spacing:                     0px;
     padding:                     0px;
-    border:                      0px;
+    border:                      1px 0px;
     border-radius:               0px;
-    border-color:                transparent;
+    border-color:                @outline-variant;
     background-color:            transparent;
 }
 
@@ -39,7 +39,7 @@ window {
 mainbox {
     enabled:                     true;
     children:                    [ "listview" ];
-    background-color:            @background;
+    background-color:            @background-alpha;
 }
 
 
@@ -68,7 +68,7 @@ element {
     orientation:                 vertical;
     spacing:                     0px;
     padding:                     3px;
-    border-radius:               20px;
+    border-radius:               12px;
     cursor:                      pointer;
     background-color:            transparent;
     text-color:                  @foreground;
@@ -81,12 +81,12 @@ element {
 }
 
 element selected.normal {
-    background-color:            @selected;
-    text-color:                  @selected-text;
+    background-color:            @primary;
+    text-color:                  @on-primary;
 }
 
 element-icon {
-    border-radius:		 20px;
+    border-radius:		 10px;
     cursor:                      inherit;
     background-color:            transparent;
     text-color:                  inherit;
@@ -109,7 +109,7 @@ message {
     margin:			 20px 0px 0px 0px;
     padding:0px;
     spacing:0px;
-    border-radius: 10px;
+    border-radius: 0px;
 }
 
 textbox {
@@ -124,7 +124,7 @@ textbox {
 
 error-message {
     padding:                     15px;
-    border-radius:               20px;
+    border-radius:               0px;
     background-color:            @background;
     text-color:                  @foreground;
 }
