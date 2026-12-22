@@ -71,7 +71,7 @@ Item {
                     }
                 }
             }
-            IconButton { icon: "󰌾"; onClicked: { root.bar.dismiss(); Quickshell.execDetached(["hyprlock"]); } }
+            IconButton { icon: "󰌾"; onClicked: { root.bar.dismiss(); MenuItems.run(MenuItems.scripts + "/lock.sh"); } }
             IconButton { icon: "󰐥"; onClicked: { root.bar.dismiss(); Quickshell.execDetached(["qs", "ipc", "call", "power", "toggle", "lock"]); } }
         }
 

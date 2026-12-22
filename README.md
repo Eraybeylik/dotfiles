@@ -44,7 +44,7 @@ The two setups share one visual language, but they are built for very different 
 | Launcher | Rofi (Wayland build) + window switcher | Rofi + window switcher |
 | Terminal | Kitty, blurred dark glass | QTerminal, Qt palette via `qt6ct` |
 | Notifications | swaync | dunst |
-| Lock / login | hyprlock, SilentSDDM (themed) | Kali's default |
+| Lock / login | Quickshell (hyprlock as fallback), SilentSDDM (themed) | Kali's default |
 | Theme source | One fixed palette (`matugen/palette.json`), rendered by **Matugen** | Static copy of the same palette |
 | Install | `install.sh` (one command) | `install-kali.sh`, see [Part II](#installation-1) |
 
@@ -264,7 +264,7 @@ The full list is always one keypress away (`SUPER + K`), generated from `keybind
 | `SUPER + V` | Clipboard history (cliphist + Rofi); `Ctrl+Del` deletes an entry, `Alt+Del` wipes all |
 | `SUPER + SHIFT + W` | Wallpaper picker |
 | `SUPER + P` | Colour picker (hyprpicker) |
-| `SUPER + L` | Lock screen (hyprlock) |
+| `SUPER + L` | Lock screen |
 | `SUPER + ESCAPE` | Logout menu (wlogout) |
 | `CTRL + ESCAPE` | Toggle Waybar |
 | `SUPER + CTRL + I` | Caffeine toggle (hold off idle/lock) |

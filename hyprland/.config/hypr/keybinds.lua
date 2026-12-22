@@ -98,7 +98,7 @@ hl.bind(mainMod .. " + equal", hl.dsp.exec_cmd(programs.calculator), { descripti
 hl.bind("XF86Calculator",        hl.dsp.exec_cmd(programs.calculator), { description = "Calculator" })
 
 -- Screen locking
-hl.bind("SUPER + L", hl.dsp.exec_cmd("hyprlock"), { description = "Lock" })
+hl.bind("SUPER + L", hl.dsp.exec_cmd("~/.config/hypr/scripts/lock.sh"), { description = "Lock" })
 
 -- Logout menu
 hl.bind("SUPER + ESCAPE", hl.dsp.exec_cmd("qs ipc call power toggle lock || ~/.config/hypr/scripts/wlogout.sh"), { description = "Power menu" })

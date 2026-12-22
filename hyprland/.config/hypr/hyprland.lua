@@ -225,6 +225,7 @@ hl.config({
 		disable_hyprland_logo = true,
 		disable_splash_rendering = true,
 		vrr = 0,
+		allow_session_lock_restore = true, -- hyprlock may replace a lock screen that died
 	},
 
 	cursor = {

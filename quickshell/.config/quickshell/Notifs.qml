@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Notifications
 
 // Notification server: history (`list`, newest first) and the popups on screen.
@@ -20,6 +21,12 @@ Singleton {
             byApp.has(app) ? byApp.get(app).push(e) : byApp.set(app, [e]);
         }
         return [...byApp].map(([app, items]) => ({ app, items }));
+    }
+
+    // For the lock screen, which is another program
+    IpcHandler {
+        target: "notifications"
+        function count(): int { return root.list.length; }
     }
 
     function clear(): void { for (const e of [...list]) e.notification?.dismiss(); }

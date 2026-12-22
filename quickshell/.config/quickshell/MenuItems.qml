@@ -232,7 +232,7 @@ Singleton {
     readonly property string scripts: "~/.config/hypr/scripts"
     // No suspend: this machine does not wake up from it, only hibernation works
     readonly property var power: [
-        { key: "lock", letter: "L", name: "Lock", glyph: "󰌾", run: () => root.run("hyprlock") },
+        { key: "lock", letter: "L", name: "Lock", glyph: "󰌾", run: () => root.run(root.scripts + "/lock.sh") },
         { key: "hibernate", letter: "H", name: "Hibernate", glyph: "󰒲", run: () => root.run("loginctl lock-session && systemctl hibernate") },
         { key: "logout", letter: "E", name: "Log out", glyph: "󰍃", run: () => Hyprland.dispatch("hl.dsp.exit()") },
         { key: "reboot", letter: "R", name: "Reboot", glyph: "󰜉", run: () => root.run("systemctl reboot") },

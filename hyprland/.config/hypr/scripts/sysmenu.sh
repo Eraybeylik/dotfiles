@@ -74,7 +74,7 @@ while true; do
                 "󰗽  Logout" \
                 "$BACK" | menu "System")
             case "$sub" in
-                *Lock)         exec hyprlock ;;
+                *Lock)         exec ~/.config/hypr/scripts/lock.sh ;;
                 *Hibernate)    exec systemctl hibernate ;;
                 *"to Windows") exec sudo /usr/local/bin/reboot-to-windows ;;
                 *"to BIOS")    exec systemctl reboot --firmware-setup ;;
