@@ -5,6 +5,7 @@
 # short debounce, because ddcutil is slow (~0.5s per write) and scrolls burst.
 
 STEP=5
+MIN=5  # raw floor, so both screens never go fully dark
 STATE="${XDG_RUNTIME_DIR:-/tmp}/waybar-brightness"
 mkdir -p "$STATE"
 
@@ -33,7 +34,7 @@ sync_externals() {
 
 case "$1" in
   up)   brightnessctl -q set "${STEP}%+"; sync_externals; pkill -RTMIN+10 waybar ;;
-  down) brightnessctl -q set "${STEP}%-"; sync_externals; pkill -RTMIN+10 waybar ;;
+  down) brightnessctl -q -n"$MIN" set "${STEP}%-"; sync_externals; pkill -RTMIN+10 waybar ;;
   *)
     pct="$(laptop_pct)"
     icons=(󰃞 󰃟 󰃠)

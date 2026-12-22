@@ -282,6 +282,7 @@ The full list is always one keypress away (`SUPER + K`), generated from `keybind
 | `Alt + ←/→/↑/↓` (or `Ctrl + Shift + ←/→/↑/↓`) | Move between panes |
 | `Ctrl + Shift + F5` | Reload the config |
 | `Ctrl + Shift + P` / `O` | Terminal opacity down / up |
+| `Shift + PageUp` / `PageDown` | Scroll the terminal (plain PageUp/PageDown go to the program) |
 
 The active pane has a bright frame in the palette's primary colour and the other panes get a dark frame and dimmed text (`window_border_width`, `inactive_text_alpha`). The same keys work in QTerminal on the Kali side, so the muscle memory carries over. `Ctrl + D` needs the small widget in `zsh/.zshrc`: `zsh-vi-mode` binds it to `list-choices`, which never exits.
 
@@ -299,7 +300,7 @@ The active pane has a bright frame in the palette's primary colour and the other
 | `XF86AudioRaiseVolume` / `LowerVolume` | Volume ±5% |
 | `XF86AudioMute` / `XF86AudioMicMute` | Mute / mute microphone |
 | `XF86AudioPlay` / `Pause` / `Next` / `Prev` | Media control |
-| `XF86MonBrightnessUp` / `Down` | Brightness ±5% |
+| `XF86MonBrightnessUp` / `Down` | Brightness ±5%, laptop and external monitors together |
 
 </details>
 

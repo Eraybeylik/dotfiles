@@ -79,12 +79,14 @@
         {
           "label": "󰖁",
           "command": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
-          "type": "toggle"
+          "type": "toggle",
+          "update-command": "sh -c 'wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q MUTED && echo true || echo false'"
         },
         {
           "label": "󰍭",
           "command": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
-	  "type": "toggle"
+          "type": "toggle",
+          "update-command": "sh -c 'wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | grep -q MUTED && echo true || echo false'"
         },
         {
           "label": "󰤨",
@@ -95,30 +97,19 @@
           "command": "blueman-manager"
         },
         {
-          "label": "",
-          "command": "nwg-look"
+          "label": "󰀝",
+          "command": "sh -c 'rfkill -rno SOFT | grep -qx unblocked && rfkill block all || rfkill unblock all'",
+          "type": "toggle",
+          "update-command": "sh -c 'rfkill -rno SOFT | grep -qx unblocked && echo false || echo true'"
         },
-        { 
-          "label": "󰻂",
-          "command": "obs"
+        {
+          "label": "󰌾",
+          "command": "hyprlock"
         },
-	{
-	  "label": "󰌾",
-	  "command": "hyprlock"
-	},
-	{
-	  "label":"󰜉",
-	  "command": "reboot"
-	},
-	{
-	  "label":"󰐥",
-	  "command": "shutdown now"
-	},
-	{
-	  "label":"󰀝",
-	  "command": "bash -c $HOME/.config/hypr/scripts/airplaneMode.sh",
-	  "type": "toggle"
-	}
+        {
+          "label": "󰐥",
+          "command": "sh -c '$HOME/.config/hypr/scripts/wlogout.sh'"
+        }
       ]
     }
   }
