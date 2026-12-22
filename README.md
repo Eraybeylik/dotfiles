@@ -46,7 +46,7 @@ The two setups share one visual language, but they are built for very different 
 | Notifications | swaync | dunst |
 | Lock / login | hyprlock, SilentSDDM (themed) | Kali's default |
 | Theme source | One fixed palette (`matugen/palette.json`), rendered by **Matugen** | Static copy of the same palette |
-| Install | `install.sh` (one command) | A few `stow` commands, see [Part II](#installation-1) |
+| Install | `install.sh` (one command) | `install-kali.sh`, see [Part II](#installation-1) |
 
 **Why two stacks?** Hyprland needs a real GPU and Wayland, which a VM with no 3D acceleration cannot give. The Kali side keeps the same keybindings, colours, fonts and prompt, but swaps every piece that depends on the GPU for something that stays fast in software rendering. The measurements behind those choices are in [Part II](#terminal-qterminal).
 
@@ -79,7 +79,8 @@ Every top-level directory is a **GNU Stow package**: its contents mirror `$HOME`
 ├── LICENSE                 GPL-3.0
 ├── THIRD_PARTY.md         Sources and licences of third-party parts
 ├── LICENSES/               Licence texts of bundled third-party works (MIT)
-├── install.sh              Arch bootstrap: packages, services, stow, shell (Arch only)
+├── install.sh              Arch bootstrap: packages, services, stow, shell
+├── install-kali.sh         Kali VM bootstrap
 ├── system/                 Root-level pieces (installed by install.sh with sudo)
 │   ├── reboot-to-windows   UEFI BootNext helper behind the system menu
 │   └── sddm/               SilentSDDM drop-in + setup script
@@ -90,7 +91,7 @@ Every top-level directory is a **GNU Stow package**: its contents mirror `$HOME`
 ├── zsh/                    .zshrc, aliases (Zinit, fzf, atuin, zoxide, direnv)
 ├── starship/               Prompt (generated from a Matugen template)
 ├── rofi/                   Launcher, window switcher, menus (all built on applets/menu.rasi), scripts
-├── kitty/                  Kitty (Arch) + kali.conf (VM overrides, unused by default)
+├── kitty/                  Kitty (Arch)
 ├── nvim/  btop/  fastfetch/  gtk-3.0/  gtk-4.0/   (Arch)
 │
 │   ── Arch · Hyprland only ──
@@ -101,7 +102,7 @@ Every top-level directory is a **GNU Stow package**: its contents mirror `$HOME`
 ├── matugen/                palette.json, config.toml + templates/ (one palette → every app)
 │
 │   ── Kali · i3 only ──
-├── i3/                     i3 config, scripts/ (screenshot, lock, keybind list, exit), kitty-vm wrapper
+├── i3/                     i3 config, scripts/ (screenshot, lock, keybind list, dropdown, exit), target command
 ├── dunst/  flameshot/      Notification cards, screenshot tool settings
 ├── polybar/                config.ini, launch.sh, vpn.sh
 └── qterminal/              Colour scheme, qt6ct palette, qterminal-apply
@@ -401,35 +402,15 @@ Without the `<resolution>` line the VM boots at 1280x800; the i3 config forces 1
 ## Installation
 
 ```bash
-# 1. Packages
-sudo apt install -y kali-desktop-i3 polybar rofi feh dunst qterminal spice-vdagent \
-    flameshot xfce4-clipman i3lock-color xclip xdotool imagemagick \
-    git stow starship eza bat fzf zoxide atuin direnv fd-find ripgrep firefox-esr
-
-# 2. Font (bar, Rofi and terminal expect GeistMono Nerd Font)
-mkdir -p ~/.local/share/fonts && cd /tmp
-curl -LO https://github.com/ryanoasis/nerd-fonts/releases/latest/download/GeistMono.zip
-unzip -o GeistMono.zip -d ~/.local/share/fonts/GeistMono && fc-cache -f
-
-# 3. Dotfiles: clone only what the VM needs (skips the 170 MB wallpaper folder)
+# Clone only what the VM needs (skips the 170 MB wallpaper folder)
+sudo apt install -y git
 git clone --depth 1 --filter=blob:none --sparse https://github.com/Eraybeylik/dotfiles.git ~/.dotfiles
 cd ~/.dotfiles
-git sparse-checkout set dunst flameshot i3 polybar rofi qterminal zsh starship kitty
-mv ~/.zshrc ~/.zshrc.bak                    # stow will not overwrite it
-stow dunst flameshot i3 polybar rofi qterminal zsh starship
-
-# 4. Debian names these differently from what the configs expect
-mkdir -p ~/.local/bin
-ln -s /usr/bin/batcat ~/.local/bin/bat
-ln -s /usr/bin/fdfind ~/.local/bin/fd
-
-# 5. QTerminal look: run it once so it creates its settings, close it, then patch them
-qterminal
-qterminal-apply
-
-# 6. Pick a wallpaper (i3 sets ~/Pictures/wallpaper.* on start), then log out and choose "i3" at the login screen
-mkdir -p ~/Pictures && ln -sf /usr/share/backgrounds/kali-16x9/<file> ~/Pictures/wallpaper.png
+git sparse-checkout set dunst flameshot i3 polybar qterminal rofi starship zsh
+./install-kali.sh
 ```
+
+Then log out and choose "i3" at the login screen. The script installs the packages and the font, links the configs (files in the way move to `~/.dotfiles-backup/`), sets the QTerminal look and picks a Kali wallpaper if `~/Pictures/wallpaper.*` does not exist. It can be run again safely.
 
 The first `zsh` start downloads the Zinit plugins from GitHub, so give it a few seconds.
 
@@ -443,7 +424,6 @@ The first `zsh` start downloads the Zinit plugins from GitHub, so give it a few 
 | `i3/.config/i3/scripts/` | `screenshot.sh`, `lock.sh`, `keybinds.sh`, `dropdown.sh`, `confirm-exit.sh` |
 | `dunst/.config/dunst/dunstrc` | Dark notification cards, red frame for critical ones |
 | `flameshot/.config/flameshot/flameshot.ini` | `useX11LegacyScreenshot`: i3 has no screenshot portal, without this Flameshot 14 never opens |
-| `i3/.local/bin/kitty-vm` | Wrapper for running Kitty in the VM (X11, 2 llvmpipe threads). **Not used by default**, kept for a VM that gets real 3D |
 | `polybar/.config/polybar/config.ini` | Bar: workspaces + window title, clock, cpu / mem / ip / volume / tray, VPN |
 | `polybar/.config/polybar/launch.sh` | Restarts polybar (`exec_always` from i3) |
 | `polybar/.config/polybar/vpn.sh` | Prints the tunnel IP, or nothing, so the VPN module hides itself; `copy` puts it on the clipboard |
@@ -451,7 +431,6 @@ The first `zsh` start downloads the Zinit plugins from GitHub, so give it a few 
 | `qterminal/.local/share/qtermwidget6/color-schemes/Matugen.colorscheme` | Same dark background and ANSI colours as Kitty on Arch (readable tool output) |
 | `qterminal/.config/qt6ct/colors/matugen.conf` | Qt palette used by QTerminal only: dark splitters, frame on the active pane |
 | `qterminal/.local/bin/qterminal-apply` | Patches `qterminal.ini` (font, transparency, scheme, frame) and `qt6ct.conf`. The ini is runtime state, so it is patched, not stowed |
-| `kitty/.config/kitty/kali.conf` | VM overrides for Kitty (X11, no cursor trail, low-latency repaint). Not used by default |
 
 ## i3 keybindings
 
@@ -518,7 +497,7 @@ Shortcuts inside QTerminal (its own defaults, nothing to configure):
 
 The resolution matters: with software rendering the same Kitty went from 19 ms at 1280x800 to 32 ms at 1920x1080. The single-thread workaround looked good on CPU but doubled typing latency, so it was dropped.
 
-QTerminal is also 10x slower at dumping 300k lines, but typing latency is what you feel. Kitty stays in the repo for a VM that gets virgl.
+QTerminal is also 10x slower at dumping 300k lines, but typing latency is what you feel.
 
 **Look.** QTerminal reads a konsole-format colour scheme. Two details cost time to find: `qtermwidget` does **not** search the user directory when a scheme is selected by *name*, so `qterminal-apply` stores the absolute path; and the file must follow the system format (every section has `Bold` / `Transparency`), otherwise the text renders invisible. The background is opaque, because see-through windows need a compositor.
 
@@ -541,11 +520,11 @@ With damage tracking on, picom was fast too, but unfocused Qt windows lost their
 | Windows cover the bar | Polybar `override-redirect = true` makes it unmanaged, so i3 ignores its strut | Option removed from `polybar/config.ini` |
 | Wallpaper has black edges after boot | `feh` ran at 1280x800, then the mode switch added unpainted area | The wallpaper is set again after `xrandr` in the i3 config |
 | VM boots at 1280x800 | The virtual GPU's preferred mode | i3 forces 1920x1080; add `<resolution>` to the libvirt XML for the login screen too |
-| Kitty does not start in the VM | `kitty.conf` pins `linux_display_server wayland` for the Hyprland host | Use QTerminal (default) or `kitty-vm` (forces X11) |
+| Kitty does not start in the VM | `kitty.conf` pins `linux_display_server wayland` for the Hyprland host | Use QTerminal |
 | QTerminal ignores the colour scheme / text invisible | Name lookup skips user dirs; scheme not in system format | `qterminal-apply` uses the absolute path and the generated scheme |
 | Cannot tell which split is active | Default Qt palette draws loud white splitters | The `qt6ct` palette, set only for QTerminal in the i3 keybind |
 | Autostart change has no effect | `i3-msg reload` skips `exec_always` | `Super + Shift + R` (restart) |
-| `bat` / `fd` not found | Debian ships them as `batcat` / `fdfind` | Symlinks in `~/.local/bin` (install step 4) |
+| `bat` / `fd` not found | Debian ships them as `batcat` / `fdfind` | Symlinks in `~/.local/bin` (`install-kali.sh` creates them) |
 | Clipboard / auto-resize broken | `spice-vdagent` not running, or the display is not Spice | The i3 config starts it; use a Spice display in virt-manager |
 
 ---

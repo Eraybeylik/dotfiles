@@ -4,7 +4,7 @@
 # Close every qterminal window first, otherwise it overwrites the patch on exit.
 set -euo pipefail
 ini="$HOME/.config/qterminal.org/qterminal.ini"
-[ -f "$ini" ] || { echo "run qterminal once first ($ini missing)"; exit 1; }
+[ -f "$ini" ] || { mkdir -p "${ini%/*}"; echo "[General]" > "$ini"; }
 if pgrep -x qterminal >/dev/null; then echo "close all qterminal windows first"; exit 1; fi
 
 set_key() {  # key value
