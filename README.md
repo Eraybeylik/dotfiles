@@ -4,16 +4,17 @@
 
 **One look, two desktops:** Arch Linux · Hyprland on bare metal, and Kali Linux · i3 inside a VM.
 
-Rounded glass windows, a floating bar, and one fixed high-contrast palette. Everything is managed with GNU Stow, and the Arch side rebuilds from a fresh install with one script.
+Rounded glass windows, a desktop shell written in Quickshell, and one fixed high-contrast palette. Everything is managed with GNU Stow, and the Arch side rebuilds from a fresh install with one script.
 
 [![Arch Linux](https://img.shields.io/badge/Arch-Hyprland-1793D1?logo=arch-linux&logoColor=white)](#-part-i--arch--hyprland)
 [![Kali Linux](https://img.shields.io/badge/Kali-i3-557C94?logo=kalilinux&logoColor=white)](#-part-ii--kali--i3-vm)
+[![Quickshell](https://img.shields.io/badge/Shell%20UI-Quickshell-4c9aff)](https://quickshell.org)
 [![Matugen](https://img.shields.io/badge/Theming-Matugen-8ab4f8)](https://github.com/InioX/matugen)
 [![Shell](https://img.shields.io/badge/Shell-Zsh%20%2B%20Starship-89e051)](https://zsh.org)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Last Commit](https://img.shields.io/github/last-commit/Eraybeylik/dotfiles)](https://github.com/Eraybeylik/dotfiles/commits/main)
 
-<img src="assets/screenshots/hyprland-desktop.webp" alt="Arch + Hyprland desktop: three blurred Kitty windows over the wallpaper, floating Waybar on top" width="100%">
+<img src="assets/screenshots/hyprland-desktop.webp" alt="Arch + Hyprland desktop: two dark glass windows over the wallpaper, floating Quickshell bar on top" width="100%">
 
 </div>
 
@@ -24,7 +25,7 @@ Rounded glass windows, a floating bar, and one fixed high-contrast palette. Ever
 - [Overview](#-overview)
 - [Screenshots](#-screenshots)
 - [Repository layout](#-repository-layout)
-- [**Part I · Arch + Hyprland**](#-part-i--arch--hyprland) — [install](#installation) · [look and feel](#look-and-feel) · [theming](#theming-pipeline) · [keybindings](#keybindings) · [scripts](#scripts) · [Waybar](#waybar) · [shell](#shell) · [laptop](#laptop-behaviour)
+- [**Part I · Arch + Hyprland**](#-part-i--arch--hyprland) — [install](#installation) · [look and feel](#look-and-feel) · [theming](#theming-pipeline) · [keybindings](#keybindings) · [Quickshell](#quickshell) · [scripts](#scripts) · [shell](#shell) · [laptop](#laptop-behaviour)
 - [**Part II · Kali + i3 (VM)**](#-part-ii--kali--i3-vm) — [host setup](#host-setup-virt-manager) · [install](#installation-1) · [config map](#configuration-map) · [keybindings](#i3-keybindings) · [terminal](#terminal-qterminal) · [no compositor](#no-compositor) · [troubleshooting](#troubleshooting)
 - [Before you stow](#-before-you-stow) · [Wallpapers](#-wallpapers) · [Credits](#-credits) · [License](#-license)
 
@@ -39,11 +40,11 @@ The two setups share one visual language, but they are built for very different 
 | Runs on | Laptop, bare metal (Nvidia, 2 monitors) | VM (QEMU/KVM, virt-manager, Spice, **no 3D**) |
 | Display server | Wayland | X11 |
 | Window manager | Hyprland, configured in **Lua** | i3 (gaps built in) |
-| Bar | Waybar | Polybar |
+| Bar | Quickshell | Polybar |
 | Compositor effects | Hyprland: blur, glow, dim, animations | None on purpose: typing latency drops from 29 ms to 16 ms |
-| Launcher | Rofi (Wayland build) + window switcher | Rofi + window switcher |
+| Launcher | Quickshell menu + workspace map (Rofi as fallback) | Rofi + window switcher |
 | Terminal | Kitty, blurred dark glass | QTerminal, Qt palette via `qt6ct` |
-| Notifications | swaync | dunst |
+| Notifications | Quickshell | dunst |
 | Lock / login | Quickshell (hyprlock as fallback), SilentSDDM (themed) | Kali's default |
 | Theme source | One fixed palette (`matugen/palette.json`), rendered by **Matugen** | Static copy of the same palette |
 | Install | `install.sh` (one command) | `install-kali.sh`, see [Part II](#installation-1) |
@@ -56,17 +57,21 @@ The two setups share one visual language, but they are built for very different 
 
 | | |
 |---|---|
-| <img src="assets/screenshots/hyprland-launcher.webp" alt="Rofi launcher with glass background"> | <img src="assets/screenshots/hyprland-sysmenu.webp" alt="System menu"> |
-| **Launcher** (`SUPER + R`): blurred glass | **System menu** (`SUPER + SPACE`): capture, wallpaper, toggles, power |
-| <img src="assets/screenshots/hyprland-keybinds.webp" alt="Searchable keybind cheatsheet"> | <img src="assets/screenshots/hyprland-notifications.webp" alt="swaync notifications"> |
-| **Keybind cheatsheet** (`SUPER + K`): generated live from `keybinds.lua` | **Notifications** (swaync), the critical one for low battery |
+| <img src="assets/screenshots/hyprland-menu.webp" alt="App menu with six pages and a pixel penguin"> | <img src="assets/screenshots/hyprland-workspace-map.webp" alt="Ten workspaces as small screens with window previews"> |
+| **Menu** (`SUPER + R`): apps, windows, clipboard, web, keys, system; also a calculator and timers | **Workspace map** (`SUPER + TAB`): every window where it is, drag one to move it |
+| <img src="assets/screenshots/hyprland-quick-settings.webp" alt="Quick settings with notifications below"> | <img src="assets/screenshots/hyprland-notes.webp" alt="Sticky notes in the bottom right corner"> |
+| **Quick settings and notifications** (`SUPER + N`) | **Sticky notes**: rest the pointer in the bottom right corner |
+| <img src="assets/screenshots/hyprland-wallpaper-picker.webp" alt="Slanted wallpaper previews with a colour filter"> | <img src="assets/screenshots/hyprland-power-menu.webp" alt="Power menu with slanted cards"> |
+| **Wallpaper picker** (`SUPER + SHIFT + W`) | **Power menu** (`SUPER + ESCAPE`) |
+| <img src="assets/screenshots/hyprland-lock.webp" alt="Lock screen drawn as a terminal with a hooded penguin"> | |
+| **Lock screen** (`SUPER + L`) | |
 
 ### Kali · i3 (VM)
 
 | | |
 |---|---|
 | <img src="assets/screenshots/kali-desktop.webp" alt="Kali i3 desktop with QTerminal splits"> | <img src="assets/screenshots/kali-launcher.webp" alt="Rofi launcher on Kali"> |
-| **Desktop**: tiled QTerminal windows, split panes with the active one framed | **Launcher** (`Super + R`): the same Rofi theme |
+| **Desktop**: tiled QTerminal windows, split panes with the active one framed | **Launcher** (`Super + R`): Rofi in the shared palette |
 
 > All screenshots are real captures of these configs. Terminal content is neutral demo output.
 
@@ -90,15 +95,14 @@ Every top-level directory is a **GNU Stow package**: its contents mirror `$HOME`
 │   ── used by both setups (Kali uses zsh, starship, rofi) ──
 ├── zsh/                    .zshrc, aliases (Zinit, fzf, atuin, zoxide, direnv)
 ├── starship/               Prompt (generated from a Matugen template)
-├── rofi/                   Launcher, window switcher, menus (all built on applets/menu.rasi), scripts
+├── rofi/                   Launcher and window switcher for Kali, fallback launcher on Arch
 ├── kitty/                  Kitty (Arch)
 ├── nvim/  btop/  fastfetch/  gtk-3.0/  gtk-4.0/   (Arch)
 │
 │   ── Arch · Hyprland only ──
 ├── hyprland/               hyprland.lua, keybinds.lua, programs.lua, hypridle, hyprlock, scripts/
-├── waybar/                 Bar: config, style, scripts/
+├── quickshell/             Desktop shell: bar, menus, notifications, notes, lock screen, user service
 ├── qtct/                   Qt 5 / Qt 6 palette
-├── swaync/  swayosd/  wlogout/   Notification center, volume/brightness popup, logout menu
 ├── matugen/                palette.json, config.toml + templates/ (one palette → every app)
 │
 │   ── Kali · i3 only ──
@@ -120,11 +124,11 @@ Personal Wayland desktop: one fixed palette across every app, a Lua-configured H
 
 ## Highlights
 
-- **One palette, everywhere.** `matugen/palette.json` is rendered into GTK, Qt, Kitty, Rofi, Waybar, swaync, wlogout, hyprlock, the SDDM login screen, starship, and an Obsidian snippet in one pass. Any wallpaper works, because wallpapers never touch the colours.
+- **One palette, everywhere.** `matugen/palette.json` is rendered into GTK, Qt, Kitty, Rofi, Hyprland, hyprlock, the SDDM login screen, starship, and an Obsidian snippet in one pass; Quickshell reads the same file directly. Any wallpaper works, because wallpapers never touch the colours.
 - **Hyprland in Lua.** `hyprland.lua` / `keybinds.lua` / `programs.lua` use Hyprland's native Lua config (0.55+) instead of raw `hyprland.conf`: real variables, loops, and shared program definitions.
-- **Modern glass desktop.** Rounded windows with a thin blue-violet border and a neutral shadow, a floating translucent bar, matching launcher, menus and notifications, calm `popin` animations, and a dense blurred terminal that stays readable on every wallpaper.
-- **One-key system menu.** `SUPER + SPACE` opens a Rofi menu for capture, wallpaper, toggles and power, with a live searchable keybind cheatsheet (`SUPER + K`) generated from `keybinds.lua`.
-- **Airy floating bar.** Three zones, icon status, and a calendar one click away on the clock.
+- **Modern glass desktop.** Rounded windows with a thin blue-violet border and a neutral shadow, a floating translucent bar, matching menus, panels and notifications, calm `popin` animations, and a dense blurred terminal that stays readable on every wallpaper.
+- **One shell for everything.** Bar, menus, notifications, volume popup, wallpaper picker, power menu, sticky notes and lock screen are one [Quickshell](https://quickshell.org) configuration, so they share the same colours, corners and motion.
+- **One menu, six pages.** `SUPER + R` searches apps, does maths (`12*4`) and starts timers (`10m tea`). `Tab` moves on to windows, clipboard, web, a live shortcut list and system actions.
 - **Laptop-aware.** Clamshell mode when docked, a caffeine toggle, a staged `hypridle` (lock, screen off, hibernate on battery only), automatic power profile, and brightness synced to external monitors over DDC/CI.
 - **Reproducible.** `install.sh` takes a bare Arch install to the full desktop: packages, AUR, services, dotfiles, shell.
 - **Fast shell.** Zsh + Zinit in turbo mode, cached tool init, `zsh-vi-mode`, fzf-tab, autosuggestions, Atuin history, direnv, Yazi, delta for git.
@@ -134,13 +138,10 @@ Personal Wayland desktop: one fixed palette across every app, a Lua-configured H
 | Config | Purpose |
 |---|---|
 | `hyprland` | Compositor, keybinds, hypridle, hyprlock, helper scripts (Lua config) |
-| `waybar` | Status bar and its helper scripts |
+| `quickshell` | Desktop shell: bar and panels, menus, notifications, on-screen display, notes, lock screen |
 | `kitty` | Terminal, dark glass with fixed ANSI colours |
-| `rofi` | Launcher, window switcher, clipboard, wallpaper and system menus; one base theme (`applets/menu.rasi`) |
-| `swaync` | Notification center and notification popups |
-| `swayosd` | Volume and brightness popup |
+| `rofi` | Launcher and window switcher on Kali; on Arch only the launcher, when Quickshell is not running |
 | `qtct` | Qt 5 / Qt 6 apps: Fusion style with the shared palette |
-| `wlogout` | Logout / power menu |
 | `matugen` | Theme: `palette.json`, `config.toml` plus one template per app |
 | `starship` | Prompt: path on the left, git / duration / clock on the right |
 | `zsh` | Shell, Zinit plugins, aliases |
@@ -175,11 +176,11 @@ sudo reboot
 7. Set Zsh as the default shell
 8. Run a final check for every tool it just installed
 
-The stow list used by the script: `btop fastfetch gtk-3.0 gtk-4.0 hyprland kitty matugen nvim qtct rofi starship swaync swayosd wallpapers waybar wlogout zsh`. The Kali-only packages (`i3`, `polybar`, `qterminal`, `dunst`, `flameshot`) are deliberately not in it.
+The stow list used by the script: `btop fastfetch gtk-3.0 gtk-4.0 hyprland kitty matugen nvim qtct quickshell rofi starship wallpapers zsh`. The Kali-only packages (`i3`, `polybar`, `qterminal`, `dunst`, `flameshot`) are deliberately not in it.
 
 **Hibernate needs one manual step.** The idle setup hibernates on battery (suspend breaks the NVIDIA driver on this laptop), and the script does not touch your bootloader. Create a swapfile at least as large as your RAM, add `resume=UUID=<root partition> resume_offset=<offset>` to the kernel command line (`sudo filefrag -v /swapfile | awk '$1=="0:"{print $4}'` prints the offset on ext4), put `resume` after `block` in the `HOOKS` of `/etc/mkinitcpio.conf`, then run `sudo mkinitcpio -P` and regenerate the GRUB config.
 
-**Manual alternative** (skip the script, keep your own packages): install the dependencies yourself, then `cd ~/.dotfiles && stow hyprland waybar rofi kitty matugen …` for just the packages you want. `stow` refuses to overwrite existing files, so move your old configs away first.
+**Manual alternative** (skip the script, keep your own packages): install the dependencies yourself, then `cd ~/.dotfiles && stow hyprland quickshell kitty matugen …` for just the packages you want. `stow` refuses to overwrite existing files, so move your old configs away first.
 
 ## Look and feel
 
@@ -191,7 +192,7 @@ All of it lives in `hyprland/.config/hypr/hyprland.lua`:
 | Border / shadow | Gradient border from the palette (`matugen/colors.lua`, falls back to static colours), neutral black shadow, no glow |
 | Depth | `dim_inactive` at 10%, so the focused window stands out |
 | Blur | Size 6, 3 passes, `brightness 0.85`, light vibrancy; motion blur off (it caused stutter) |
-| Glass layers | A `layer_rule` blurs `waybar`, `rofi` and `wlogout`; `swaync` and `swayosd` (GTK 4) request blur in their CSS |
+| Glass layers | `layer_rule`s blur the Quickshell panels and Rofi |
 | Terminal | Blurred like every other window; opacity comes from Kitty itself (`background_opacity 0.88`) |
 | Animations | Soft `popin 94%` for windows, `fade` for workspaces, calm layer slides |
 | Cursor / icons / fonts | Capitaine cursors (32), Papirus-Dark icons, `adw-gtk3-dark`, GeistMono Nerd Font |
@@ -203,12 +204,13 @@ All of it lives in `hyprland/.config/hypr/hyprland.lua`:
 Colours live in one file, `matugen/.config/matugen/palette.json`. After editing it (or a template), run `apply-theme.sh`; Matugen reads `config.toml` and regenerates every wired template in one pass:
 
 ```
-palette.json ──▶ apply-theme.sh ──▶ matugen ──▶ GTK 3/4 · Qt 5/6 · Kitty · Rofi · Waybar · swaync · wlogout · hyprlock · SDDM · starship · Obsidian
-                 └─ post hooks: reload Kitty (SIGUSR1) · Waybar (SIGUSR2) · swaync CSS · hyprctl reload
+palette.json ──▶ apply-theme.sh ──▶ matugen ──▶ GTK 3/4 · Qt 5/6 · Kitty · Rofi · Hyprland · hyprlock · SDDM · starship · Obsidian
+             │   └─ post hooks: reload Kitty (SIGUSR1) · hyprctl reload
+             └─▶ Quickshell reads the file itself
 wallpaper    ──▶ apply-wallpaper.sh ──▶ lock screen image · sddm-sync.sh (no colours)
 ```
 
-- **Neutral glass.** The bar, Kitty, Rofi, swaync, wlogout and hyprlock backgrounds all use the same near-black (`#111318`) plus an alpha; only accents are coloured.
+- **Neutral glass.** The Quickshell panels, Kitty, Rofi and hyprlock backgrounds all use the same near-black (`#111318`) plus an alpha; only accents are coloured.
 - **Login screen.** SDDM uses [SilentSDDM](https://github.com/uiriansan/SilentSDDM) (AUR `sddm-silent-theme`). The greeter runs as the `sddm` user and cannot read `$HOME`, so `sddm-sync.sh` copies the rendered config and wallpaper into the user-owned `/var/lib/silent-matugen`; `system/sddm/setup-sddm-theme.sh` (run once with sudo) creates that directory, installs `/etc/sddm.conf.d/10-silent-theme.conf`, and links the theme's `configs/matugen.conf` and `backgrounds/matugen.jpg` to it. Only data lives there, never QML. Preview without logging out: `cd /usr/share/sddm/themes/silent && ./test.sh`.
 
 ## Keybindings
@@ -226,12 +228,12 @@ The full list is always one keypress away (`SUPER + K`), generated from `keybind
 | `SUPER + C` | Editor (opencode) |
 | `SUPER + SHIFT + C` | Editor (Sublime Text) |
 | `SUPER + E` | File manager (Thunar) |
-| `SUPER + R` | Launcher (Rofi) |
-| `SUPER + TAB` | Window switcher (Rofi, same glass style) |
-| `SUPER + I` | Web search: type to search Google, or pick a site |
-| `SUPER + A` | Webapp launcher (sites as `chrome --app` windows) |
-| `SUPER + SPACE` | System menu (capture / wallpaper / toggle / power) |
-| `SUPER + K` | Keybind cheatsheet (Rofi, searchable) |
+| `SUPER + R` | Menu: apps, calculator, timers |
+| `SUPER + TAB` | Workspace map: find, open or drag windows |
+| `SUPER + I` / `SUPER + A` | Web page of the menu: search Google, or open a site as its own window |
+| `SUPER + SPACE` | System page: capture, wallpaper, toggles, power |
+| `SUPER + K` | Searchable shortcut list |
+| `SUPER + =` | Calculator (Qalculate) |
 
 </details>
 
@@ -241,7 +243,7 @@ The full list is always one keypress away (`SUPER + K`), generated from `keybind
 | Keybind | Action |
 |---|---|
 | `SUPER + Q` | Kill active window |
-| `SUPER + M` | Log out (asks first) |
+| `SUPER + M` | Log out (opens the power menu on it) |
 | `SUPER + F` / `SUPER + SHIFT + F` | Toggle floating / fullscreen |
 | `SUPER + ←/→/↑/↓` | Move focus |
 | `SUPER + SHIFT + ←/→/↑/↓` | Move window |
@@ -261,12 +263,13 @@ The full list is always one keypress away (`SUPER + K`), generated from `keybind
 
 | Keybind | Action |
 |---|---|
-| `SUPER + V` | Clipboard history (cliphist + Rofi); `Ctrl+Del` deletes an entry, `Alt+Del` wipes all |
+| `SUPER + V` | Clipboard history (cliphist), with image previews |
+| `SUPER + N` | Quick settings and notifications |
 | `SUPER + SHIFT + W` | Wallpaper picker |
 | `SUPER + P` | Colour picker (hyprpicker) |
 | `SUPER + L` | Lock screen |
-| `SUPER + ESCAPE` | Logout menu (wlogout) |
-| `CTRL + ESCAPE` | Toggle Waybar |
+| `SUPER + ESCAPE` | Power menu |
+| `CTRL + ESCAPE` | Hide or show the bar |
 | `SUPER + CTRL + I` | Caffeine toggle (hold off idle/lock) |
 | `SUPER + CTRL + N` | Night light (warm screen filter) |
 | `SUPER + CTRL + G` | E-book mode (grayscale screen filter) |
@@ -310,44 +313,49 @@ The active pane has a bright frame in the palette's primary colour and the other
 
 </details>
 
+## Quickshell
+
+The whole desktop shell lives in `quickshell/.config/quickshell/` and runs as a systemd user service, so it comes back by itself if it ever stops. Hyprland starts it at login. The panels:
+
+| Part | Behaviour |
+|---|---|
+| Bar | Workspaces and window title, clock, status on the right. Hover an entry for its panel (calendar, media, CPU, memory, network, volume, battery), click to pin it. Media, VPN and updates appear only when there is something to show |
+| Privacy | An icon in the bar while the microphone, the camera or the screen is in use; click the microphone to mute it |
+| Menu | Six pages: apps, windows, clipboard, web, keys, system. Type `12*4` or `5 km to mi` for the calculator, `10m tea` for a timer |
+| Workspace map | Ten workspaces and the scratchpad as small screens; type to filter, arrows to move, drag a window to another workspace |
+| Notifications | Popups, history in the quick settings panel, do not disturb |
+| Wallpaper picker | Slanted previews, colour filter, search, random |
+| Sticky notes | Rest the pointer in the bottom right corner. Kept in `~/.local/state/quickshell/notes.json`, outside this repository |
+| Lock screen | `lock.qml`, a separate process: a crash of the shell never unlocks anything. If it fails, the session stays locked and hyprlock takes over |
+
+The web page of the menu reads its sites from `webapps.list`. Useful commands:
+
+```bash
+systemctl --user restart quickshell      # restart the shell
+journalctl --user -u quickshell -e       # see what it says
+qs ipc show                              # everything that can be opened from a script
+```
+
 ## Scripts
 
-Everything in `hyprland/.config/hypr/scripts/` and `rofi/.config/rofi/scripts/`, invoked from keybinds or the system menu:
+Everything in `hyprland/.config/hypr/scripts/`, used by the keybinds and the shell:
 
 | Script | Purpose |
 |---|---|
-| `sysmenu.sh` | Rofi system menu: Capture / Wallpaper / Toggle / System (incl. reboot to Windows or BIOS) / Keybinds / Webapps |
-| `keybinds-cheatsheet.sh` | Parses `keybinds.lua` live and shows a searchable Rofi list |
-| `caffeine.sh` | Holds a systemd idle inhibitor (`hypridle` keeps running, so locking still works), reports status to Waybar |
-| `screen-filter.sh` | Full-screen shaders: `warm` (night light) / `grayscale` (e-book), reports status to Waybar |
+| `apply-theme.sh` | Renders `matugen/palette.json` into every app and reloads them |
+| `apply-wallpaper.sh`, `restore-wallpaper.sh`, `wall-list.sh` | Apply and restore the wallpaper; list and preview them for the picker |
+| `lock.sh` | Locks with the Quickshell lock screen, hyprlock as fallback |
+| `brightness.sh` | Laptop panel first; external monitors follow over DDC/CI after a short debounce |
+| `volume.sh` | Volume and mute keys |
+| `caffeine.sh` | Holds a systemd idle inhibitor (`hypridle` keeps running, so locking still works) |
+| `screen-filter.sh` | Full-screen shaders: `warm` (night light) / `grayscale` (e-book) |
 | `lid.sh` | Clamshell mode: disables the internal panel on lid close only if an external monitor is active |
 | `power-auto.sh` | Balanced by default, power-saver on battery at ≤30%, balanced again when plugged in or above 35%; a manual pick sticks until the next transition. Critical "plug in" notification at ≤10% |
 | `ocr.sh` | Region select, Tesseract (tur+eng), clipboard |
-| `wallSelect.sh`, `apply-wallpaper.sh`, `restore-wallpaper.sh` | Pick, apply and restore the wallpaper |
-| `apply-theme.sh` | Renders `matugen/palette.json` into every app and reloads them |
+| `clip-list.sh` | Clipboard history for the menu, images decoded into memory only |
+| `updates.sh` | Repo + AUR update count (`checkupdates`, `yay -Qua`) |
+| `calendar.sh` | Toggles Google Calendar as a floating window |
 | `sddm-sync.sh` | Copies the Matugen SDDM config and a 1080p wallpaper to `/var/lib/silent-matugen` |
-| `wlogout.sh` | Logout menu launcher |
-| `confirm-exit.sh` | Asks before ending the session (`SUPER + M`) |
-| `webapp.sh` (rofi) | Opens a site from `rofi/webapps.list` as its own `chrome --app` window |
-| `window-switcher.sh` (`rofi/.config/rofi/launchers/`) | Window switcher in the launcher's glass style |
-
-## Waybar
-
-Workspaces and the active window title on the left, a centred clock, icon status on the right. The VPN module appears only while a tunnel interface (`tun*` / `wg*`) is up.
-
-```
-[workspaces][window title]            [clock + date]            [media · cpu · mem · wifi · vpn · volume · battery | filters · caffeine · profile · notifications · tray]
-```
-
-Helper scripts live in `waybar/.config/waybar/scripts/`:
-
-| Script / module | Behaviour |
-|---|---|
-| `updates.sh` | Repo + AUR update count (`checkupdates`, `yay -Qua`), hidden when up to date |
-| `media.sh` | Now playing for any MPRIS player, cleaned title, hidden when stopped. Click play/pause, scroll next/prev |
-| `brightness.sh` | Scroll changes the laptop panel; external monitors follow over DDC/CI after a short debounce |
-| clock | Click toggles Google Calendar (`calendar.sh`); hover shows a month calendar (scroll months, right click for year view) |
-| power-profiles-daemon | Click to cycle performance / balanced / power-saver |
 
 ## Shell
 
@@ -355,7 +363,7 @@ Helper scripts live in `waybar/.config/waybar/scripts/`:
 - **Cached init.** `starship`, `zoxide`, `fzf`, `atuin` and `direnv` init output is cached in `~/.cache/zsh/` and refreshed when the binary changes.
 - **Starship** prompt: `path ❯` on the left; git, language toolchain, command duration and clock on the right. Colours come from the palette.
 - **Atuin** on `Ctrl+R`, **fzf** with `fd`/`bat` previews, **zoxide** as `cd`, **direnv**, **Yazi** (`y` changes directory on exit), **delta** as git pager.
-- Aliases: `eza`, `bat`, `lazygit` (`lzg`), AUR helpers. Panes and windows come from the terminal itself (see Kitty keybindings below).
+- Aliases: `eza`, `bat`, `lazygit` (`lzg`), AUR helpers. Panes and windows come from the terminal itself (see the Kitty keybindings above).
 
 ## Laptop behaviour
 
@@ -381,7 +389,7 @@ The same look on a Kali Linux VM used for CTFs: tiled terminals, a thin bar, sol
 
 ## Highlights
 
-- **Same visual language.** Blue active border, gaps, dark bar and terminal, the same Rofi launcher, GeistMono Nerd Font and starship prompt.
+- **Same visual language.** Blue active border, gaps, dark bar and terminal, a Rofi launcher in the same palette, GeistMono Nerd Font and starship prompt.
 - **Fast in software rendering.** QTerminal (16 ms key-to-screen at 1080p) instead of GPU terminals, and no compositor.
 - **Terminal muscle memory kept.** `Ctrl+Shift+D` splits below, `Ctrl+Shift+R` splits right, `Ctrl+Shift+T` opens a tab, `Ctrl+D` closes a pane.
 - **Active split is obvious.** A dedicated Qt palette frames only the active pane.
@@ -552,11 +560,12 @@ This setup stands on other people's work. Files that come from them keep their o
 | Project | Used for | Licence |
 |---|---|---|
 | [HyDE Project](https://github.com/HyDE-Project/HyDE) (and [adi1090x/rofi](https://github.com/adi1090x/rofi)) | Origin of the Rofi launcher and applets under `rofi/` (since rewritten) | GPL-3.0 |
-| [gh0stzk](https://github.com/gh0stzk/dotfiles) | `wallSelect.sh` wallpaper picker | GPL-3.0 |
-| [JaKooLit](https://github.com/JaKooLit/Hyprland-Dots) | `cliphist.sh` | GPL-3.0 |
+| [caelestia](https://github.com/caelestia-dots/shell) | Animation curves and the popout idea in Quickshell | GPL-3.0 |
+| [serpantinum](https://github.com/ilyamiro/serpantinum) | Ideas only: slanted previews, page tabs | AGPL-3.0 |
+| [quickshell-overview](https://github.com/Shanu-Kumawat/quickshell-overview), [pocket-dots](https://github.com/diegoMalagrida/pocket-dots) | Idea only: workspace map | MIT, GPL-3.0 |
 | [Catppuccin](https://github.com/catppuccin/kitty) | Kitty colour theme, palette values | MIT |
 | [LazyVim](https://www.lazyvim.org) | Neovim starter in `nvim/` | Apache-2.0 |
-| [omarchy](https://github.com/basecamp/omarchy) | Ideas only (system menu, cheatsheet, clamshell, caffeine), re-implemented from scratch | MIT |
+| [omarchy](https://github.com/basecamp/omarchy) | Ideas only (system menu, shortcut list, clamshell, caffeine), re-implemented from scratch | MIT |
 | [Matugen](https://github.com/InioX/matugen), [SilentSDDM](https://github.com/uiriansan/SilentSDDM) | Colour generation, login theme (not bundled) | GPL-2.0, see upstream |
 
 ## 📄 License
