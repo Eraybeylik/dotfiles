@@ -38,7 +38,7 @@ while true; do
             esac
             ;;
         *Wallpaper)
-            exec "$SCRIPTS/wallSelect.sh"
+            qs ipc call wallpapers toggle || exec "$SCRIPTS/wallSelect.sh"
             ;;
         *Toggle)
             sub=$(printf '%s\n' \

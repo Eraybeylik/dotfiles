@@ -4,4 +4,5 @@ ShellRoot {
     Bar {}
     Osd {}
     NotifPopups {}
+    Wallpapers {}
 }

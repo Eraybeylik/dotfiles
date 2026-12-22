@@ -88,7 +88,7 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 hl.bind("SUPER + V", hl.dsp.exec_cmd("~/.config/rofi/scripts/cliphist.sh"))
 
 -- Wallpaper picker
-hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/wallSelect.sh"))
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("qs ipc call wallpapers toggle || ~/.config/hypr/scripts/wallSelect.sh"))
 
 -- Color Picker
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd(programs.colorPicker .. " | wl-copy"))
