@@ -2,7 +2,9 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 
-// Workspaces of this monitor; the underline slides to the active one.
+// Workspaces of this monitor. The penguin stands on the active one and walks to the
+// next; the others are fish, eaten on arrival. Hovering a fish shows its number.
+// Idea: the pacman workspaces of ilyamiro/serpantinum; sprites are our own.
 Item {
     id: root
 
@@ -27,14 +29,18 @@ Item {
     }
 
     Repeater {
-        model: root.list
+        model: ScriptModel { values: root.list } // keeps entries, so they can move and shrink
+
         Item {
             id: entry
             required property HyprlandWorkspace modelData
             required property int index
+            readonly property bool eaten: Math.abs(penguin.x + penguin.width / 2 - x - width / 2) < 16
+
             x: index * root.cell
             width: root.cell
             height: 36
+            Behavior on x { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 
             Rectangle {
                 anchors.fill: parent
@@ -44,11 +50,23 @@ Item {
                 radius: 8
                 color: hover.containsMouse ? Theme.hover : "transparent"
             }
+            PixelArt {
+                anchors.centerIn: parent
+                source: "sprites/fish.png"
+                cell: Qt.size(10, 5)
+                frame: entry.modelData.urgent ? 1 : 0
+                scale: entry.eaten ? 0 : 1
+                opacity: hover.containsMouse ? 0 : 1
+                Behavior on scale { NumberAnimation { duration: entry.eaten ? 90 : 260; easing.type: Easing.OutBack } }
+                Behavior on opacity { NumberAnimation { duration: 120 } }
+            }
             Label {
                 anchors.centerIn: parent
+                visible: !entry.eaten
+                opacity: hover.containsMouse ? 1 : 0
                 text: entry.modelData.id
-                color: entry.modelData.urgent ? Theme.error : entry.index === root.activeIndex ? Theme.primary : Theme.outline
-                Behavior on color { ColorAnimation { duration: 200 } }
+                color: entry.modelData.urgent ? Theme.error : Theme.text
+                Behavior on opacity { NumberAnimation { duration: 120 } }
             }
             MouseArea {
                 id: hover
@@ -60,20 +78,46 @@ Item {
         }
     }
 
-    // Leading edge moves faster than the trailing one, so the line stretches on the way
-    Rectangle {
-        property real from: root.activeIndex * root.cell + 7
-        property real to: from + root.cell - 14
+    PixelArt {
+        id: penguin
+
+        readonly property real goal: root.activeIndex * root.cell + (root.cell - width) / 2
+        property bool ready: false
+        property bool facingLeft: false
+        property int stride: 0
+        property bool blink: false
+
+        function go(): void {
+            if (root.activeIndex < 0 || goal === x && !walk.running)
+                return;
+            walk.stop();
+            if (!ready) { // first position after start: no walk
+                x = goal;
+                ready = true;
+                return;
+            }
+            facingLeft = goal < x;
+            walk.to = goal;
+            walk.duration = Math.min(700, 180 + Math.abs(goal - x) * 6);
+            walk.start();
+        }
+        onGoalChanged: go()
+        Component.onCompleted: go()
+
         visible: root.activeIndex >= 0
-        x: Math.min(a, b)
-        width: Math.abs(b - a)
-        y: 32
-        height: 2
-        radius: 1
-        color: Theme.primary
-        property real a: from
-        property real b: to
-        Behavior on a { NumberAnimation { duration: 320; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveStandard } }
-        Behavior on b { NumberAnimation { duration: 200; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveStandard } }
+        source: "sprites/penguin.png"
+        cell: Qt.size(12, 12)
+        frame: walk.running ? 1 + stride % 2 : blink ? 3 : 0
+        mirror: facingLeft
+        y: 6 - (walk.running && stride % 2 ? 2 : 0)
+
+        NumberAnimation { id: walk; target: penguin; property: "x"; easing.type: Easing.InOutSine }
+        Timer { interval: 85; repeat: true; running: walk.running; onTriggered: penguin.stride++ }
+        Timer {
+            interval: penguin.blink ? 140 : 3000 + Math.random() * 4000
+            running: true
+            repeat: true
+            onTriggered: penguin.blink = !penguin.blink
+        }
     }
 }

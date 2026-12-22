@@ -259,7 +259,7 @@ Scope {
                         width: Math.min(implicitWidth, 380, clockItem.x - workspaces.x - workspaces.width - 36)
                         elide: Text.ElideRight
                         textFormat: Text.PlainText
-                        text: last && last.workspace === workspace ? last.title : ""
+                        text: last && last.workspace === workspace ? last.title : workspace?.toplevels.values.length ? workspace.lastIpcObject.lastwindowtitle ?? "" : ""
                         color: Theme.textDim
                     }
 
