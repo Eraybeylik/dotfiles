@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Waybar: pending repo + AUR updates. Empty text hides the module when up to date.
+# Pending repo + AUR updates as JSON for the bar. Empty text hides the entry.
 
 repo="$(checkupdates 2>/dev/null)"
 aur="$(yay -Qua 2>/dev/null)"

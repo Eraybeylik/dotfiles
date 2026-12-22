@@ -205,7 +205,7 @@ Singleton {
     function webSearch(text: string): var {
         return Object.assign(site(text, "https://www.google.com/search?q=" + encodeURIComponent(text), false), { key: "search:" + text, detail: "Search Google", glyph: "󰍉" });
     }
-    FileView { id: webapps; path: root.home + "/.config/rofi/webapps.list"; watchChanges: true; onFileChanged: reload() }
+    FileView { id: webapps; path: Quickshell.shellPath("webapps.list"); watchChanges: true; onFileChanged: reload() }
     readonly property var web: {
         const own = webapps.text().split("\n").filter(l => /^[^#|]+\|/.test(l)).map(l => site(l.split("|")[0].trim(), l.slice(l.indexOf("|") + 1).trim(), true));
         const plain = [["Google", "https://www.google.com/"], ["Reddit", "https://www.reddit.com/"], ["Twitter", "https://www.twitter.com/"]];

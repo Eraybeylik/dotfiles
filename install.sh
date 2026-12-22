@@ -111,6 +111,7 @@ PACMAN_PKGS=(
   polkit-kde-agent
   power-profiles-daemon
   python-pyquery
+  psmisc
   python-requests
   qalculate-gtk
   qemu-audio-spice
@@ -122,19 +123,21 @@ PACMAN_PKGS=(
   qemu-ui-spice-core
   qt5-wayland
   qt5ct
+  qt6-imageformats
+  qt6-svg
   qt6-wayland
   qt6ct
+  quickshell
   ripgrep
   rofi
   sddm
   sof-firmware
+  sound-theme-freedesktop
   speedtest-cli
   spice-vdagent
   starship
   stow
   sudo
-  swaync
-  swayosd
   tesseract
   tesseract-data-eng
   tesseract-data-tur
@@ -151,7 +154,6 @@ PACMAN_PKGS=(
   ttf-nerd-fonts-symbols
   unzip
   virt-manager
-  waybar
   wget
   wireguard-tools
   wireplumber
@@ -190,7 +192,6 @@ AUR_PKGS=(
   vesktop-bin
   visual-studio-code-bin
   waypaper
-  wlogout
 )
 
 # ------------------------------------------------------------
@@ -314,7 +315,7 @@ if grep -q '^export XDG_DATA_DIRS=' "${ZPROFILE}" 2>/dev/null; then
 else
   {
     echo ""
-    echo "# GTK / GSettings / Waybar fix"
+    echo "# GTK / GSettings fix"
     echo 'export XDG_DATA_DIRS="/usr/local/share:/usr/share"'
   } >> "${ZPROFILE}"
 fi
@@ -349,14 +350,14 @@ fi
 if [ -d "${DOTFILES_DIR}" ]; then
   cd "${DOTFILES_DIR}"
   info "Linking dotfiles with stow..."
-  for pkg in btop fastfetch gtk-3.0 gtk-4.0 hyprland kitty matugen nvim qtct rofi starship swaync swayosd wallpapers waybar wlogout zsh; do
+  for pkg in btop fastfetch gtk-3.0 gtk-4.0 hyprland kitty matugen nvim qtct quickshell rofi starship wallpapers zsh; do
     stow "${pkg}" || warn "Could not link '${pkg}' (existing files in the way?), skipping"
   done
   success "Dotfiles linked"
 
   # Copied (not symlinked) and root-owned: it runs via passwordless sudo, so a
   # user-writable target would be a root escalation path.
-  info "Installing reboot-to-windows (sysmenu) + sudoers rule..."
+  info "Installing reboot-to-windows (power menu) + sudoers rule..."
   sudo install -m 755 -o root -g root system/reboot-to-windows /usr/local/bin/reboot-to-windows
   sudoers_tmp="$(mktemp)"
   printf '%s ALL=(root) NOPASSWD: /usr/local/bin/reboot-to-windows\n' "${USER}" >"${sudoers_tmp}"
@@ -397,7 +398,7 @@ fi
 # ------------------------------------------------------------
 step "15. Final checks"
 # ------------------------------------------------------------
-for cmd in waybar rofi swaync pavucontrol blueman-manager nmtui brightnessctl playerctl docker virt-manager Hyprland matugen fastfetch waypaper fzf eza atuin direnv yazi delta swappy subl opencode uv lazygit lazydocker checkupdates; do
+for cmd in qs rofi hyprlock qalc fuser pavucontrol blueman-manager nmtui brightnessctl playerctl docker virt-manager Hyprland matugen fastfetch waypaper fzf eza atuin direnv yazi delta swappy subl opencode uv lazygit lazydocker checkupdates; do
   if command -v "${cmd}" >/dev/null 2>&1; then
     success "${cmd} found"
   else
@@ -417,6 +418,6 @@ echo "  3. Group memberships (docker, libvirt) activate after re-login"
 echo "  4. awww-daemon starts automatically via Hyprland autostart"
 echo ""
 echo -e "${CYAN}Notes:${NC}"
-echo "  - If Waybar / GTK / GSettings breaks, check XDG_DATA_DIRS in ~/.zprofile"
+echo "  - If GTK / GSettings breaks, check XDG_DATA_DIRS in ~/.zprofile"
 echo "  - Docker may require re-login to use without sudo"
 echo "  - Re-login before using virt-manager with libvirt"

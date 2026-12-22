@@ -7,7 +7,7 @@ import Quickshell.Wayland
 
 // Volume, microphone and brightness popup on every monitor.
 // Volume follows PipeWire itself, so any source shows it (keys, headset, apps).
-// Brightness is sent by waybar/scripts/brightness.sh: qs ipc call osd brightness 45
+// Brightness is sent by hypr/scripts/brightness.sh: qs ipc call osd brightness 45
 Scope {
     id: root
 

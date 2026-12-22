@@ -9,7 +9,6 @@ Singleton {
     id: root
 
     readonly property string scripts: Quickshell.env("HOME") + "/.config/hypr/scripts"
-    readonly property string barScripts: Quickshell.env("HOME") + "/.config/waybar/scripts"
 
     property real cpu: 0
     property int temperature: 0
@@ -134,7 +133,7 @@ Singleton {
     }
     Process {
         id: updateCheck
-        command: [root.barScripts + "/updates.sh"]
+        command: [root.scripts + "/updates.sh"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const r = JSON.parse(text || "{}");
@@ -170,7 +169,7 @@ Singleton {
     Process {
         id: brightnessSet
         onStarted: root.wantedBrightness = -1
-        command: [root.barScripts + "/brightness.sh", "set", Math.round(root.brightness * 100)]
+        command: [root.scripts + "/brightness.sh", "set", Math.round(root.brightness * 100)]
         onExited: if (root.wantedBrightness >= 0) running = true
     }
     Process {

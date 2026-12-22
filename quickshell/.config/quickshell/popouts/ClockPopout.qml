@@ -53,7 +53,7 @@ RowLayout {
             Layout.fillWidth: true
             text: "󰃭  Google Calendar"
             onClicked: {
-                Quickshell.execDetached([Sys.barScripts + "/calendar.sh"]);
+                Quickshell.execDetached([Sys.scripts + "/calendar.sh"]);
                 root.bar.dismiss();
             }
         }

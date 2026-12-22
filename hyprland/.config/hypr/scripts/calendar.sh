@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Waybar clock click: toggle Google Calendar as a floating Chrome app window
+# Clock panel: toggle Google Calendar as a floating Chrome app window
 # (float/size rule: calendar-popup in hyprland.lua).
 
 addr=$(hyprctl clients -j | jq -r '[.[] | select(.class | test("^chrome-calendar\\.google\\.com"))][0].address // empty')

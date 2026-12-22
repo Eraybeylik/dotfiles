@@ -2,7 +2,7 @@
 # Auto power profile: balanced normally, power-saver on battery below LOW%.
 # Also warns to plug in once the battery drops to CRIT% on battery.
 # Only switches when the wanted profile changes (plug/unplug, crossing a
-# threshold), so a manual pick from waybar sticks until the next transition.
+# threshold), so a manual pick from the bar sticks until the next transition.
 
 LOW=30    # on battery at or below this -> power-saver
 HIGH=35   # back to balanced above this (gap avoids flapping around 30%)

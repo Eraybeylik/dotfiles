@@ -1,5 +1,5 @@
 # nmtui / whiptail (newt) color scheme - dark, high contrast
-# Sourced by ~/.zshrc and waybar's network on-click command.
+# Sourced by ~/.zshrc and the network panel of the bar.
 export NEWT_COLORS='
 root=white,black
 window=white,black

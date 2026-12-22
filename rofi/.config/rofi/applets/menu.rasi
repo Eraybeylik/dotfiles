@@ -1,6 +1,5 @@
 /* Base theme of every Rofi menu: centered dark glass list, palette colors.
- * Used as is by sysmenu.sh, webapp.sh, websearch.sh and keybinds-cheatsheet.sh;
- * imported by launcher.rasi, cliphist.rasi and wallSelect.rasi. */
+ * Used as is by the i3 scripts (Kali); imported by launcher.rasi. */
 
 configuration {
     show-icons:                  false;

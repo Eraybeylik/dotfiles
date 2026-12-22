@@ -1,15 +1,13 @@
-# Bar, popouts and popups. Started by `shell-switch new` from hyprland.lua.
+# Bar, popouts and popups. Started from hyprland.lua.
 [Unit]
 Description=Quickshell desktop shell
 PartOf=graphical-session.target
 After=graphical-session.target
 StartLimitIntervalSec=60
 StartLimitBurst=4
-# Keeps crashing: bring Waybar back instead of leaving the screen without a bar
-OnFailure=quickshell-fallback.service
 
 [Service]
-# Only one notification server can run; D-Bus may have started swaync meanwhile
+# Only one notification server can run; D-Bus starts swaync when it is still installed
 ExecStartPre=-/usr/bin/pkill -x swaync
 ExecStart=/usr/bin/qs
 Environment=QS_DISABLE_CRASH_HANDLER=1

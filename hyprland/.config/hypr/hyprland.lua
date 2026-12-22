@@ -30,11 +30,11 @@ hl.monitor({
 hl.on("hyprland.start", function()
 	-- Full env handoff to systemd/dbus before session services start;
 	-- fixes slow app launches and portal issues (omarchy approach)
-	hl.exec_cmd("systemctl --user import-environment $(env | cut -d'=' -f 1)")
+	-- The bar and panels start once their service can see the session
+	hl.exec_cmd("systemctl --user import-environment $(env | cut -d'=' -f 1); systemctl --user daemon-reload; systemctl --user reset-failed quickshell.service; systemctl --user restart quickshell.service")
 	hl.exec_cmd("dbus-update-activation-environment --systemd --all")
 
 	hl.exec_cmd("/usr/lib/polkit-kde-authentication-agent-1")
-	hl.exec_cmd("~/.local/bin/shell-switch new")
 	hl.exec_cmd("awww-daemon")
 	hl.exec_cmd("~/.config/hypr/scripts/restore-wallpaper.sh")
 	hl.exec_cmd("wl-paste --type text --watch cliphist store")
@@ -192,12 +192,11 @@ hl.animation({
 -- Rotating shadow gradients force a full repaint every frame (~20% Hyprland CPU idle)
 hl.animation({ leaf = "shadowangle", enabled = false, speed = 100, bezier = "linear", style = "loop" })
 
--- Glass layers: blur behind bar, launcher, notifications, logout.
--- GTK 4 clients (swaync, swayosd) request blur in their own CSS instead.
+-- Blur behind the fallback launcher
 -- ignore_alpha keeps fully transparent pixels from being blurred.
 hl.layer_rule({
 	name = "glass-layers",
-	match = { namespace = "^(waybar|rofi|swaync-control-center|swaync-notification-window|swayosd|wlogout|logout_dialog)$" },
+	match = { namespace = "^rofi$" },
 	blur = true,
 	ignore_alpha = 0.3,
 })
@@ -337,7 +336,7 @@ hl.window_rule({
 	no_focus = true,
 })
 
--- Google Calendar popup (waybar clock)
+-- Google Calendar popup (clock panel)
 hl.window_rule({
 	name = "calendar-popup",
 	match = { class = "^chrome-calendar\\.google\\.com.*$" },

@@ -21,7 +21,6 @@ set_shader() {
     local damage=2
     [ -n "$1" ] && damage=0
     hyprctl eval "hl.config({ debug = { damage_tracking = $damage }, decoration = { screen_shader = '$1' } })" >/dev/null
-    pkill -SIGRTMIN+11 waybar
     qs ipc call status refresh >/dev/null 2>&1
 }
 

@@ -22,7 +22,6 @@ case "$1" in
         else
             notify "Could not start the idle inhibitor"
         fi
-        pkill -SIGRTMIN+9 waybar
         qs ipc call status refresh >/dev/null 2>&1
         ;;
     status)

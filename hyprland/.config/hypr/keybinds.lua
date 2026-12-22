@@ -19,23 +19,23 @@ hl.bind(mainMod .. " + E",         hl.dsp.exec_cmd(programs.fileManager), { desc
 hl.bind(mainMod .. " + R",         hl.dsp.exec_cmd(programs.menu), { description = "App menu" })
 
 -- Window switcher (overview alternative)
-hl.bind(mainMod .. " + TAB",       hl.dsp.exec_cmd("qs ipc call menu toggle windows || ~/.config/rofi/launchers/window-switcher.sh"), { description = "Window switcher" })
+hl.bind(mainMod .. " + TAB",       hl.dsp.exec_cmd("qs ipc call menu toggle windows"), { description = "Window switcher" })
 
 -- Web search
-hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("qs ipc call menu toggle web || ~/.config/rofi/scripts/websearch.sh"), { description = "Web menu" })
+hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("qs ipc call menu toggle web"), { description = "Web menu" })
 
 -- Keybind cheatsheet
-hl.bind(mainMod .. " + K", hl.dsp.exec_cmd("qs ipc call menu toggle keys || ~/.config/hypr/scripts/keybinds-cheatsheet.sh"), { description = "Shortcut list" })
+hl.bind(mainMod .. " + K", hl.dsp.exec_cmd("qs ipc call menu toggle keys"), { description = "Shortcut list" })
 
 -- System menu (capture / wallpaper / toggle / power)
-hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("qs ipc call menu toggle system || ~/.config/hypr/scripts/sysmenu.sh"), { description = "System menu" })
+hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("qs ipc call menu toggle system"), { description = "System menu" })
 
--- Webapp launcher (chrome --app windows, list in ~/.config/rofi/webapps.list)
-hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("qs ipc call menu toggle web || ~/.config/rofi/scripts/webapp.sh"), { description = "Web apps" })
+-- Webapp launcher (chrome --app windows, list in ~/.config/quickshell/webapps.list)
+hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("qs ipc call menu toggle web"), { description = "Web apps" })
 
 -- Window management
 hl.bind(mainMod .. " + Q",         hl.dsp.window.close(), { description = "Close window" })
-hl.bind(mainMod .. " + M",         hl.dsp.exec_cmd("qs ipc call power toggle logout || ~/.config/hypr/scripts/confirm-exit.sh"), { description = "Log out" })
+hl.bind(mainMod .. " + M",         hl.dsp.exec_cmd("qs ipc call power toggle logout"), { description = "Log out" })
 hl.bind(mainMod .. " + F",         hl.dsp.window.float({ action = "toggle" }), { description = "Float window" })
 hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ action = "toggle" }), { description = "Fullscreen" })
 
@@ -85,10 +85,10 @@ hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true, descr
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Resize window" })
 
 -- Clipboard
-hl.bind("SUPER + V", hl.dsp.exec_cmd("qs ipc call menu toggle clipboard || ~/.config/rofi/scripts/cliphist.sh"), { description = "Clipboard" })
+hl.bind("SUPER + V", hl.dsp.exec_cmd("qs ipc call menu toggle clipboard"), { description = "Clipboard" })
 
 -- Wallpaper picker
-hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("qs ipc call wallpapers toggle || ~/.config/hypr/scripts/wallSelect.sh"), { description = "Wallpaper picker" })
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("qs ipc call wallpapers toggle"), { description = "Wallpaper picker" })
 
 -- Color Picker
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd(programs.colorPicker .. " | wl-copy"), { description = "Pick a color" })
@@ -101,13 +101,13 @@ hl.bind("XF86Calculator",        hl.dsp.exec_cmd(programs.calculator), { descrip
 hl.bind("SUPER + L", hl.dsp.exec_cmd("~/.config/hypr/scripts/lock.sh"), { description = "Lock" })
 
 -- Logout menu
-hl.bind("SUPER + ESCAPE", hl.dsp.exec_cmd("qs ipc call power toggle lock || ~/.config/hypr/scripts/wlogout.sh"), { description = "Power menu" })
+hl.bind("SUPER + ESCAPE", hl.dsp.exec_cmd("qs ipc call power toggle lock"), { description = "Power menu" })
 
 -- Quick settings and notifications
-hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("qs ipc call popout toggle panel || swaync-client -t -sw"), { description = "Quick settings and notifications" })
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("qs ipc call popout toggle panel"), { description = "Quick settings and notifications" })
 
 -- Hide or show the bar
-hl.bind("CTRL + ESCAPE", hl.dsp.exec_cmd("qs ipc call bar toggle || killall waybar || waybar"), { description = "Hide or show the bar" })
+hl.bind("CTRL + ESCAPE", hl.dsp.exec_cmd("qs ipc call bar toggle"), { description = "Hide or show the bar" })
 
 -- Caffeine: keep screen awake (blocks idle actions until toggled back)
 hl.bind(mainMod .. " + CTRL + I", hl.dsp.exec_cmd("~/.config/hypr/scripts/caffeine.sh toggle"), { description = "Caffeine" })
@@ -144,8 +144,8 @@ hl.bind("XF86AudioNext",        hl.dsp.exec_cmd("playerctl next"), { locked = tr
 hl.bind("XF86AudioPrev",        hl.dsp.exec_cmd("playerctl previous"), { locked = true, description = "Previous track" })
 
 -- Screen brightness (laptop panel; external monitors follow over DDC/CI)
-hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("~/.config/waybar/scripts/brightness.sh up"), { locked = true, repeating = true, description = "Brightness up" })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("~/.config/waybar/scripts/brightness.sh down"), { locked = true, repeating = true, description = "Brightness down" })
+hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("~/.config/hypr/scripts/brightness.sh up"), { locked = true, repeating = true, description = "Brightness up" })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("~/.config/hypr/scripts/brightness.sh down"), { locked = true, repeating = true, description = "Brightness down" })
 
 -- Lid: clamshell with external monitor, otherwise logind hibernates
 hl.bind("switch:on:Lid Switch",  hl.dsp.exec_cmd("~/.config/hypr/scripts/lid.sh close"), { locked = true })
