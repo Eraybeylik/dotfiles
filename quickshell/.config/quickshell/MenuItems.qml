@@ -12,7 +12,7 @@ Singleton {
 
     readonly property string home: Quickshell.env("HOME")
     readonly property var pages: [
-        { id: "apps", name: "Apps", glyph: "󰀻", hint: "Search apps" },
+        { id: "apps", name: "Apps", glyph: "󰀻", hint: "Search apps, 12*4 or 10m tea" },
         { id: "windows", name: "Windows", glyph: "󱂬", hint: "Jump to a window" },
         { id: "clipboard", name: "Clipboard", glyph: "󰅍", hint: "Search the clipboard" },
         { id: "web", name: "Web", glyph: "󰖟", hint: "Search the web or pick a site" },
@@ -51,7 +51,65 @@ Singleton {
         const good = scored.filter(e => e.s > 1);
         const found = good.length ? good : scored.filter(e => e.s === 1);
         const sorted = (page === "clipboard" || page === "keys" ? found : found.sort((a, b) => b.s - a.s)).map(e => e.item);
+        const extra = page === "apps" ? answers(query.trim()) : [];
+        if (extra.length)
+            return [...extra, ...(good.length ? sorted : [])];
         return page === "web" || (page === "apps" && !sorted.length) ? [...sorted, webSearch(query.trim())] : sorted;
+    }
+
+    // ---- calculator and timers, on the apps page ----
+    property string sum: "" // the expression `result` belongs to
+    property string result: ""
+
+    // The expression as qalc wants it, or "" when the text is no calculation
+    function expression(text: string): string {
+        const t = text.replace(/^=/, "").trim();
+        const names = t.match(/[a-z]\w*(?=\()/gi) ?? [];
+        if (!/\d/.test(t) || /\d\.\d+\.\d/.test(t) || !/[\w)%]$/.test(t) || !names.every(n => /^(sqrt|cbrt|sin|cos|tan|ln|log2|log10|abs)$/.test(n)))
+            return "";
+        if (!text.startsWith("=") && !names.length && !/^[(+-]*(0x|\.?\d).*([-+*\/^%]| to )/i.test(t))
+            return "";
+        return (names.length ? t : t.replace(/(\d),(\d)/g, "$1.$2")) // 3,5 is a number here
+            .replace(/([\d.)]+)\s*%\s*of\s+/gi, "$1/100*")
+            .replace(/^(.+?)\s*([+-])\s*([\d.]+)\s*%$/, "($1)*(1$2$3/100)") // 150+20% is 180
+            .replace(/([\d.)]+)\s*%(?!\s*[\d(])/g, "($1/100)")
+            .replace(/\b([kmgt])b\b/g, (unit, k) => (k === "k" ? k : k.toUpperCase()) + "B"); // mb means megabytes
+    }
+    function calculate(text: string): void {
+        const wanted = expression(text.trim());
+        if (!wanted || wanted === sum)
+            return;
+        qalc.wanted = wanted;
+        if (!qalc.running)
+            qalc.next();
+    }
+    Process {
+        id: qalc
+        property string wanted: ""
+        property string asked: ""
+        function next(): void {
+            asked = wanted;
+            command = ["timeout", "2", "qalc", "-t", "-m", "500", "--", asked];
+            running = true;
+        }
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.result = text.trim().split("\n").pop();
+                root.sum = qalc.asked;
+            }
+        }
+        onExited: if (wanted !== asked) next()
+    }
+    function answers(text: string): var {
+        const timer = Timers.parse(text);
+        if (timer)
+            return [{ key: "timer", name: `Start a timer: ${timer.label || text}`, detail: `Rings at ${Timers.clock(Date.now() + timer.ms)}`, glyph: "󰔛", run: () => Timers.start(timer.ms, timer.label) }];
+        const wanted = expression(text);
+        if (!wanted)
+            return [];
+        const value = sum === wanted ? result : "";
+        const whole = /^\d{2,15}$/.test(value) ? `   0x${Number(value).toString(16).toUpperCase()}` : "";
+        return [{ key: "calc", name: value || "...", detail: "Enter copies the result" + whole, glyph: "󰃬", run: value ? () => root.run(`printf %s ${root.quote(value)} | wl-copy`) : null }];
     }
 
     // ---- apps, most used first ----

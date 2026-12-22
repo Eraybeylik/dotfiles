@@ -285,6 +285,16 @@ Scope {
                         anchors.right: parent.right
                         anchors.rightMargin: 8
 
+                        BarItem {
+                            readonly property var next: Timers.list[0] ?? null
+                            bar: win
+                            visible: next !== null
+                            icon: "󰔛"
+                            iconColor: Theme.primary
+                            text: next ? Timers.left(next.end) : ""
+                            tip: Timers.list.map(t => `${t.label}  ${Timers.clock(t.end)}`).join("\n") + "\nRight click cancels the first"
+                            onClicked: event => { if (event.button === Qt.RightButton) Timers.cancel(next); }
+                        }
                         // Only there while a program listens, films or records
                         Repeater {
                             model: [

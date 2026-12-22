@@ -218,7 +218,7 @@ Scope {
                             selectedTextColor: Theme.onPrimary
                             font.family: Theme.font
                             font.pixelSize: 16
-                            onTextEdited: { win.index = 0; win.wiping = false; view.positionViewAtBeginning(); hopping.restart(); }
+                            onTextEdited: { MenuItems.calculate(text); win.index = 0; win.wiping = false; view.positionViewAtBeginning(); hopping.restart(); }
 
                             Label { visible: !parent.text; text: win.info.hint; font.pixelSize: 16; color: Theme.outline }
 
@@ -359,7 +359,7 @@ Scope {
                         cellWidth: Math.floor(width / win.columns)
                         cellHeight: win.cellHeight
                         boundsBehavior: Flickable.StopAtBounds
-                        model: ScriptModel { values: win.kind === "map" ? [] : win.items; objectProp: "key" }
+                        model: ScriptModel { values: win.kind === "map" ? [] : win.items }
 
                         // Glides from entry to entry
                         Rectangle {
