@@ -1,0 +1,7 @@
+[Unit]
+Description=Return to Waybar after repeated Quickshell crashes
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/shell-switch old
+ExecStart=/usr/bin/notify-send -u critical "Quickshell keeps crashing" "Back to Waybar. Try again with: shell-switch new"

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Caffeine: hold a systemd idle inhibitor so the screen stays awake. hypridle
 # honours it but keeps running, so locking (manual or before hibernate) still
-# works. Toggled from waybar (custom/caffeine) or SUPER+CTRL+I.
+# works. Toggled from the bar or SUPER+CTRL+I.
 
 UNIT=caffeine.service
 
@@ -23,6 +23,7 @@ case "$1" in
             notify "Could not start the idle inhibitor"
         fi
         pkill -SIGRTMIN+9 waybar
+        qs ipc call status refresh >/dev/null 2>&1
         ;;
     status)
         if active; then

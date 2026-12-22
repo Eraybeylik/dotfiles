@@ -1,0 +1,18 @@
+# Bar, popouts and popups. Started by `shell-switch new` from hyprland.lua.
+[Unit]
+Description=Quickshell desktop shell
+PartOf=graphical-session.target
+After=graphical-session.target
+StartLimitIntervalSec=60
+StartLimitBurst=4
+# Keeps crashing: bring Waybar back instead of leaving the screen without a bar
+OnFailure=quickshell-fallback.service
+
+[Service]
+ExecStart=/usr/bin/qs
+Environment=QS_DISABLE_CRASH_HANDLER=1
+Restart=on-failure
+RestartMode=direct
+RestartSec=1
+# Apps started from the bar live on when it restarts
+KillMode=process

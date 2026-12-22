@@ -9,15 +9,10 @@ Rectangle {
 
     property bool active: false // panel on screen: only then poll and animate
 
-    readonly property var usable: Mpris.players.values.filter(p => p.trackTitle)
-    readonly property MprisPlayer player: usable.find(p => p.isPlaying) ?? usable[0] ?? null
-    readonly property bool playing: player?.isPlaying ?? false
+    readonly property MprisPlayer player: Players.current
+    readonly property bool playing: Players.playing
     readonly property real length: player?.lengthSupported ? player.length : 0
 
-    // Drop YouTube noise like "(Official Video)", "[Lyrics]", "(4K)"
-    function clean(title: string): string {
-        return title.replace(/\s*[(\[][^)\]]*(official|video|audio|lyric|clip|visuali[sz]er|hd|4k|mv)[^)\]]*[)\]]/gi, "").trim();
-    }
     function time(s: real): string {
         const t = Math.max(0, Math.floor(s));
         const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, sec = String(t % 60).padStart(2, "0");
@@ -76,7 +71,7 @@ Rectangle {
                 spacing: 4
                 Label {
                     Layout.fillWidth: true
-                    text: root.clean(root.player?.trackTitle ?? "")
+                    text: Players.clean(root.player?.trackTitle ?? "")
                     font.pixelSize: 14
                     font.weight: Font.Bold
                     elide: Text.ElideRight

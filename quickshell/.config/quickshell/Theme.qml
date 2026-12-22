@@ -21,6 +21,9 @@ Singleton {
     readonly property color border: c("outline_variant")
     readonly property color primary: c("primary")
     readonly property color onPrimary: c("on_primary")
+    readonly property color tertiary: c("tertiary")
+    readonly property color error: c("error")
+    readonly property color warning: "#e5c07b"
     readonly property color hover: Qt.alpha(text, 0.08)
     readonly property color track: Qt.alpha(text, 0.14)
     readonly property color card: Qt.alpha(text, 0.04)

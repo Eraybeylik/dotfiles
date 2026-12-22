@@ -103,8 +103,8 @@ hl.bind("SUPER + L", hl.dsp.exec_cmd("hyprlock"))
 -- Logout menu
 hl.bind("SUPER + ESCAPE", hl.dsp.exec_cmd("~/.config/hypr/scripts/wlogout.sh"))
 
--- Toggle waybar
-hl.bind("CTRL + ESCAPE", hl.dsp.exec_cmd("killall waybar || waybar"))
+-- Hide or show the bar
+hl.bind("CTRL + ESCAPE", hl.dsp.exec_cmd("qs ipc call bar toggle || killall waybar || waybar"))
 
 -- Caffeine: keep screen awake (blocks idle actions until toggled back)
 hl.bind(mainMod .. " + CTRL + I", hl.dsp.exec_cmd("~/.config/hypr/scripts/caffeine.sh toggle"))

@@ -1,11 +1,18 @@
 #!/usr/bin/env bash
-# new: Quickshell panels and popups. old: swayosd, and the bar's clock opens Google Calendar.
+# new: Quickshell bar, panels and popups. old: Waybar and swayosd.
+launch() { pgrep -x "$1" >/dev/null || hyprctl dispatch "hl.dsp.exec_cmd(\"$1\")" >/dev/null; }
+
 case "$1" in
     new)
-        pkill -x swayosd-server
-        qs list 2>/dev/null | grep -q '^Instance' || qs -d ;;
+        systemctl --user daemon-reload
+        systemctl --user reset-failed quickshell.service 2>/dev/null
+        systemctl --user start quickshell.service || exit 1
+        pkill -x waybar
+        pkill -x swayosd-server ;;
     old)
-        qs kill
-        pgrep -x swayosd-server >/dev/null || setsid -f swayosd-server >/dev/null 2>&1 ;;
+        systemctl --user stop quickshell.service
+        launch waybar
+        launch swayosd-server ;;
     *) echo "usage: shell-switch new|old" >&2; exit 1 ;;
 esac
+exit 0

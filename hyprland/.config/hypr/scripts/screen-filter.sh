@@ -3,7 +3,7 @@
 #   warm      - night light (yellow tint, less blue)      SUPER+CTRL+N
 #   grayscale - e-book mode (black & white)               SUPER+CTRL+G
 # Toggling the active filter again turns it off; picking the other one switches.
-# Also shown in waybar next to brightness (custom/nightlight, custom/ebook).
+# Also shown in the bar.
 
 SHADER_DIR="$HOME/.config/hypr/shaders"
 
@@ -22,6 +22,7 @@ set_shader() {
     [ -n "$1" ] && damage=0
     hyprctl eval "hl.config({ debug = { damage_tracking = $damage }, decoration = { screen_shader = '$1' } })" >/dev/null
     pkill -SIGRTMIN+11 waybar
+    qs ipc call status refresh >/dev/null 2>&1
 }
 
 case "$1" in

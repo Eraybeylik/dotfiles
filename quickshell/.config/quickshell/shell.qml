@@ -1,6 +1,6 @@
 import Quickshell
 
 ShellRoot {
-    ClockPanel {}
+    Bar {}
     Osd {}
 }

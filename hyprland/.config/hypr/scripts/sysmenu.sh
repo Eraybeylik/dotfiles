@@ -48,7 +48,7 @@ while true; do
                 "$BACK" | menu "Toggle")
             case "$sub" in
                 *Caffeine)  exec "$SCRIPTS/caffeine.sh" toggle ;;
-                *Waybar)    killall waybar || waybar & exit 0 ;;
+                *Waybar)    qs ipc call bar toggle || killall waybar || waybar & exit 0 ;;
                 *Laptop*)
                     if hyprctl monitors -j | jq -e '.[] | select(.name == "eDP-1")' >/dev/null; then
                         exec "$SCRIPTS/lid.sh" close
