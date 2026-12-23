@@ -25,16 +25,29 @@ These came from the owner's earlier setup and the original authors were not writ
 
 ## 3. Wallpapers and images
 
-`wallpapers/` contains 3 images that are **third-party artwork** (game, film and Linux themed) collected from the web. The authors and licences of the individual images were not recorded. **No rights in them are granted by this repository**, and the GPL-3.0 above does not apply to them. They belong to their respective authors.
+`wallpapers/` contains 12 images that are **third-party artwork** (game, film and Linux themed) collected from the web. Their licences were not stated. **No rights in them are granted by this repository**, and the GPL-3.0 above does not apply to them. They belong to their respective authors.
+
+| File | Found at |
+|---|---|
+| `rivendell-night.jpg` | [wallhaven.cc/w/4od2dp](https://wallhaven.cc/w/4od2dp) |
+| `hobbit-hole-night.jpg` | [wallhaven.cc/w/8gkg3k](https://wallhaven.cc/w/8gkg3k), which names [keremyurtseven3 on ArtStation](https://www.artstation.com/keremyurtseven3) |
+| `rivendell-bridge.jpg` | [wallhaven.cc/w/mpg83k](https://wallhaven.cc/w/mpg83k) |
+| `archway-silhouette.jpg` | [wallhaven.cc/w/45j6k5](https://wallhaven.cc/w/45j6k5) |
+| `motherboard.jpg` | [wallhaven.cc/w/42kgdg](https://wallhaven.cc/w/42kgdg) |
+| `arch-terminal.png` | [wallhaven.cc/w/jexovp](https://wallhaven.cc/w/jexovp) |
+| `penguin-hacker.png` | [wallhaven.cc/w/43j8e6](https://wallhaven.cc/w/43j8e6) |
+| `rivendell-golden.jpg` | [wallhaven.cc/w/28pzvg](https://wallhaven.cc/w/28pzvg) |
+| `floating-island.jpg` | "Island in the sky" by Surendra Rajawat, from [DenverCoder1/minimalistic-wallpaper-collection](https://github.com/DenverCoder1/minimalistic-wallpaper-collection/blob/HEAD/images/surendra_rajawat-island_in_the_sky.jpg) |
+| `1320630.jpeg`, `linus.jpeg`, `lotr.jpg` | not recorded |
 
 Some screenshots under `assets/screenshots/` show one of these wallpapers behind the windows. The screenshots are provided to illustrate the configuration.
 
 ## 4. Not bundled
 
-These are installed separately by `install.sh` / the Kali instructions and keep their own licences. Nothing from them is redistributed here: Hyprland, Quickshell, Rofi, Kitty, QTerminal, i3, Polybar, dunst, hyprlock, [Matugen](https://github.com/InioX/matugen) (GPL-2.0), [SilentSDDM](https://github.com/uiriansan/SilentSDDM), the icon and cursor themes (Papirus, Capitaine) and the fonts. Fonts are fetched from their official releases; [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts/blob/HEAD/LICENSE) documents the licence of each patched font.
+These are installed separately by `install.sh` / the Kali instructions and keep their own licences. Nothing from them is redistributed here: Hyprland, Quickshell, Rofi, Kitty, QTerminal, i3, Polybar, dunst, hyprlock, [Matugen](https://github.com/InioX/matugen) (GPL-2.0), the icon and cursor themes (Papirus, Capitaine) and the fonts. Fonts are fetched from their official releases; [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts/blob/HEAD/LICENSE) documents the licence of each patched font.
 
 ## 5. Original work
 
-To the best of the owner's knowledge, these were written for this repository and are copyright (C) 2026 Eraybeylik, licensed under GPL-3.0: the Hyprland Lua configuration (`hyprland.lua`, `keybinds.lua`, `programs.lua`), the Quickshell shell including the penguin sprites (apart from the parts named in section 1), `apply-theme.sh`, `screen-filter.sh`, `caffeine.sh`, `lid.sh`, `power-auto.sh`, `lock.sh`, the palette and Matugen wiring, the i3 / Polybar / QTerminal setup for Kali, `install.sh` and the documentation. Anything not listed in sections 1 and 2 is believed to be original; if you recognise it from elsewhere, please say so.
+To the best of the owner's knowledge, these were written for this repository and are copyright (C) 2026 Eraybeylik, licensed under GPL-3.0: the Hyprland Lua configuration (`hyprland.lua`, `keybinds.lua`, `programs.lua`), the Quickshell shell including the penguin sprites (apart from the parts named in section 1), the login theme, `apply-theme.sh`, `screen-filter.sh`, `caffeine.sh`, `lid.sh`, `power-auto.sh`, `lock.sh`, the palette and Matugen wiring, the i3 / Polybar / QTerminal setup for Kali, `install.sh` and the documentation. Anything not listed in sections 1 and 2 is believed to be original; if you recognise it from elsewhere, please say so.
 
 Several ideas were ported from [omarchy](https://github.com/basecamp/omarchy) (MIT) and re-implemented from scratch; no code was copied.

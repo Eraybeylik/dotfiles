@@ -45,7 +45,7 @@ The two setups share one visual language, but they are built for very different 
 | Launcher | Quickshell menu + workspace map (Rofi as fallback) | Rofi + window switcher |
 | Terminal | Kitty, blurred dark glass | QTerminal, Qt palette via `qt6ct` |
 | Notifications | Quickshell | dunst |
-| Lock / login | Quickshell (hyprlock as fallback), SilentSDDM (themed) | Kali's default |
+| Lock / login | Quickshell (hyprlock as fallback), SDDM with the same terminal look | Kali's default |
 | Theme source | One fixed palette (`matugen/palette.json`), rendered by **Matugen** | Static copy of the same palette |
 | Install | `install.sh` (one command) | `install-kali.sh`, see [Part II](#installation-1) |
 
@@ -88,9 +88,9 @@ Every top-level directory is a **GNU Stow package**: its contents mirror `$HOME`
 ├── install-kali.sh         Kali VM bootstrap
 ├── system/                 Root-level pieces (installed by install.sh with sudo)
 │   ├── reboot-to-windows   UEFI BootNext helper behind the system menu
-│   └── sddm/               SilentSDDM drop-in + setup script
+│   └── sddm/               Login theme (QML) + setup script
 ├── assets/screenshots/     Images used by this README
-├── wallpapers/             3 wallpapers (see Wallpapers below)
+├── wallpapers/             12 wallpapers (see Wallpapers below)
 │
 │   ── used by both setups (Kali uses zsh, starship, rofi) ──
 ├── zsh/                    .zshrc, aliases (Zinit, fzf, atuin, zoxide, direnv)
@@ -172,7 +172,7 @@ sudo reboot
 3. Bootstrap `uv` and `opencode` via their official installers (`curl | sh`, read them first if you care)
 4. Enable services (NetworkManager, Bluetooth, power-profiles-daemon, Docker, libvirt, SDDM, PipeWire) and load `i2c-dev` for external-monitor brightness
 5. Apply GTK/GSettings/XDG fixes
-6. Clone (or update) this repo, symlink every package with `stow`, install `reboot-to-windows` (root-owned copy with a validated sudoers rule), and wire the SilentSDDM theme to Matugen
+6. Clone (or update) this repo, symlink every package with `stow`, install `reboot-to-windows` (root-owned copy with a validated sudoers rule), and install the login theme
 7. Set Zsh as the default shell
 8. Run a final check for every tool it just installed
 
@@ -211,7 +211,7 @@ wallpaper    ──▶ apply-wallpaper.sh ──▶ lock screen image · sddm-sy
 ```
 
 - **Neutral glass.** The Quickshell panels, Kitty, Rofi and hyprlock backgrounds all use the same near-black (`#111318`) plus an alpha; only accents are coloured.
-- **Login screen.** SDDM uses [SilentSDDM](https://github.com/uiriansan/SilentSDDM) (AUR `sddm-silent-theme`). The greeter runs as the `sddm` user and cannot read `$HOME`, so `sddm-sync.sh` copies the rendered config and wallpaper into the user-owned `/var/lib/silent-matugen`; `system/sddm/setup-sddm-theme.sh` (run once with sudo) creates that directory, installs `/etc/sddm.conf.d/10-silent-theme.conf`, and links the theme's `configs/matugen.conf` and `backgrounds/matugen.jpg` to it. Only data lives there, never QML. Preview without logging out: `cd /usr/share/sddm/themes/silent && ./test.sh`.
+- **Login screen.** SDDM shows the same terminal and penguin as the lock screen (`system/sddm/theme/`). `F1` or a click changes the session. The greeter runs as the `sddm` user and cannot read `$HOME`, so `sddm-sync.sh` copies the rendered config and wallpaper into the user-owned `/var/lib/sddm-theme`; `system/sddm/setup-sddm-theme.sh` (run with sudo, again after changing the theme) creates that directory, copies the theme to `/usr/share/sddm/themes/terminal` and turns it on. Only data lives in the user-owned directory, never QML. Preview without logging out: `sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/terminal`.
 
 ## Keybindings
 
@@ -355,7 +355,7 @@ Everything in `hyprland/.config/hypr/scripts/`, used by the keybinds and the she
 | `clip-list.sh` | Clipboard history for the menu, images decoded into memory only |
 | `updates.sh` | Repo + AUR update count (`checkupdates`, `yay -Qua`) |
 | `calendar.sh` | Toggles Google Calendar as a floating window |
-| `sddm-sync.sh` | Copies the Matugen SDDM config and a 1080p wallpaper to `/var/lib/silent-matugen` |
+| `sddm-sync.sh` | Copies the Matugen SDDM config and a 1080p wallpaper to `/var/lib/sddm-theme` |
 
 ## Shell
 
@@ -549,7 +549,7 @@ These are personal configs shared for reference. Check these before using them a
 
 ## 🌄 Wallpapers
 
-`wallpapers/` holds 3 images (about 4 MB) that the picker uses. **They are third-party artwork** (game, film and Linux themed) collected from the web; their authors and licences were not recorded. **They are not covered by this repository's licence** and no rights in them are granted: they belong to their respective authors. Some screenshots in `assets/screenshots/` show one of them in the background.
+`wallpapers/` holds 12 images (about 15 MB) that the picker uses. **They are third-party artwork** (game, film and Linux themed) collected from the web; sources are listed where known. **They are not covered by this repository's licence** and no rights in them are granted: they belong to their respective authors. Some screenshots in `assets/screenshots/` show one of them in the background.
 
 If you are an author and want an image credited or removed, please open an issue. If you fork this repo, replace them with your own images or ones you have the right to redistribute. Details: [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
@@ -566,7 +566,7 @@ This setup stands on other people's work. Files that come from them keep their o
 | [Catppuccin](https://github.com/catppuccin/kitty) | Kitty colour theme, palette values | MIT |
 | [LazyVim](https://www.lazyvim.org) | Neovim starter in `nvim/` | Apache-2.0 |
 | [omarchy](https://github.com/basecamp/omarchy) | Ideas only (system menu, shortcut list, clamshell, caffeine), re-implemented from scratch | MIT |
-| [Matugen](https://github.com/InioX/matugen), [SilentSDDM](https://github.com/uiriansan/SilentSDDM) | Colour generation, login theme (not bundled) | GPL-2.0, see upstream |
+| [Matugen](https://github.com/InioX/matugen) | Colour generation (not bundled) | GPL-2.0 |
 
 ## 📄 License
 
