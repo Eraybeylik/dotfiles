@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Push matugen colors + current wallpaper to the SilentSDDM login screen.
+# Push matugen colors + current wallpaper to the login screen.
 # The data dir is created by system/sddm/setup-sddm-theme.sh; skip quietly until then.
 
-data=/var/lib/silent-matugen
-conf="$HOME/.cache/matugen/sddm-silent.conf"
+data=/var/lib/sddm-theme
+conf="$HOME/.cache/matugen/sddm.conf"
 wallpaper=$(cat "$HOME/.cache/last_wallpaper" 2>/dev/null)
 
 [ -w "$data" ] || exit 0
 
-[ -f "$conf" ] && install -m 644 "$conf" "$data/matugen.conf"
+[ -f "$conf" ] && install -m 644 "$conf" "$data/theme.conf"
 
 # [0] = first frame, so gifs/animated images work too. Write to a temp file and
 # rename so the greeter never sees a half-written image.
