@@ -28,7 +28,7 @@ Scope {
     }
     function apply(name: string): void {
         open = false;
-        Quickshell.execDetached(["sh", "-c", 'awww img "$1" --transition-fps 60 --transition-type grow --transition-duration 1.5; exec ~/.config/hypr/scripts/apply-wallpaper.sh "$1"', "sh", folder + name]);
+        Quickshell.execDetached(["sh", "-c", 'awww img "$1" --transition-fps 60 --transition-type wipe --transition-angle 30 --transition-duration 1.8; exec ~/.config/hypr/scripts/apply-wallpaper.sh "$1"', "sh", folder + name]);
     }
 
     IpcHandler {

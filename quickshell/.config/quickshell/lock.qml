@@ -66,7 +66,7 @@ ShellRoot {
     }
     Timer {
         id: unlock
-        interval: 320 // the closing animation
+        interval: 440 // the closing animation
         onTriggered: {
             lock.locked = false; // before quitting, or the session stays locked
             Qt.quit();
@@ -79,7 +79,10 @@ ShellRoot {
     FileView { id: wallpaper; path: Quickshell.env("HOME") + "/.cache/last_wallpaper"; blockLoading: true; printErrors: false }
     readonly property string picture: wallpaper.text().trim()
     property string uptime: ""
-    property string waiting: "0"
+    property string waiting: "none"
+    property string cpu: ""
+    property string memory: ""
+    property var lastCpu: null
     property bool caps: false
 
     Timer {
@@ -96,8 +99,32 @@ ShellRoot {
     }
     Process {
         id: count
-        command: ["timeout", "2", "qs", "ipc", "call", "notifications", "count"]
-        stdout: StdioCollector { onStreamFinished: if (/^\d+$/.test(text.trim())) root.waiting = text.trim() }
+        command: ["sh", "-c", 'apps=$(timeout 2 qs ipc call notifications summary) && echo "ok$apps"']
+        stdout: StdioCollector { onStreamFinished: if (text.startsWith("ok")) root.waiting = text.slice(2).trim() || "none" }
+    }
+
+    function meter(part: real): string {
+        const full = Math.round(part * 12);
+        return "█".repeat(full) + "░".repeat(12 - full) + " " + Math.round(part * 100) + "%";
+    }
+    FileView { id: stat; path: "/proc/stat"; blockLoading: true }
+    FileView { id: meminfo; path: "/proc/meminfo"; blockLoading: true }
+    Timer {
+        interval: 2000
+        running: true
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: {
+            stat.reload();
+            const f = stat.text().split("\n")[0].split(/\s+/).slice(1, 9).map(Number);
+            const total = f.reduce((a, b) => a + b, 0), idle = f[3] + f[4];
+            if (root.lastCpu && total > root.lastCpu.total)
+                root.cpu = root.meter(1 - (idle - root.lastCpu.idle) / (total - root.lastCpu.total));
+            root.lastCpu = { total, idle };
+            meminfo.reload();
+            const kib = name => Number(meminfo.text().match(new RegExp(`^${name}:\\s+(\\d+)`, "m"))[1]);
+            root.memory = root.meter(1 - kib("MemAvailable") / kib("MemTotal"));
+        }
     }
     Timer { interval: 400; running: true; repeat: true; triggeredOnStart: true; onTriggered: capsCheck.running = true }
     Process {
@@ -112,7 +139,9 @@ ShellRoot {
         { name: "wm", value: "Hyprland" },
         { name: "uptime", value: uptime },
         { name: "battery", value: battery.isLaptopBattery ? Math.round(battery.percentage * 100) + "%" + (UPower.onBattery ? "" : ", plugged in") : "none" },
-        { name: "notifications", value: waiting === "0" ? "none" : waiting + " waiting" }
+        { name: "cpu", value: cpu || meter(0) },
+        { name: "memory", value: memory },
+        { name: "notifications", value: waiting }
     ]
 
     SystemClock { id: clock; precision: SystemClock.Minutes }

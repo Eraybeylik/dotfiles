@@ -11,6 +11,7 @@ Item {
     id: root
     required property var bar
     property string page: "" // "", wifi, bluetooth, caffeine
+    property bool clearing: false // the cards leave one after another
 
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi)?.networks.values.find(n => n.connected) ?? null
@@ -29,7 +30,16 @@ Item {
         Notifs.panelOpen = true;
         Sys.refreshToggles();
     }
-    Component.onDestruction: Notifs.panelOpen = false
+    Component.onDestruction: {
+        Notifs.panelOpen = false;
+        if (clearing)
+            Notifs.clear();
+    }
+    Timer {
+        running: root.clearing
+        interval: Math.min(8, Notifs.groups.length) * 50 + Theme.glide
+        onTriggered: { Notifs.clear(); root.clearing = false; }
+    }
 
     SystemClock { id: clock; precision: SystemClock.Minutes }
 
@@ -137,7 +147,7 @@ Item {
                 font.weight: Font.Bold
             }
             TextButton { visible: root.page !== ""; text: "Back"; onClicked: root.page = "" }
-            TextButton { visible: root.page === "" && Notifs.list.length > 0; text: "Clear all"; onClicked: Notifs.clear() }
+            TextButton { visible: root.page === "" && Notifs.list.length > 0; text: "Clear all"; onClicked: root.clearing = true }
         }
 
         Loader {
@@ -165,12 +175,10 @@ Item {
             }
         }
 
-        Label {
+        SleepingPenguin {
             Layout.alignment: Qt.AlignHCenter
             Layout.bottomMargin: 10
             visible: root.page === "" && Notifs.list.length === 0
-            text: "Nothing new"
-            color: Theme.outline
         }
         Flickable {
             Layout.fillWidth: true
@@ -189,9 +197,16 @@ Item {
                     Column {
                         id: group
                         required property var modelData
+                        required property int index
                         property bool expanded: false
                         width: history.width
                         spacing: 4
+                        transform: Translate { id: slide }
+                        SequentialAnimation {
+                            running: root.clearing
+                            PauseAnimation { duration: Math.max(0, Math.min(8, group.index)) * 50 }
+                            Glide { target: slide; property: "x"; to: 400; easing.bezierCurve: Theme.curveClose }
+                        }
 
                         Item {
                             width: parent.width

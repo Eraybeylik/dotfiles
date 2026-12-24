@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Services.Mpris
 
 // What one monitor shows while locked: the wallpaper, the clock and a terminal
 // that asks for the password. `session` is the ShellRoot of lock.qml.
@@ -9,12 +10,14 @@ Item {
     required property var session
     required property date now
     property real reveal: 0
+    property real pop: 0 // first the penguin, in the middle
+    property real spread: 0 // then the terminal opens around it
     readonly property color green: "#5fe3a1"
 
     Component.onCompleted: { reveal = 1; input.forceActiveFocus(); }
     Connections {
         target: view.session
-        function onLeavingChanged(): void { view.reveal = 0; }
+        function onLeavingChanged(): void { view.reveal = 0; entering.stop(); closing.start(); }
         function onPasswordChanged(): void { input.text = view.session.password; }
         function onTyped(): void { hopping.restart(); peek.restart(); }
         function onRejected(): void { peek.stop(); shaking.restart(); }
@@ -25,6 +28,21 @@ Item {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: view.session.leaving ? Theme.curveClose : Theme.curveOpen
         }
+    }
+
+    ParallelAnimation {
+        id: entering
+        running: true
+        Move { target: view; property: "pop"; to: 1; duration: Theme.moveFast }
+        SequentialAnimation {
+            PauseAnimation { duration: Theme.glideFast }
+            Move { target: view; property: "spread"; to: 1; duration: Theme.moveSlow }
+        }
+    }
+    SequentialAnimation {
+        id: closing
+        Glide { target: view; property: "spread"; to: 0; duration: 270 }
+        Glide { target: view; property: "pop"; to: 0; duration: 150; easing.bezierCurve: Theme.curveClose }
     }
 
     // ---- wallpaper: the small preview at once, the real one over it when it is ready ----
@@ -66,19 +84,27 @@ Item {
     }
 
     // ---- terminal ----
-    Rectangle {
+    Item {
         id: terminal
+        readonly property int small: 264 // just around the penguin
         property real shake: 0
-        x: 90 + shake
-        y: parent.height - height - 90 + 80 * (1 - view.reveal)
-        width: 860
-        height: 430
-        radius: 18
-        opacity: Math.min(1, view.reveal)
-        color: Qt.alpha(Theme.surface, 0.9)
-        border.width: view.session.failed ? 2 : 1
-        border.color: view.session.failed ? Theme.error : Theme.border
-        Behavior on border.color { ColorFade {} }
+        readonly property real text: Math.max(0, Math.min(1, view.spread * 4 - 2.6))
+        function between(from: real, to: real): real { return from + (to - from) * view.spread; }
+
+        x: between((parent.width - small) / 2, 90) + shake
+        y: between((parent.height - small) / 2, parent.height - 500 - 90)
+        width: between(small, 860)
+        height: between(small, 500)
+
+        Rectangle {
+            anchors.fill: parent
+            radius: 18
+            opacity: Math.min(1, view.spread * 4)
+            color: Qt.alpha(Theme.surface, 0.9)
+            border.width: view.session.failed ? 2 : 1
+            border.color: view.session.failed ? Theme.error : Theme.border
+            Behavior on border.color { ColorFade {} }
+        }
 
         SequentialAnimation {
             id: shaking
@@ -92,20 +118,23 @@ Item {
             x: 22
             y: 20
             spacing: 9
+            opacity: terminal.text
             Repeater {
                 model: [Theme.error, Theme.warning, view.green]
                 Rectangle { required property color modelData; width: 12; height: 12; radius: 6; color: modelData }
             }
         }
-        Label { anchors.horizontalCenter: parent.horizontalCenter; y: 15; text: view.session.leaving ? "tty1 - welcome back" : "tty1 - locked"; font.pixelSize: 15; color: Theme.outline }
+        Label { anchors.horizontalCenter: parent.horizontalCenter; y: 15; text: view.session.leaving ? "tty1 - welcome back" : "tty1 - locked"; font.pixelSize: 15; color: Theme.outline; opacity: terminal.text }
 
         // Hops with every key and does not look at the password
         PixelArt {
             id: penguin
             property real hop: 0
             property bool blink: false
-            x: 34
-            y: 84 - hop
+            x: terminal.between(24, 34)
+            y: terminal.between(24, 84) - hop
+            scale: view.pop
+            opacity: Math.min(1, view.pop * 2)
             source: Qt.resolvedUrl("sprites/penguin.png")
             cell: Qt.size(12, 12)
             factor: 18
@@ -124,26 +153,50 @@ Item {
             y: 84
             spacing: 13
             Repeater {
-                model: view.session.facts
+                model: view.session.facts.length // the values change, the lines stay
                 Row {
                     id: fact
-                    required property var modelData
                     required property int index
+                    readonly property var modelData: view.session.facts[index]
                     // Printed one line after another
-                    opacity: Math.max(0, Math.min(1, view.reveal * 4 - 1.2 - index * 0.4))
+                    opacity: Math.max(0, Math.min(1, view.spread * 5 - 2.4 - index * 0.2))
                     Label { width: 190; text: fact.modelData.name; font.pixelSize: 19; color: Theme.primary }
-                    Label { text: fact.modelData.value; font.pixelSize: 19 }
+                    Label { width: 346; elide: Text.ElideRight; textFormat: Text.PlainText; text: fact.modelData.value; font.pixelSize: 19 }
+                }
+            }
+            Row {
+                id: music
+                readonly property MprisPlayer player: Players.current
+                opacity: Math.max(0, Math.min(1, view.spread * 5 - 3.8))
+                Label { width: 190; text: "music"; font.pixelSize: 19; color: Theme.primary }
+                Label { width: music.player ? 244 : 346; elide: Text.ElideRight; textFormat: Text.PlainText; text: music.player ? Players.clean(music.player.trackTitle) : "none"; font.pixelSize: 19 }
+                Repeater {
+                    model: music.player ? [
+                        { icon: "󰒮", on: music.player.canGoPrevious, run: () => music.player.previous() },
+                        { icon: Players.playing ? "󰏤" : "󰐊", on: music.player.canTogglePlaying, run: () => music.player.togglePlaying() },
+                        { icon: "󰒭", on: music.player.canGoNext, run: () => music.player.next() }
+                    ] : []
+                    Label {
+                        required property var modelData
+                        width: 34
+                        horizontalAlignment: Text.AlignRight
+                        text: modelData.icon
+                        font.pixelSize: 22
+                        color: !modelData.on ? Theme.outline : button.containsMouse ? Theme.primary : Theme.text
+                        MouseArea { id: button; anchors.fill: parent; enabled: parent.modelData.on; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: parent.modelData.run() }
+                    }
                 }
             }
         }
 
-        Rectangle { x: 28; y: 328; width: parent.width - 56; height: 1; color: Theme.border }
+        Rectangle { x: 28; y: 398; width: parent.width - 56; height: 1; color: Theme.border; opacity: terminal.text }
 
         Row {
             id: prompt
             x: 32
-            y: 350
+            y: 420
             spacing: 12
+            opacity: terminal.text
             Label { text: view.session.user + "@" + view.session.host; font.pixelSize: 21; color: view.green }
             Label { text: "password:"; font.pixelSize: 21 }
             Label { text: "*".repeat(Math.min(view.session.password.length, 30)); font.pixelSize: 21; color: Theme.primary }
@@ -164,7 +217,8 @@ Item {
         }
         Label {
             x: 32
-            y: 388
+            y: 458
+            opacity: terminal.text
             width: parent.width - 64
             elide: Text.ElideRight
             textFormat: Text.PlainText

@@ -265,6 +265,20 @@ hl.gesture({
 	direction = "horizontal",
 	action = "workspace",
 })
+-- Up opens the scratchpad (SUPER+S), down the window map (SUPER+TAB)
+hl.gesture({
+	fingers = 3,
+	direction = "up",
+	action = "special",
+	workspace_name = "magic",
+})
+hl.gesture({
+	fingers = 3,
+	direction = "down",
+	action = function()
+		hl.exec_cmd("qs ipc call menu toggle windows")
+	end,
+})
 
 hl.config({
 	gestures = {

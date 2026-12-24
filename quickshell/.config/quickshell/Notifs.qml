@@ -27,7 +27,8 @@ Singleton {
     // For the lock screen, which is another program
     IpcHandler {
         target: "notifications"
-        function count(): int { return root.list.length; }
+        // "Discord 3, Mail 1": names and numbers, never what they say
+        function summary(): string { return root.groups.map(g => g.app.replace(/\s+/g, " ") + " " + g.items.length).join(", "); }
     }
 
     readonly property var tagIcons: ({ caffeine: "󰅶", "screen-filter": "󰖔", performance: "󰓅", wallpaper: "󰸉" })
