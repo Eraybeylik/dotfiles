@@ -13,44 +13,50 @@ Item {
     property color iconColor: Theme.outline
     property color textColor: Theme.text
     property bool pinOnClick: popout !== ""
-    property int minTextWidth: 0
-    property real maxTextWidth: 10000
+    property bool upright: false
     signal clicked(var event)
     signal scrolled(int direction)
 
-    implicitWidth: row.implicitWidth + 20
-    implicitHeight: 36
+    implicitWidth: Theme.barWidth
+    implicitHeight: column.implicitHeight + 10
 
     Rectangle {
         anchors.fill: parent
-        anchors.topMargin: 5
-        anchors.bottomMargin: 5
-        radius: 8
+        anchors.leftMargin: 5
+        anchors.rightMargin: 5
+        radius: 10
         color: mouse.containsMouse || (root.bar.open && root.bar.item === root) ? Theme.hover : "transparent"
         Behavior on color { ColorFade { duration: Theme.fadeFast } }
-        Ripple { area: mouse; radius: 8 }
+        Ripple { area: mouse; radius: 10 }
     }
 
-    Row {
-        id: row
+    Column {
+        id: column
         anchors.centerIn: parent
-        spacing: 7
+        spacing: 1
         Label {
-            anchors.verticalCenter: parent.verticalCenter
+            anchors.horizontalCenter: parent.horizontalCenter
             visible: text
             text: root.icon
-            font.pixelSize: 14
+            font.pixelSize: 16
             color: root.iconColor
             Behavior on color { ColorFade {} }
         }
-        Label {
-            anchors.verticalCenter: parent.verticalCenter
-            visible: text
-            width: Math.min(root.maxTextWidth, Math.max(implicitWidth, root.minTextWidth))
-            elide: Text.ElideRight
-            textFormat: Text.PlainText
-            text: root.text
-            color: root.textColor
+        // Long texts run along the bar
+        Item {
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: root.text
+            implicitWidth: root.upright ? label.implicitHeight : label.implicitWidth
+            implicitHeight: root.upright ? label.implicitWidth + 4 : label.implicitHeight
+            Label {
+                id: label
+                anchors.centerIn: parent
+                rotation: root.upright ? 90 : 0
+                textFormat: Text.PlainText
+                text: root.text
+                font.pixelSize: root.upright ? 11 : 10
+                color: root.textColor
+            }
         }
     }
 

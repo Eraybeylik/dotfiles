@@ -25,6 +25,7 @@ Singleton {
 
     property int updates: 0
     property string updateList: ""
+    property bool caps: false
     property bool caffeine: false
     property bool nightLight: false
     property bool ebook: false
@@ -41,6 +42,7 @@ Singleton {
     IpcHandler {
         target: "status"
         function refresh(): void { root.refreshToggles(); }
+        function caps(): void { capsCheck.running = true; }
         function updates(): void { root.refreshUpdates(); }
     }
 
@@ -141,6 +143,14 @@ Singleton {
                 root.updateList = r.tooltip ?? "";
             }
         }
+    }
+
+    // The Caps Lock shortcut in keybinds.lua calls `qs ipc call status caps`
+    Process {
+        id: capsCheck
+        running: true
+        command: ["sh", "-c", "cat /sys/class/leds/*::capslock/brightness 2>/dev/null | grep -qx 1 && echo on"]
+        stdout: StdioCollector { onStreamFinished: root.caps = text.trim() === "on" }
     }
 
     // caffeine.sh and screen-filter.sh call `qs ipc call status refresh` after a change

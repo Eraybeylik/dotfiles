@@ -31,6 +31,11 @@ Singleton {
     readonly property string font: "GeistMono Nerd Font"
     readonly property int radius: 12
 
+    // ---- frame around the screen ----
+    readonly property int barWidth: 48
+    readonly property int frame: 10
+    readonly property int frameRadius: 22 // window corner + gap, so both curves run parallel
+
     // ---- motion ----
     // Every animation uses one of three kinds, see Move, Glide and Fade.
     // Curves and times are the Material 3 "expressive" ones of caelestia-dots/shell.

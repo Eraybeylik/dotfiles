@@ -139,13 +139,13 @@ Scope {
 
             Rectangle {
                 id: panel
-                readonly property real limit: parent.height - 62
+                readonly property real limit: parent.height - 72
                 readonly property real wanted: Math.min(limit, column.height + 102)
                 width: 380
                 height: wanted
                 Behavior on height { Glide {} }
-                anchors { bottom: parent.bottom; bottomMargin: 10 }
-                x: parent.width - (width + 10) * win.reveal
+                anchors { bottom: parent.bottom; bottomMargin: 2 * Theme.frame }
+                x: parent.width - (width + 2 * Theme.frame) * win.reveal
                 radius: 18
                 color: Theme.glass
                 // Fades while it waits, so the closing never comes as a surprise

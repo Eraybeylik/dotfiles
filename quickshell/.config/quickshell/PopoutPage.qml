@@ -10,7 +10,9 @@ Loader {
     property string name: ""
     readonly property bool front: bar.page === this
 
-    anchors.horizontalCenter: parent.horizontalCenter
+    // Slides out of the bar together with the edge of the popout
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
     enabled: front
     sourceComponent: pages[name] ?? null
     opacity: front && bar.open && name ? 1 : 0
