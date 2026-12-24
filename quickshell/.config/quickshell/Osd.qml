@@ -107,7 +107,7 @@ Scope {
 
                 property real reveal: root.open ? 1 : 0
                 Behavior on reveal {
-                    NumberAnimation { duration: root.open ? 350 : 200; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveOpen }
+                    Move { duration: root.open ? Theme.moveFast : Theme.glideFast }
                 }
 
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -144,8 +144,8 @@ Scope {
                             height: parent.height
                             radius: 4
                             color: root.off ? Theme.outline : Theme.primary
-                            Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveStandard } }
-                            Behavior on color { ColorAnimation { duration: 150 } }
+                            Behavior on width { Glide { duration: Theme.glideFast } }
+                            Behavior on color { ColorFade { duration: Theme.fadeFast } }
                         }
                     }
                     Label {

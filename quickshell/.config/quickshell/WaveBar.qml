@@ -11,7 +11,7 @@ Item {
 
     property real phase: 0
     property real amplitude: moving ? 3 : 0
-    Behavior on amplitude { NumberAnimation { duration: 300 } }
+    Behavior on amplitude { Glide {} }
 
     implicitHeight: 16
     onValueChanged: canvas.requestPaint()

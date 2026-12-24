@@ -97,7 +97,7 @@ Item {
             color: target ? Qt.alpha(Theme.primary, 0.25) : cellMouse.containsMouse ? Theme.hover : Theme.card
             border.width: shownOn || target ? 2 : 1
             border.color: target || shownOn?.name === root.screenName ? Theme.primary : shownOn ? Qt.alpha(Theme.primary, 0.5) : Theme.border
-            Behavior on color { ColorAnimation { duration: 150 } }
+            Behavior on color { ColorFade { duration: Theme.fadeFast } }
 
             Label {
                 anchors.centerIn: parent
@@ -176,10 +176,10 @@ Item {
             visible: width > 0 && item !== null
             opacity: (match < 0 ? 0.18 : 1) * Math.max(0, Math.min(1, root.wave * 2.4 - 0.5))
             scale: drag.active ? 0.9 : 1
-            Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
-            Behavior on opacity { enabled: root.wave === 1; NumberAnimation { duration: 180 } }
-            Behavior on x { enabled: !drag.active && root.wave === 1; NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
-            Behavior on y { enabled: !drag.active && root.wave === 1; NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
+            Behavior on scale { Move { duration: Theme.moveFast } }
+            Behavior on opacity { enabled: root.wave === 1; Fade {} }
+            Behavior on x { enabled: !drag.active && root.wave === 1; Glide {} }
+            Behavior on y { enabled: !drag.active && root.wave === 1; Glide {} }
 
             ClippingRectangle {
                 anchors.fill: parent

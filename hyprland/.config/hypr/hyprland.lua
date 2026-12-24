@@ -166,13 +166,16 @@ hl.curve("menu_accel", { type = "bezier", points = { { 0.20, 0 }, { 0.82, 0.10 }
 hl.curve("md3_decel", { type = "bezier", points = { { 0.05, 0.80 }, { 0.10, 0.97 } } })
 hl.curve("md3_accel", { type = "bezier", points = { { 0.20, 0 }, { 0.80, 0.08 } } })
 hl.curve("mac_ease", { type = "bezier", points = { { 0.25, 1 }, { 0.5, 1 } } })
+-- The same curves as the Quickshell panels (Theme.qml)
+hl.curve("move", { type = "bezier", points = { { 0.38, 1.21 }, { 0.22, 1 } } })
+hl.curve("leave", { type = "bezier", points = { { 0.3, 0 }, { 0.8, 0.15 } } })
 hl.curve("linear", { type = "bezier", points = { { 0, 0 }, { 1, 1 } } })
 
--- Calmer window motion: soft pop-in/out instead of bouncy slides
-hl.animation({ leaf = "windows", enabled = true, speed = 5, bezier = "md3_decel", style = "popin 94%" })
-hl.animation({ leaf = "windowsOut", enabled = true, speed = 4, bezier = "md3_accel", style = "popin 94%" })
-hl.animation({ leaf = "windowsIn", enabled = true, speed = 5, bezier = "md3_decel", style = "popin 94%" })
-hl.animation({ leaf = "windowsMove", enabled = true, speed = 5, bezier = "md3_decel" })
+-- Windows run slightly past their place and settle, like the panels
+hl.animation({ leaf = "windows", enabled = true, speed = 6, bezier = "move", style = "popin 94%" })
+hl.animation({ leaf = "windowsOut", enabled = true, speed = 2.4, bezier = "leave", style = "popin 94%" })
+hl.animation({ leaf = "windowsIn", enabled = true, speed = 6, bezier = "move", style = "popin 94%" })
+hl.animation({ leaf = "windowsMove", enabled = true, speed = 6, bezier = "move" })
 hl.animation({ leaf = "layers", enabled = true, speed = 5, bezier = "overshot", style = "slide" })
 hl.animation({ leaf = "layersIn", enabled = true, speed = 1.8, bezier = "menu_decel", style = "slide" })
 hl.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "menu_accel" })

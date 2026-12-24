@@ -68,6 +68,7 @@ Scope {
             property int index: 0
             property real reveal: 0
             property real wave: 0 // entries appear one row after another
+            property bool typing: false // entries move and fade only while searching, not on a page change
             property bool wiping: false // Alt+Delete asks once more
 
             onItemsChanged: index = Math.max(0, Math.min(index, items.length - 1))
@@ -105,7 +106,8 @@ Scope {
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
-            Component.onCompleted: { reveal = 1; waving.restart(); }
+            Component.onCompleted: { reveal = 1; waving.restart(); ready.restart(); }
+            Timer { id: ready; interval: 60; onTriggered: win.typing = true }
             Connections {
                 target: root
                 function onOpenChanged(): void {
@@ -116,6 +118,8 @@ Scope {
                 function onPageChanged(): void { reset(); }
                 function onAdvance(): void { win.select((win.index + 1) % Math.max(1, win.items.length)); }
                 function reset(): void {
+                    win.typing = false;
+                    ready.restart();
                     input.text = "";
                     win.index = 0;
                     win.wiping = false;
@@ -126,7 +130,7 @@ Scope {
             NumberAnimation { id: waving; target: win; property: "wave"; from: 0; to: 1; duration: 700 }
             Behavior on reveal {
                 NumberAnimation {
-                    duration: root.open ? 380 : 160
+                    duration: root.open ? Theme.move : Theme.fadeFast
                     easing.type: Easing.BezierSpline
                     easing.bezierCurve: root.open ? Theme.curveOpen : Theme.curveStandard
                     onRunningChanged: if (!running && !root.open) root.mounted = false
@@ -150,7 +154,7 @@ Scope {
                 opacity: Math.min(1, win.reveal * 1.2)
                 scale: 0.93 + 0.07 * win.reveal
                 transformOrigin: Item.Top
-                Behavior on width { NumberAnimation { duration: 340; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveStandard } }
+                Behavior on width { Glide {} }
 
                 MouseArea { anchors.fill: parent } // clicks beside the entries do not close
 
@@ -205,7 +209,7 @@ Scope {
                         color: Qt.tint(Theme.surface, Theme.hover)
                         border.width: 1
                         border.color: input.text ? Theme.primary : Theme.border
-                        Behavior on border.color { ColorAnimation { duration: 180 } }
+                        Behavior on border.color { ColorFade {} }
 
                         Label { id: glass; x: 18; anchors.verticalCenter: parent.verticalCenter; text: win.info.glyph; font.pixelSize: 20; color: Theme.primary }
                         TextInput {
@@ -283,7 +287,7 @@ Scope {
                         height: parent.height - 8
                         radius: 10
                         color: Theme.primary
-                        Behavior on x { NumberAnimation { duration: 340; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveOpen } }
+                        Behavior on x { Move { duration: Theme.moveFast } }
                     }
                     Row {
                         x: 4
@@ -296,6 +300,7 @@ Scope {
                                 readonly property bool current: modelData.id === root.page
                                 width: tabs.part
                                 height: tabs.height
+                                Ripple { area: tabMouse; anchors.margins: 4 }
                                 Row {
                                     anchors.centerIn: parent
                                     spacing: 7
@@ -309,7 +314,7 @@ Scope {
                                             font.pixelSize: index ? 12 : 15
                                             font.weight: tab.current ? Font.Bold : Font.Medium
                                             color: tab.current ? Theme.onPrimary : tabMouse.containsMouse ? Theme.text : Theme.textDim
-                                            Behavior on color { ColorAnimation { duration: 180 } }
+                                            Behavior on color { ColorFade {} }
                                         }
                                     }
                                 }
@@ -326,7 +331,7 @@ Scope {
                     y: tabs.y + tabs.height + 10
                     width: parent.width - 32
                     height: win.kind === "map" ? map.implicitHeight : Math.max(120, Math.min(8 * 54, Math.ceil(win.items.length / win.columns) * win.cellHeight))
-                    Behavior on height { NumberAnimation { duration: 300; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveStandard } }
+                    Behavior on height { Glide {} }
 
                     Column {
                         anchors.centerIn: parent
@@ -361,6 +366,21 @@ Scope {
                         boundsBehavior: Flickable.StopAtBounds
                         model: ScriptModel { values: win.kind === "map" ? [] : win.items }
 
+                        add: Transition {
+                            enabled: win.typing
+                            Fade { property: "shown"; from: 0; to: 1 }
+                        }
+                        remove: Transition {
+                            enabled: win.typing
+                            Fade { property: "shown"; to: 0; duration: Theme.fadeFast }
+                        }
+                        displaced: Transition {
+                            enabled: win.typing
+                            Glide { properties: "x,y"; duration: Theme.glideFast }
+                            Fade { property: "shown"; to: 1; duration: Theme.fadeFast } // an interrupted add
+                        }
+                        move: displaced
+
                         // Glides from entry to entry
                         Rectangle {
                             parent: view.contentItem
@@ -374,8 +394,8 @@ Scope {
                             color: Qt.alpha(Theme.primary, 0.16)
                             border.width: 1
                             border.color: Qt.alpha(Theme.primary, 0.35)
-                            Behavior on x { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
-                            Behavior on y { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+                            Behavior on x { Glide { duration: Theme.glideFast } }
+                            Behavior on y { Glide { duration: Theme.glideFast } }
                         }
 
                         delegate: MenuCard {
@@ -387,8 +407,10 @@ Scope {
                             height: view.cellHeight
                             selected: index === win.index
                             progress: win.entrance(index)
+                            Ripple { area: entryMouse; anchors.margins: 2; radius: 14; color: Theme.primary; z: -1 }
 
                             MouseArea {
+                                id: entryMouse
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor

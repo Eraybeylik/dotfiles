@@ -56,8 +56,8 @@ PanelWindow {
             solid: true
         }
 
-        add: Transition { NumberAnimation { property: "x"; from: 400; to: 0; duration: 420; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveOpen } }
-        remove: Transition { NumberAnimation { property: "x"; to: 400; duration: 220; easing.type: Easing.InCubic } }
-        displaced: Transition { NumberAnimation { property: "y"; duration: 300; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveStandard } }
+        add: Transition { Move { property: "x"; from: 400; to: 0 } }
+        remove: Transition { Glide { property: "x"; to: 400; duration: Theme.glideFast; easing.bezierCurve: Theme.curveClose } }
+        displaced: Transition { Glide { property: "y" } }
     }
 }

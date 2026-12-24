@@ -15,9 +15,10 @@ Rectangle {
     color: filled ? Theme.primary : mouse.containsMouse ? Theme.hover : "transparent"
     scale: mouse.pressed ? 0.9 : 1
 
-    Behavior on color { ColorAnimation { duration: 150 } }
-    Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveOpen } }
+    Behavior on color { ColorFade { duration: Theme.fadeFast } }
+    Behavior on scale { Move { duration: Theme.moveFast } }
 
+    Ripple { area: mouse; radius: root.radius; color: label.color }
     Label {
         id: label
         anchors.centerIn: parent

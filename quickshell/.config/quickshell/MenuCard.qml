@@ -12,7 +12,9 @@ Item {
     property bool selected: false
     property real progress: 1 // entrance, 0..1
 
-    opacity: progress
+    property real shown: 1 // search results coming and going
+
+    opacity: progress * shown
     transform: Translate { x: root.kind === "row" ? -24 * (1 - root.progress) : 0; y: root.kind === "row" ? 0 : 18 * (1 - root.progress) }
 
     component Face: Rectangle {
@@ -22,7 +24,7 @@ Item {
         implicitHeight: size
         radius: size * 0.28
         color: root.item.swatch || (root.selected ? Theme.primary : Theme.track)
-        Behavior on color { ColorAnimation { duration: 180 } }
+        Behavior on color { ColorFade {} }
         readonly property string path: root.item.icon ? Quickshell.iconPath(root.item.icon, true) : ""
         IconImage { anchors.centerIn: parent; implicitSize: face.size * 0.68; source: face.path; visible: face.path; asynchronous: true }
         Label {
@@ -41,7 +43,7 @@ Item {
         anchors.leftMargin: root.selected ? 16 : 10
         anchors.rightMargin: 14
         spacing: 12
-        Behavior on anchors.leftMargin { NumberAnimation { duration: 260; easing.type: Easing.OutBack } }
+        Behavior on anchors.leftMargin { Move { duration: Theme.moveFast } }
 
         Face { visible: !root.item.image }
         ClippingRectangle {
@@ -78,7 +80,7 @@ Item {
         visible: root.kind === "tile"
         anchors.centerIn: parent
         spacing: 9
-        Face { Layout.alignment: Qt.AlignHCenter; size: 46; scale: root.selected ? 1.08 : 1; Behavior on scale { NumberAnimation { duration: 260; easing.type: Easing.OutBack } } }
+        Face { Layout.alignment: Qt.AlignHCenter; size: 46; scale: root.selected ? 1.08 : 1; Behavior on scale { Move { duration: Theme.moveFast } } }
         Label { Layout.alignment: Qt.AlignHCenter; text: root.item.name; font.pixelSize: 12; color: root.selected || root.item.on ? Theme.primary : Theme.textDim; font.weight: root.selected ? Font.Bold : Font.Medium }
     }
 }

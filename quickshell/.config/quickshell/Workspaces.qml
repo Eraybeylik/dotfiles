@@ -43,12 +43,13 @@ Item {
                 anchors.rightMargin: 2
                 radius: 8
                 color: hover.containsMouse ? Theme.hover : "transparent"
+                Ripple { area: hover; radius: 8 }
             }
             Label {
                 anchors.centerIn: parent
                 text: entry.modelData.id
                 color: entry.modelData.urgent ? Theme.error : entry.index === root.activeIndex ? Theme.primary : Theme.outline
-                Behavior on color { ColorAnimation { duration: 200 } }
+                Behavior on color { ColorFade {} }
             }
             MouseArea {
                 id: hover
@@ -73,7 +74,7 @@ Item {
         color: Theme.primary
         property real a: from
         property real b: to
-        Behavior on a { NumberAnimation { duration: 320; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveStandard } }
-        Behavior on b { NumberAnimation { duration: 200; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveStandard } }
+        Behavior on a { Glide {} }
+        Behavior on b { Glide { duration: Theme.glideFast } }
     }
 }

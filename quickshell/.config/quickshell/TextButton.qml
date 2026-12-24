@@ -11,8 +11,9 @@ Rectangle {
     implicitHeight: 34
     radius: 10
     color: selected ? Theme.primary : mouse.containsMouse ? Theme.hover : Theme.card
-    Behavior on color { ColorAnimation { duration: 150 } }
+    Behavior on color { ColorFade { duration: Theme.fadeFast } }
 
+    Ripple { area: mouse; radius: root.radius; color: label.color }
     Label {
         id: label
         anchors.centerIn: parent

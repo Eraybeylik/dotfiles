@@ -62,7 +62,7 @@ Rectangle {
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     opacity: status === Image.Ready ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: 250 } }
+                    Behavior on opacity { Fade { duration: Theme.fadeSlow } }
                 }
             }
 

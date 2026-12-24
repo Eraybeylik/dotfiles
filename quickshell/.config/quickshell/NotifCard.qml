@@ -42,8 +42,8 @@ Item {
         border.width: root.solid || root.critical ? 1 : 0
         border.color: root.critical ? Theme.error : Theme.border
         opacity: 1 - Math.min(0.8, Math.abs(x) / width)
-        Behavior on color { ColorAnimation { duration: 150 } }
-        Behavior on x { enabled: !drag.active; NumberAnimation { duration: 260; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveOpen } }
+        Behavior on color { ColorFade { duration: Theme.fadeFast } }
+        Behavior on x { enabled: !drag.active; Move { duration: Theme.moveFast } }
 
         HoverHandler {
             id: hover

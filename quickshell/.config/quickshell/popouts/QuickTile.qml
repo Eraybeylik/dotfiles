@@ -19,7 +19,7 @@ Rectangle {
     implicitHeight: 48
     radius: 12
     color: active ? Qt.alpha(Theme.primary, mouse.containsMouse ? 0.28 : 0.2) : mouse.containsMouse ? Theme.hover : Theme.card
-    Behavior on color { ColorAnimation { duration: 180 } }
+    Behavior on color { ColorFade {} }
 
     MouseArea {
         id: mouse
@@ -28,6 +28,7 @@ Rectangle {
         cursorShape: Qt.PointingHandCursor
         onClicked: root.toggled()
     }
+    Ripple { area: mouse; radius: root.radius; color: root.active ? Theme.primary : Theme.text }
     RowLayout {
         anchors.fill: parent
         anchors.leftMargin: 12

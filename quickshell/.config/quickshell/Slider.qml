@@ -16,7 +16,7 @@ Item {
         height: mouse.containsMouse || mouse.pressed ? 10 : 8
         radius: height / 2
         color: Theme.track
-        Behavior on height { NumberAnimation { duration: 120 } }
+        Behavior on height { Glide { duration: Theme.glideFast } }
 
         Rectangle {
             width: Math.max(root.value > 0 ? height : 0, parent.width * Math.min(1, root.value))

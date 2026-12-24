@@ -33,13 +33,13 @@ ColumnLayout {
     SequentialAnimation {
         id: slide
         ParallelAnimation {
-            NumberAnimation { target: grid; property: "opacity"; to: 0; duration: 80 }
-            NumberAnimation { target: shift; property: "x"; to: -24 * root.direction; duration: 80 }
+            Fade { target: grid; property: "opacity"; to: 0; duration: Theme.fadeFast / 2 }
+            Fade { target: shift; property: "x"; to: -24 * root.direction; duration: Theme.fadeFast / 2 }
         }
         ScriptAction { script: { root.offset = root.pending; shift.x = 24 * root.direction; } }
         ParallelAnimation {
-            NumberAnimation { target: grid; property: "opacity"; to: 1; duration: 180 }
-            NumberAnimation { target: shift; property: "x"; to: 0; duration: 320; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveOpen }
+            Fade { target: grid; property: "opacity"; to: 1 }
+            Move { target: shift; property: "x"; to: 0; duration: Theme.moveFast }
         }
     }
 

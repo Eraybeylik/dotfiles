@@ -21,7 +21,7 @@ Item {
     }
     Behavior on reveal {
         NumberAnimation {
-            duration: view.session.leaving ? 300 : 650
+            duration: view.session.leaving ? Theme.glide : Theme.moveSlow
             easing.type: Easing.BezierSpline
             easing.bezierCurve: view.session.leaving ? Theme.curveClose : Theme.curveOpen
         }
@@ -40,7 +40,7 @@ Item {
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         opacity: status === Image.Ready ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 250 } }
+        Behavior on opacity { Fade { duration: Theme.fadeSlow } }
     }
     Rectangle { anchors.fill: parent; color: Theme.surface; opacity: 0.42 * Math.min(1, view.reveal) }
 
@@ -78,7 +78,7 @@ Item {
         color: Qt.alpha(Theme.surface, 0.9)
         border.width: view.session.failed ? 2 : 1
         border.color: view.session.failed ? Theme.error : Theme.border
-        Behavior on border.color { ColorAnimation { duration: 200 } }
+        Behavior on border.color { ColorFade {} }
 
         SequentialAnimation {
             id: shaking

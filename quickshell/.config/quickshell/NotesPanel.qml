@@ -59,7 +59,7 @@ Scope {
                 radius: 2
                 color: Theme.primary
                 opacity: dwell.running ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 120 } }
+                Behavior on opacity { Fade { duration: Theme.fadeFast } }
             }
             MouseArea {
                 anchors.fill: parent
@@ -113,7 +113,7 @@ Scope {
             }
             Behavior on reveal {
                 NumberAnimation {
-                    duration: root.open ? 380 : 320
+                    duration: root.open ? Theme.move : Theme.glide
                     easing.type: Easing.BezierSpline
                     easing.bezierCurve: root.open ? Theme.curveOpen : Theme.curveStandard
                     onRunningChanged: if (!running && !root.open) root.mounted = false
@@ -143,7 +143,7 @@ Scope {
                 readonly property real wanted: Math.min(limit, column.height + 102)
                 width: 380
                 height: wanted
-                Behavior on height { NumberAnimation { duration: 260; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveStandard } }
+                Behavior on height { Glide {} }
                 anchors { bottom: parent.bottom; bottomMargin: 10 }
                 x: parent.width - (width + 10) * win.reveal
                 radius: 18
@@ -156,7 +156,7 @@ Scope {
                 }
                 transitions: [
                     Transition { to: "fading"; NumberAnimation { property: "opacity"; duration: 1300; easing.type: Easing.InQuad } },
-                    Transition { to: ""; NumberAnimation { property: "opacity"; duration: 160 } }
+                    Transition { to: ""; Fade { property: "opacity"; duration: Theme.fadeFast } }
                 ]
                 border.width: 1
                 border.color: Theme.border
@@ -194,7 +194,7 @@ Scope {
                         id: column
                         width: parent.width
                         spacing: 10
-                        move: Transition { NumberAnimation { property: "y"; duration: 260; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveStandard } }
+                        move: Transition { Glide { property: "y" } }
 
                         Repeater {
                             id: notes
@@ -218,10 +218,10 @@ Scope {
                                 color: Qt.tint(Theme.surface, Qt.alpha(paint, area.activeFocus ? 0.24 : 0.15))
                                 border.width: 1
                                 border.color: Qt.alpha(paint, area.activeFocus ? 0.9 : 0.3)
-                                Behavior on color { ColorAnimation { duration: 180 } }
-                                Behavior on border.color { ColorAnimation { duration: 180 } }
+                                Behavior on color { ColorFade {} }
+                                Behavior on border.color { ColorFade {} }
 
-                                NumberAnimation on opacity { from: 0; to: 1; duration: 220 }
+                                Fade on opacity { from: 0; to: 1 }
 
                                 HoverHandler { id: hover }
                                 MouseArea { anchors.fill: parent; cursorShape: Qt.IBeamCursor; onClicked: { root.held = true; note.edit(); } }
@@ -265,7 +265,7 @@ Scope {
                                     anchors { right: parent.right; bottom: parent.bottom; rightMargin: 8; bottomMargin: 6 }
                                     spacing: 2
                                     opacity: hover.hovered || area.activeFocus ? 1 : 0
-                                    Behavior on opacity { NumberAnimation { duration: 150 } }
+                                    Behavior on opacity { Fade { duration: Theme.fadeFast } }
                                     Repeater {
                                         model: Notes.tints
                                         Item {
@@ -280,7 +280,7 @@ Scope {
                                                 height: width
                                                 radius: width / 2
                                                 color: dot.modelData
-                                                Behavior on width { NumberAnimation { duration: 160 } }
+                                                Behavior on width { Glide { duration: Theme.glideFast } }
                                             }
                                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Notes.paint(note.index, dot.index) }
                                         }

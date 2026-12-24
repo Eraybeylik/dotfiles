@@ -102,10 +102,10 @@ Scope {
                 target: root
                 function onOpenChanged(): void { win.reveal = root.open ? 1 : 0; }
             }
-            Behavior on position { enabled: !win.jump; SmoothedAnimation { duration: 320; velocity: -1 } }
+            Behavior on position { enabled: !win.jump; SmoothedAnimation { duration: Theme.glide; velocity: -1 } }
             Behavior on reveal {
                 NumberAnimation {
-                    duration: root.open ? 420 : 200
+                    duration: root.open ? Theme.move : Theme.glideFast
                     easing.type: Easing.BezierSpline
                     easing.bezierCurve: Theme.curveStandard
                     onRunningChanged: if (!running && !root.open) root.mounted = false
@@ -187,7 +187,7 @@ Scope {
                                     border.width: chip.chosen ? 2 : 0
                                     border.color: Theme.text
                                     scale: chip.chosen ? 1.2 : chipMouse.containsMouse ? 1.1 : 1
-                                    Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
+                                    Behavior on scale { Move { duration: Theme.moveFast } }
                                 }
                                 MouseArea { id: chipMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.refilter(() => win.group = chip.chosen ? "" : chip.modelData) }
                             }
@@ -206,7 +206,7 @@ Scope {
                 Item {
                     id: strip
                     anchors.fill: parent
-                    NumberAnimation { id: fade; target: strip; property: "opacity"; to: 1; duration: 260 }
+                    Fade { id: fade; target: strip; property: "opacity"; to: 1; duration: Theme.fadeSlow }
 
                     Repeater {
                         model: win.shown

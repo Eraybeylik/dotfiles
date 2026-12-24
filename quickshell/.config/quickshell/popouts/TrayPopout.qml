@@ -32,6 +32,7 @@ Item {
         implicitHeight: 32
         radius: 8
         color: mouse.containsMouse && active ? Theme.hover : "transparent"
+        Ripple { area: mouse; radius: 8 }
         RowLayout {
             id: line
             anchors.fill: parent

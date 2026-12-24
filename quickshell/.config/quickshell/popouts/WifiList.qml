@@ -33,6 +33,7 @@ ColumnLayout {
                 implicitHeight: 36
                 radius: 10
                 color: mouse.containsMouse ? Theme.hover : "transparent"
+                Ripple { area: mouse }
                 RowLayout {
                     anchors.fill: parent
                     anchors.leftMargin: 10

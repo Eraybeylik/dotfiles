@@ -47,9 +47,24 @@ Scope {
             property Item item: null      // bar entry the popout belongs to
             property string current: ""   // popout being shown, "" once closed
             property bool open: false
+            property Loader page: pageA   // the one of the two pages in front
+            property Item tipItem: null    // last entries with a tip or a tray menu,
+            property Item trayItem: null   // kept while their page fades out
+
+            onCurrentChanged: {
+                if (current && page.name && page.name !== current)
+                    page = page === pageA ? pageB : pageA;
+                page.name = current;
+            }
+            onItemChanged: {
+                if (item?.tip)
+                    tipItem = item;
+                if (item?.trayItem)
+                    trayItem = item;
+            }
             property bool pinned: false
             property bool animate: false
-            property int duration: 420
+            property int duration: Theme.move
             property Item hovered: null   // bar entry under the mouse
 
             function present(target: Item, name: string): void {
@@ -60,14 +75,14 @@ Scope {
                     item = target;
                 }
                 animate = true;
-                duration = 420;
+                duration = Theme.move;
                 item = target;
                 current = name;
                 open = true;
             }
             function dismiss(): void {
                 openTimer.stop();
-                duration = 220;
+                duration = Theme.glideFast;
                 pinned = false;
                 open = false;
             }
@@ -149,7 +164,7 @@ Scope {
                 y: root.hidden ? -52 : 0
                 focus: true
                 Keys.onEscapePressed: win.dismiss()
-                Behavior on y { NumberAnimation { duration: 300; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveStandard } }
+                Behavior on y { Glide {} }
 
                 Shape {
                     anchors.fill: parent
@@ -180,17 +195,17 @@ Scope {
 
                     readonly property real itemX: win.item ? win.item.mapToItem(slide, 0, 0).x : 0
                     readonly property real itemWidth: win.item?.width ?? 0
-                    readonly property real goalWidth: win.open ? content.implicitWidth : itemWidth
+                    readonly property real goalWidth: win.open ? win.page.implicitWidth : itemWidth
                     readonly property real edge: strip.x + 2 * Theme.radius + 1
 
                     y: strip.y + strip.height
                     width: goalWidth
-                    height: win.open ? content.implicitHeight : 0
+                    height: win.open ? win.page.implicitHeight : 0
                     x: Math.max(edge, Math.min(slide.width - edge - goalWidth, itemX + (itemWidth - goalWidth) / 2))
                     clip: true
 
-                    Behavior on x { enabled: win.animate; NumberAnimation { duration: win.duration; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveStandard } }
-                    Behavior on width { enabled: win.animate; NumberAnimation { duration: win.duration; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveStandard } }
+                    Behavior on x { enabled: win.animate; Glide { duration: win.duration } }
+                    Behavior on width { enabled: win.animate; Glide { duration: win.duration } }
                     Behavior on height {
                         enabled: win.animate
                         NumberAnimation {
@@ -206,18 +221,12 @@ Scope {
                         onHoveredChanged: hovered ? closeTimer.stop() : win.leave()
                     }
 
-                    Loader {
-                        id: content
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        sourceComponent: ({
-                            clock: clockPopout, media: mediaPopout, audio: audioPopout, network: networkPopout, battery: batteryPopout,
-                            cpu: cpuPopout, memory: memoryPopout, panel: panelPopout, tip: tipPopout, tray: trayPopout
-                        })[win.current] ?? null
-                        opacity: win.open ? 1 : 0
-                        Behavior on opacity { NumberAnimation { duration: win.open ? 260 : 120 } }
-                        onLoaded: appear.restart()
-                        NumberAnimation { id: appear; target: content.item; property: "opacity"; from: 0; to: 1; duration: 260; easing.type: Easing.OutCubic }
-                    }
+                    readonly property var pages: ({
+                        clock: clockPopout, media: mediaPopout, audio: audioPopout, network: networkPopout, battery: batteryPopout,
+                        cpu: cpuPopout, memory: memoryPopout, panel: panelPopout, tip: tipPopout, tray: trayPopout
+                    })
+                    PopoutPage { id: pageA; bar: win; pages: pop.pages }
+                    PopoutPage { id: pageB; bar: win; pages: pop.pages }
 
                     Component { id: clockPopout; ClockPopout { bar: win } }
                     Component { id: mediaPopout; Item { implicitWidth: 332; implicitHeight: 196; Media { anchors.fill: parent; anchors.margins: 12; active: true } } }
@@ -227,13 +236,13 @@ Scope {
                     Component { id: cpuPopout; CpuPopout {} }
                     Component { id: memoryPopout; MemoryPopout {} }
                     Component { id: panelPopout; PanelPopout { bar: win } }
-                    Component { id: trayPopout; TrayPopout { bar: win; menu: win.item?.trayItem?.menu ?? null } }
+                    Component { id: trayPopout; TrayPopout { bar: win; menu: win.trayItem?.trayItem?.menu ?? null } }
                     Component {
                         id: tipPopout
                         Item {
                             implicitWidth: tipLabel.implicitWidth + 32
                             implicitHeight: tipLabel.implicitHeight + 20
-                            Label { id: tipLabel; anchors.centerIn: parent; text: win.item?.tip ?? ""; color: Theme.textDim; lineHeight: 1.2 }
+                            Label { id: tipLabel; anchors.centerIn: parent; text: win.tipItem?.tip ?? ""; color: Theme.textDim; lineHeight: 1.2 }
                         }
                     }
                 }
@@ -248,7 +257,7 @@ Scope {
 
                     Workspaces { id: workspaces; x: 10; screen: win.screen }
 
-                    Label {
+                    Title {
                         // The other monitor keeps showing the window it had focused last
                         property HyprlandToplevel last: null
                         readonly property HyprlandWorkspace workspace: Hyprland.monitorFor(win.screen)?.activeWorkspace ?? null
@@ -258,10 +267,8 @@ Scope {
                         anchors.leftMargin: 18
                         anchors.verticalCenter: parent.verticalCenter
                         width: Math.min(implicitWidth, 380, clockItem.x - workspaces.x - workspaces.width - 36)
-                        elide: Text.ElideRight
-                        textFormat: Text.PlainText
+                        source: last?.workspace === workspace ? last : workspace
                         text: last && last.workspace === workspace ? last.title : workspace?.toplevels.values.length ? workspace.lastIpcObject.lastwindowtitle ?? "" : ""
-                        color: Theme.textDim
                     }
 
                     BarItem {

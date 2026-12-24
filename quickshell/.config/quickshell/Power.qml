@@ -64,7 +64,7 @@ Scope {
             }
             Behavior on reveal {
                 NumberAnimation {
-                    duration: root.open ? 480 : 200
+                    duration: root.open ? Theme.move : Theme.glideFast
                     easing.type: Easing.BezierSpline
                     easing.bezierCurve: Theme.curveStandard
                     onRunningChanged: if (!running && !root.open) root.mounted = false
@@ -109,7 +109,7 @@ Scope {
                                 Matrix4x4 { matrix: Qt.matrix4x4(1, -win.slant, 0, win.slant * win.tall / 2, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) },
                                 Translate { y: (card.index % 2 ? 70 : -70) * (1 - card.rise) }
                             ]
-                            Behavior on width { NumberAnimation { duration: 340; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveOpen } }
+                            Behavior on width { Move { duration: Theme.moveFast } }
 
                             ClippingRectangle {
                                 anchors.fill: parent
@@ -137,7 +137,7 @@ Scope {
                                     anchors.fill: parent
                                     color: Theme.surface
                                     opacity: card.selected ? 0.45 : 0.74
-                                    Behavior on opacity { NumberAnimation { duration: 220 } }
+                                    Behavior on opacity { Fade {} }
                                 }
                             }
 
@@ -152,8 +152,8 @@ Scope {
                                     radius: 26
                                     color: card.selected ? Theme.primary : "transparent"
                                     scale: card.selected ? 1 : 0.82
-                                    Behavior on color { ColorAnimation { duration: 200 } }
-                                    Behavior on scale { NumberAnimation { duration: 320; easing.type: Easing.OutBack } }
+                                    Behavior on color { ColorFade {} }
+                                    Behavior on scale { Move { duration: Theme.moveFast } }
                                     Label { anchors.centerIn: parent; text: card.modelData.glyph; font.pixelSize: 42; color: card.selected ? Theme.onPrimary : Theme.text }
                                 }
                             }

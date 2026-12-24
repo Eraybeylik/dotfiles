@@ -27,7 +27,8 @@ Item {
         anchors.bottomMargin: 5
         radius: 8
         color: mouse.containsMouse || (root.bar.open && root.bar.item === root) ? Theme.hover : "transparent"
-        Behavior on color { ColorAnimation { duration: 150 } }
+        Behavior on color { ColorFade { duration: Theme.fadeFast } }
+        Ripple { area: mouse; radius: 8 }
     }
 
     Row {
@@ -40,7 +41,7 @@ Item {
             text: root.icon
             font.pixelSize: 14
             color: root.iconColor
-            Behavior on color { ColorAnimation { duration: 200 } }
+            Behavior on color { ColorFade {} }
         }
         Label {
             anchors.verticalCenter: parent.verticalCenter
