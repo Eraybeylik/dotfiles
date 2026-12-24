@@ -270,58 +270,14 @@ Scope {
                 }
 
                 // ---- pages ----
-                Rectangle {
+                Tabs {
                     id: tabs
                     x: 16
                     y: hero.height + 6
                     width: parent.width - 32
-                    height: 40
-                    radius: 13
-                    color: Theme.card
-                    readonly property real part: (width - 8) / MenuItems.pages.length
-
-                    Rectangle {
-                        x: 4 + tabs.part * MenuItems.pages.indexOf(win.info)
-                        y: 4
-                        width: tabs.part
-                        height: parent.height - 8
-                        radius: 10
-                        color: Theme.primary
-                        Behavior on x { Move { duration: Theme.moveFast } }
-                    }
-                    Row {
-                        x: 4
-                        height: parent.height
-                        Repeater {
-                            model: MenuItems.pages
-                            Item {
-                                id: tab
-                                required property var modelData
-                                readonly property bool current: modelData.id === root.page
-                                width: tabs.part
-                                height: tabs.height
-                                Ripple { area: tabMouse; anchors.margins: 4 }
-                                Row {
-                                    anchors.centerIn: parent
-                                    spacing: 7
-                                    Repeater {
-                                        model: [tab.modelData.glyph, tab.modelData.name]
-                                        Label {
-                                            required property string modelData
-                                            required property int index
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            text: modelData
-                                            font.pixelSize: index ? 12 : 15
-                                            font.weight: tab.current ? Font.Bold : Font.Medium
-                                            color: tab.current ? Theme.onPrimary : tabMouse.containsMouse ? Theme.text : Theme.textDim
-                                            Behavior on color { ColorFade {} }
-                                        }
-                                    }
-                                }
-                                MouseArea { id: tabMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.go(tab.modelData.id) }
-                            }
-                        }
-                    }
+                    pages: MenuItems.pages
+                    current: root.page
+                    onPicked: id => root.go(id)
                 }
 
                 // ---- entries ----

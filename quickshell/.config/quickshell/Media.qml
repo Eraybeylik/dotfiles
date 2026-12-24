@@ -7,6 +7,8 @@ import Quickshell.Widgets
 Rectangle {
     id: root
 
+    property bool art: true
+    property bool big: false // music page
     property bool active: false // panel on screen: only then poll and animate
 
     readonly property MprisPlayer player: Players.current
@@ -49,6 +51,7 @@ Rectangle {
             spacing: 12
 
             ClippingRectangle {
+                visible: root.art
                 implicitWidth: 72
                 implicitHeight: 72
                 radius: 10
@@ -72,7 +75,7 @@ Rectangle {
                 Label {
                     Layout.fillWidth: true
                     text: Players.clean(root.player?.trackTitle ?? "")
-                    font.pixelSize: 14
+                    font.pixelSize: root.big ? 22 : 14
                     font.weight: Font.Bold
                     elide: Text.ElideRight
                     wrapMode: Text.Wrap
@@ -81,6 +84,7 @@ Rectangle {
                 Label {
                     Layout.fillWidth: true
                     text: root.player?.trackArtist ?? ""
+                    font.pixelSize: root.big ? 15 : 13
                     color: Theme.textDim
                     elide: Text.ElideRight
                 }

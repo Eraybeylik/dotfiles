@@ -24,7 +24,7 @@ Scope {
         target: "bar"
         function toggle(): void { root.hidden = !root.hidden; }
     }
-    // Opens a popout by name on the focused monitor: clock, audio, network, battery, cpu, memory, panel
+    // Opens a popout by name on the focused monitor: dash, clock, audio, network, battery, cpu, memory, panel
     IpcHandler {
         target: "popout"
         function toggle(name: string): void {
@@ -129,7 +129,7 @@ Scope {
                 present(target, name);
             }
             function toggleByName(name: string): void {
-                const target = [clockItem, ...status.children].find(c => c.popout === name && c.visible);
+                const target = name === "dash" ? clockItem : [clockItem, ...status.children].find(c => c.popout === name && c.visible);
                 if (target)
                     pin(target, name);
             }
@@ -254,12 +254,13 @@ Scope {
                     }
 
                     readonly property var pages: ({
-                        clock: clockPopout, media: mediaPopout, audio: audioPopout, network: networkPopout, battery: batteryPopout,
+                        clock: clockPopout, dash: dashPopout, media: mediaPopout, audio: audioPopout, network: networkPopout, battery: batteryPopout,
                         cpu: cpuPopout, memory: memoryPopout, panel: panelPopout, tip: tipPopout, tray: trayPopout
                     })
                     PopoutPage { id: pageA; bar: win; pages: pop.pages }
                     PopoutPage { id: pageB; bar: win; pages: pop.pages }
 
+                    Component { id: dashPopout; DashPopout { bar: win } }
                     Component { id: clockPopout; ClockPopout { bar: win } }
                     Component { id: mediaPopout; Item { implicitWidth: 332; implicitHeight: 196; Media { anchors.fill: parent; anchors.margins: 12; active: true } } }
                     Component { id: audioPopout; AudioPopout { bar: win } }
@@ -291,7 +292,9 @@ Scope {
                     BarItem {
                         id: clockItem
                         bar: win
-                        popout: "clock"
+                        popout: "clock" // on hover; a click opens the big panel
+                        pinOnClick: false
+                        onClicked: win.pin(this, "dash")
                         implicitHeight: clockColumn.implicitHeight + 12
                         SystemClock { id: clock; precision: SystemClock.Minutes }
                         Column {

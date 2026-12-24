@@ -34,9 +34,9 @@ ColumnLayout {
         id: slide
         ParallelAnimation {
             Fade { target: grid; property: "opacity"; to: 0; duration: Theme.fadeFast / 2 }
-            Fade { target: shift; property: "x"; to: -24 * root.direction; duration: Theme.fadeFast / 2 }
+            Fade { target: shift; property: "x"; to: -48 * root.direction; duration: Theme.fadeFast / 2 }
         }
-        ScriptAction { script: { root.offset = root.pending; shift.x = 24 * root.direction; } }
+        ScriptAction { script: { root.offset = root.pending; shift.x = 48 * root.direction; } }
         ParallelAnimation {
             Fade { target: grid; property: "opacity"; to: 1 }
             Move { target: shift; property: "x"; to: 0; duration: Theme.moveFast }
