@@ -7,6 +7,9 @@ Rectangle {
 
     property date now: new Date()
     property real reveal: 0
+    // Every monitor has its own window and only one of them gets the keys. The
+    // terminal is on that one, so what is typed is always what is seen.
+    readonly property bool typingHere: Window.active || (primaryScreen && Qt.application.state !== Qt.ApplicationActive)
     property bool failed: false // the last answer was wrong, until the next key
     property bool checking: false
     property bool leaving: false
@@ -42,7 +45,10 @@ Rectangle {
         sddm.login(user, input.text, sessionIndex);
     }
 
-    Component.onCompleted: { reveal = 1; input.forceActiveFocus(); }
+    onTypingHereChanged: if (!typingHere) input.text = ""
+    Component.onCompleted: input.forceActiveFocus()
+    // The window opened last has the keyboard at first: take it to the main monitor
+    Timer { interval: 250; running: true; onTriggered: { if (primaryScreen) root.Window.window.requestActivate(); root.reveal = 1; } }
     Behavior on reveal { NumberAnimation { duration: root.leaving ? 300 : 650; easing.type: Easing.OutCubic } }
     Timer { interval: 1000; running: true; repeat: true; onTriggered: root.now = new Date() }
 
@@ -62,6 +68,9 @@ Rectangle {
     // Models can only be read through delegates
     Repeater { id: sessions; model: sessionModel; Item { required property string name } }
     Repeater { id: users; model: userModel; Item { required property string name } }
+
+    // A click takes the terminal to this monitor
+    TapHandler { onTapped: root.Window.window.requestActivate() }
 
     // ---- wallpaper ----
     Image { anchors.fill: parent; source: "wallpaper.jpg"; fillMode: Image.PreserveAspectCrop }
@@ -89,11 +98,11 @@ Rectangle {
         Label { anchors.right: parent.right; text: root.now.toLocaleDateString(Qt.locale("en_US"), "dddd, d MMMM"); font.pixelSize: 24; color: config.textDim }
     }
 
-    // ---- terminal, only on the screen that has the keyboard ----
+    // ---- terminal, only on the monitor that has the keyboard ----
     Rectangle {
         id: terminal
         property real shake: 0
-        visible: primaryScreen
+        visible: root.typingHere
         x: 90 + shake
         y: parent.height - height - 90 + 80 * (1 - root.reveal)
         width: 860
