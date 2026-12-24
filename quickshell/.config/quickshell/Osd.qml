@@ -1,11 +1,12 @@
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
 import Quickshell.Wayland
 
-// Volume, microphone and brightness popup on every monitor.
+// Volume and brightness on the right side of the screen, the microphone joins when it changes.
+// Shown on every monitor after a change, or where the pointer rests on the right side;
+// stays while the pointer is on it.
 // Volume follows PipeWire itself, so any source shows it (keys, headset, apps).
 // Brightness is sent by hypr/scripts/brightness.sh: qs ipc call osd brightness 45
 Scope {
@@ -13,35 +14,45 @@ Scope {
 
     property bool open: false
     property bool mounted: false // stays true until the closing animation ends
-    property string icon: ""
-    property real value: 0
-    property bool off: false
+    property bool held: false // in use, does not close by itself
+    property bool mic: false
+    property ShellScreen only: null // opened by the pointer on this screen
+    readonly property var speaker: Pipewire.defaultAudioSink?.audio ?? null
+    readonly property var microphone: Pipewire.defaultAudioSource?.audio ?? null
 
-    function show(icon: string, value: real, off: bool): void {
-        root.icon = icon;
-        root.value = Math.max(0, Math.min(1, value));
-        root.off = off;
-        mounted = true;
+    onOpenChanged: if (open) mounted = true
+    function show(): void {
+        if (held)
+            return;
+        only = null;
         open = true;
         hideTimer.restart();
+    }
+    function peek(screen: ShellScreen): void {
+        if (open)
+            return;
+        only = screen;
+        mic = false;
+        open = true;
+        hideTimer.restart();
+    }
+
+    function hold(on: bool): void {
+        held = on;
+        on ? hideTimer.stop() : hideTimer.restart();
     }
 
     Timer {
         id: hideTimer
         interval: 1500
-        onTriggered: root.open = false
-    }
-    Timer {
-        interval: 300
-        running: !root.open && root.mounted
-        onTriggered: root.mounted = false
+        onTriggered: if (!root.held) root.open = false
     }
 
     IpcHandler {
         target: "osd"
         function brightness(percent: int): void {
             Sys.brightness = percent / 100;
-            root.show(percent < 34 ? "󰃞" : percent < 67 ? "󰃟" : "󰃠", percent / 100, false);
+            root.show();
         }
     }
 
@@ -70,16 +81,35 @@ Scope {
         }
     }
 
-    Watcher {
-        node: Pipewire.defaultAudioSink
-        onChanged: {
-            const a = node.audio, v = a.volume;
-            root.show(a.muted ? "󰝟" : v < 0.34 ? "󰕿" : v < 0.67 ? "󰖀" : "󰕾", v, a.muted);
+    Watcher { node: Pipewire.defaultAudioSink; onChanged: root.show() }
+    Watcher { node: Pipewire.defaultAudioSource; onChanged: { root.mic = true; root.show(); } }
+
+    // Middle of the right side, below fullscreen windows
+    Variants {
+        model: Quickshell.screens
+        PanelWindow {
+            id: edge
+            required property ShellScreen modelData
+            screen: modelData
+            anchors.right: true
+            implicitWidth: 4
+            implicitHeight: 260
+            exclusionMode: ExclusionMode.Ignore
+            color: "transparent"
+            WlrLayershell.namespace: "quickshell:osd-edge"
+            WlrLayershell.layer: WlrLayer.Top
+
+            Rectangle {
+                anchors.fill: parent
+                radius: 2
+                color: Theme.primary
+                opacity: dwell.running ? 1 : 0
+                Behavior on opacity { Fade { duration: Theme.fadeFast } }
+            }
+            MouseArea { anchors.fill: parent; hoverEnabled: true; onEntered: dwell.start(); onExited: dwell.stop() }
+            // Long enough not to open while crossing to the next screen
+            Timer { id: dwell; interval: 200; onTriggered: root.peek(edge.modelData) }
         }
-    }
-    Watcher {
-        node: Pipewire.defaultAudioSource
-        onChanged: root.show(node.audio.muted ? "󰍭" : "󰍬", node.audio.volume, node.audio.muted)
     }
 
     Variants {
@@ -88,71 +118,74 @@ Scope {
         PanelWindow {
             id: win
             required property var modelData
+            readonly property bool shown: root.open && (!root.only || root.only === modelData)
 
             screen: modelData
             visible: root.mounted
-            anchors.bottom: true
-            margins.bottom: 60
+            anchors.right: true
             exclusionMode: ExclusionMode.Ignore
-            implicitWidth: 340
-            implicitHeight: 100
+            implicitWidth: 240
+            implicitHeight: 300
             color: "transparent"
-            mask: Region {} // clicks go through
+            mask: Region { item: drawer }
 
             WlrLayershell.namespace: "quickshell:osd"
             WlrLayershell.layer: WlrLayer.Overlay
 
-            Rectangle {
-                id: pill
-
-                property real reveal: root.open ? 1 : 0
+            Drawer {
+                id: drawer
+                property real reveal: win.shown ? 1 : 0
                 Behavior on reveal {
-                    Move { duration: root.open ? Theme.moveFast : Theme.glideFast }
+                    NumberAnimation {
+                        duration: win.shown ? Theme.move : Theme.glide
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: win.shown ? Theme.curveOpen : Theme.curveStandard
+                        onRunningChanged: if (!running && !root.open) { root.mounted = false; root.mic = false; }
+                    }
+                }
+                anchors { right: parent.right; rightMargin: Sys.inset(win.screen); verticalCenter: parent.verticalCenter }
+                width: (levels.width + 28) * reveal
+                height: levels.height + 28
+
+                HoverHandler {
+                    id: over
+                    onHoveredChanged: root.hold(hovered || levels.pressed)
                 }
 
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: 24 + 30 * (1 - reveal)
-                width: 300
-                height: 52
-                scale: 0.85 + 0.15 * reveal
-                opacity: Math.max(0, Math.min(1, reveal))
-                radius: 16
-                color: Theme.glass
-                border.color: Theme.border
-                border.width: 1
-
-                RowLayout {
+                // Slides out with the left edge, cut off at the frame
+                Item {
                     anchors.fill: parent
-                    anchors.leftMargin: 18
-                    anchors.rightMargin: 18
-                    spacing: 14
-
-                    Label {
-                        Layout.preferredWidth: 22
-                        text: root.icon
-                        font.pixelSize: 20
-                        color: root.off ? Theme.outline : Theme.primary
-                    }
-                    Rectangle {
-                        Layout.fillWidth: true
-                        implicitHeight: 8
-                        radius: 4
-                        color: Theme.track
-
-                        Rectangle {
-                            width: Math.max(root.value > 0 ? height : 0, parent.width * root.value)
-                            height: parent.height
-                            radius: 4
-                            color: root.off ? Theme.outline : Theme.primary
-                            Behavior on width { Glide { duration: Theme.glideFast } }
-                            Behavior on color { ColorFade { duration: Theme.fadeFast } }
+                    clip: true
+                    Row {
+                        id: levels
+                        readonly property bool pressed: volume.pressed || light.pressed || micLevel.pressed
+                        onPressedChanged: root.hold(over.hovered || pressed)
+                        x: 14
+                        y: 14
+                        spacing: 10
+                        LevelBar {
+                            id: micLevel
+                            visible: root.mic
+                            value: root.microphone?.volume ?? 0
+                            dim: root.microphone?.muted ?? true
+                            icon: dim ? "󰍭" : "󰍬"
+                            onMoved: v => root.microphone.volume = v
+                            onToggled: root.microphone.muted = !root.microphone.muted
                         }
-                    }
-                    Label {
-                        Layout.preferredWidth: 34
-                        horizontalAlignment: Text.AlignRight
-                        text: root.off ? "off" : Math.round(root.value * 100) + "%"
-                        color: root.off ? Theme.outline : Theme.text
+                        LevelBar {
+                            id: volume
+                            value: root.speaker?.volume ?? 0
+                            dim: root.speaker?.muted ?? true
+                            icon: dim ? "󰝟" : value < 0.34 ? "󰕿" : value < 0.67 ? "󰖀" : "󰕾"
+                            onMoved: v => root.speaker.volume = v
+                            onToggled: root.speaker.muted = !root.speaker.muted
+                        }
+                        LevelBar {
+                            id: light
+                            value: Sys.brightness
+                            icon: value < 0.34 ? "󰃞" : value < 0.67 ? "󰃟" : "󰃠"
+                            onMoved: v => Sys.setBrightness(v)
+                        }
                     }
                 }
             }

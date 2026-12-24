@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 
-// New notifications, top right on the monitor in use.
+// New notifications, in a drawer in the top right corner of the monitor in use.
 PanelWindow {
     id: win
 
@@ -11,40 +11,46 @@ PanelWindow {
     onWantedChanged: {
         if (wanted) {
             screen = Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0];
-            leaving.stop();
             visible = true;
-        } else {
-            leaving.restart();
         }
     }
-    Timer { id: leaving; interval: 350; onTriggered: win.visible = false }
 
     visible: false
     anchors { top: true; right: true }
-    exclusionMode: ExclusionMode.Normal
-    exclusiveZone: 0
-    implicitWidth: 400
-    implicitHeight: 760
+    exclusionMode: ExclusionMode.Ignore
+    implicitWidth: 460
+    implicitHeight: 800
     color: "transparent"
-    mask: Region { item: area }
+    mask: Region { item: drawer }
 
     WlrLayershell.namespace: "quickshell:notifications"
     WlrLayershell.layer: WlrLayer.Overlay
 
-    Item {
-        id: area
-        x: 10
-        y: 8
-        width: 380
-        height: Math.min(view.contentHeight, view.height)
+    Drawer {
+        id: drawer
+        readonly property int inset: Sys.inset(win.screen)
+        anchors { top: parent.top; right: parent.right; margins: inset }
+        width: 400
+        height: win.wanted ? Math.min(view.contentHeight + 20, win.height - 40) : 0
+        corner: "top"
+        Behavior on height {
+            NumberAnimation {
+                duration: win.wanted ? Theme.move : Theme.glide
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: win.wanted ? Theme.curveOpen : Theme.curveStandard
+                onRunningChanged: if (!running && !win.wanted) win.visible = false
+            }
+        }
     }
 
     ListView {
         id: view
-        x: 10
-        y: 8
+        x: drawer.x + 10
+        y: drawer.y
         width: 380
-        height: parent.height - 16
+        height: drawer.height
+        topMargin: 10
+        clip: true
         spacing: 8
         interactive: false
         model: ScriptModel { values: Notifs.popups }
@@ -53,7 +59,6 @@ PanelWindow {
             required property var modelData
             entry: modelData
             width: view.width
-            solid: true
         }
 
         add: Transition { Move { property: "x"; from: 400; to: 0 } }

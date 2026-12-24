@@ -10,7 +10,6 @@ Item {
 
     required property var entry
     property bool showApp: true
-    property bool solid: false // popup: own glass background
     property date now: new Date()
     property bool expanded: false
 
@@ -38,9 +37,9 @@ Item {
         width: parent.width
         height: column.implicitHeight + 24
         radius: Theme.radius
-        color: root.solid ? Theme.glass : hover.hovered ? Theme.hover : Theme.card
-        border.width: root.solid || root.critical ? 1 : 0
-        border.color: root.critical ? Theme.error : Theme.border
+        color: hover.hovered ? Theme.hover : Theme.card
+        border.width: root.critical ? 1 : 0
+        border.color: Theme.error
         opacity: 1 - Math.min(0.8, Math.abs(x) / width)
         Behavior on color { ColorFade { duration: Theme.fadeFast } }
         Behavior on x { enabled: !drag.active; Move { duration: Theme.moveFast } }

@@ -124,8 +124,9 @@ Scope {
 
             // The panel with some room around it: brushing past the border is not leaving
             Item {
-                anchors { top: panel.top; topMargin: -80; bottom: parent.bottom; right: parent.right }
+                anchors { bottom: parent.bottom; right: parent.right }
                 width: panel.width + 90
+                height: panel.height + 90
                 HoverHandler {
                     onHoveredChanged: {
                         if (!hovered)
@@ -137,165 +138,176 @@ Scope {
             }
             Timer { id: leaving; interval: 1500; onTriggered: if (!root.held) root.open = false }
 
-            Rectangle {
-                id: panel
-                readonly property real limit: parent.height - 72
-                readonly property real wanted: Math.min(limit, column.height + 102)
-                width: 380
-                height: wanted
-                Behavior on height { Glide {} }
-                anchors { bottom: parent.bottom; bottomMargin: 2 * Theme.frame }
-                x: parent.width - (width + 2 * Theme.frame) * win.reveal
-                radius: 18
-                color: Theme.glass
-                // Fades while it waits, so the closing never comes as a surprise
-                states: State {
-                    name: "fading"
-                    when: !root.held && (leaving.running || !root.open)
-                    PropertyChanges { panel.opacity: 0.55 }
-                }
-                transitions: [
-                    Transition { to: "fading"; NumberAnimation { property: "opacity"; duration: 1300; easing.type: Easing.InQuad } },
-                    Transition { to: ""; Fade { property: "opacity"; duration: Theme.fadeFast } }
-                ]
-                border.width: 1
-                border.color: Theme.border
-                MouseArea { anchors.fill: parent }
+            Drawer {
+                x: room.x + panel.x
+                y: panel.y
+                width: room.width - panel.x
+                height: panel.height
+                corner: "bottom"
+            }
+            // Cuts the panel off at the frame while it slides
+            Item {
+                id: room
+                width: parent.width - Sys.inset(win.screen)
+                height: parent.height - Sys.inset(win.screen)
+                clip: true
 
-                Label { x: 20; y: 21; text: "Notes"; font.pixelSize: 17; font.weight: Font.Bold }
-                Row {
-                    anchors { right: parent.right; rightMargin: 14; top: parent.top; topMargin: 14 }
-                    spacing: 6
-                    TextButton {
-                        visible: Notes.removed !== null
-                        text: "Undo delete"
-                        onClicked: { const i = Notes.removed.index; Notes.restore(); win.focusNote(i); }
+                Item {
+                    id: panel
+                    readonly property real limit: parent.height - 72
+                    readonly property real wanted: Math.min(limit, column.height + 102)
+                    width: 380
+                    height: wanted
+                    Behavior on height { Glide {} }
+                    anchors.bottom: parent.bottom
+                    x: parent.width - width * win.reveal
+                    // Fades while it waits, so the closing never comes as a surprise
+                    states: State {
+                        name: "fading"
+                        when: !root.held && (leaving.running || !root.open)
+                        PropertyChanges { panel.opacity: 0.4 }
                     }
-                    IconButton { icon: "󰐕"; filled: true; onClicked: win.create() }
-                }
+                    transitions: [
+                        Transition { to: "fading"; NumberAnimation { property: "opacity"; duration: 1300; easing.type: Easing.InQuad } },
+                        Transition { to: ""; Fade { property: "opacity"; duration: Theme.fadeFast } }
+                    ]
+                    MouseArea { anchors.fill: parent }
 
-                Flickable {
-                    id: flick
-                    anchors { fill: parent; topMargin: 62; bottomMargin: 40; leftMargin: 14; rightMargin: 14 }
-                    contentHeight: column.height
-                    boundsBehavior: Flickable.StopAtBounds
-                    clip: true
-
-                    // Keeps the line being typed on the screen
-                    function show(top: real, bottom: real): void {
-                        const room = panel.limit - 102; // `height` is still growing
-                        if (top < contentY)
-                            contentY = Math.max(0, top);
-                        else if (bottom > contentY + room)
-                            contentY = bottom - room;
+                    Label { x: 20; y: 21; text: "Notes"; font.pixelSize: 17; font.weight: Font.Bold }
+                    Row {
+                        anchors { right: parent.right; rightMargin: 14; top: parent.top; topMargin: 14 }
+                        spacing: 6
+                        TextButton {
+                            visible: Notes.removed !== null
+                            text: "Undo delete"
+                            onClicked: { const i = Notes.removed.index; Notes.restore(); win.focusNote(i); }
+                        }
+                        IconButton { icon: "󰐕"; filled: true; onClicked: win.create() }
                     }
 
-                    Column {
-                        id: column
-                        width: parent.width
-                        spacing: 10
-                        move: Transition { Glide { property: "y" } }
+                    Flickable {
+                        id: flick
+                        anchors { fill: parent; topMargin: 62; bottomMargin: 40; leftMargin: 14; rightMargin: 14 }
+                        contentHeight: column.height
+                        boundsBehavior: Flickable.StopAtBounds
+                        clip: true
 
-                        Repeater {
-                            id: notes
-                            model: Notes.list
-                            Rectangle {
-                                id: note
-                                required property int index
-                                required property string body
-                                required property int tint
-                                required property double time
-                                readonly property color paint: Notes.tints[tint]
+                        // Keeps the line being typed on the screen
+                        function show(top: real, bottom: real): void {
+                            const room = panel.limit - 102; // `height` is still growing
+                            if (top < contentY)
+                                contentY = Math.max(0, top);
+                            else if (bottom > contentY + room)
+                                contentY = bottom - room;
+                        }
 
-                                function edit(): void {
-                                    area.forceActiveFocus();
-                                    area.cursorPosition = area.length;
-                                }
+                        Column {
+                            id: column
+                            width: parent.width
+                            spacing: 10
+                            move: Transition { Glide { property: "y" } }
 
-                                width: column.width
-                                height: Math.max(56, area.implicitHeight) + 50
-                                radius: Theme.radius
-                                color: Qt.tint(Theme.surface, Qt.alpha(paint, area.activeFocus ? 0.24 : 0.15))
-                                border.width: 1
-                                border.color: Qt.alpha(paint, area.activeFocus ? 0.9 : 0.3)
-                                Behavior on color { ColorFade {} }
-                                Behavior on border.color { ColorFade {} }
+                            Repeater {
+                                id: notes
+                                model: Notes.list
+                                Rectangle {
+                                    id: note
+                                    required property int index
+                                    required property string body
+                                    required property int tint
+                                    required property double time
+                                    readonly property color paint: Notes.tints[tint]
 
-                                Fade on opacity { from: 0; to: 1 }
-
-                                HoverHandler { id: hover }
-                                MouseArea { anchors.fill: parent; cursorShape: Qt.IBeamCursor; onClicked: { root.held = true; note.edit(); } }
-
-                                TextEdit {
-                                    id: area
-                                    anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
-                                    Component.onCompleted: text = note.body
-                                    onTextChanged: Notes.edit(note.index, text)
-                                    textFormat: TextEdit.PlainText
-                                    wrapMode: TextEdit.Wrap
-                                    selectByMouse: true
-                                    color: Theme.text
-                                    selectionColor: note.paint
-                                    selectedTextColor: Theme.surface
-                                    font.family: Theme.font
-                                    font.pixelSize: 14
-                                    renderType: Text.NativeRendering
-                                    onCursorPositionChanged: root.held = true
-                                    onCursorRectangleChanged: if (activeFocus) flick.show(note.y + cursorRectangle.y, note.y + cursorRectangle.y + cursorRectangle.height + 50)
-                                    Keys.onPressed: event => {
-                                        const ctrl = event.modifiers & Qt.ControlModifier;
-                                        event.accepted = true;
-                                        if (event.key === Qt.Key_Escape) root.open = false;
-                                        else if (event.key === Qt.Key_Tab) win.focusNote((note.index + 1) % notes.count);
-                                        else if (event.key === Qt.Key_Backtab) win.focusNote((note.index + notes.count - 1) % notes.count);
-                                        else if (ctrl && event.key === Qt.Key_N) win.create();
-                                        else if (ctrl && event.key === Qt.Key_D) win.remove(note.index);
-                                        else event.accepted = false;
+                                    function edit(): void {
+                                        area.forceActiveFocus();
+                                        area.cursorPosition = area.length;
                                     }
-                                    Label { visible: !area.length; text: "Write something"; font.pixelSize: 14; color: Theme.outline }
-                                }
 
-                                Label {
-                                    anchors { left: parent.left; bottom: parent.bottom; leftMargin: 14; bottomMargin: 11 }
-                                    text: Qt.formatDateTime(new Date(note.time), "dd MMM HH:mm")
-                                    font.pixelSize: 11
-                                    color: Theme.textDim
-                                }
-                                Row {
-                                    anchors { right: parent.right; bottom: parent.bottom; rightMargin: 8; bottomMargin: 6 }
-                                    spacing: 2
-                                    opacity: hover.hovered || area.activeFocus ? 1 : 0
-                                    Behavior on opacity { Fade { duration: Theme.fadeFast } }
-                                    Repeater {
-                                        model: Notes.tints
-                                        Item {
-                                            id: dot
-                                            required property color modelData
-                                            required property int index
-                                            width: 20
-                                            height: 26
-                                            Rectangle {
-                                                anchors.centerIn: parent
-                                                width: dot.index === note.tint ? 13 : 9
-                                                height: width
-                                                radius: width / 2
-                                                color: dot.modelData
-                                                Behavior on width { Glide { duration: Theme.glideFast } }
-                                            }
-                                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Notes.paint(note.index, dot.index) }
+                                    width: column.width
+                                    height: Math.max(56, area.implicitHeight) + 50
+                                    radius: Theme.radius
+                                    color: Qt.tint(Theme.surface, Qt.alpha(paint, area.activeFocus ? 0.24 : 0.15))
+                                    border.width: 1
+                                    border.color: Qt.alpha(paint, area.activeFocus ? 0.9 : 0.3)
+                                    Behavior on color { ColorFade {} }
+                                    Behavior on border.color { ColorFade {} }
+
+                                    Fade on opacity { from: 0; to: 1 }
+
+                                    HoverHandler { id: hover }
+                                    MouseArea { anchors.fill: parent; cursorShape: Qt.IBeamCursor; onClicked: { root.held = true; note.edit(); } }
+
+                                    TextEdit {
+                                        id: area
+                                        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
+                                        Component.onCompleted: text = note.body
+                                        onTextChanged: Notes.edit(note.index, text)
+                                        textFormat: TextEdit.PlainText
+                                        wrapMode: TextEdit.Wrap
+                                        selectByMouse: true
+                                        color: Theme.text
+                                        selectionColor: note.paint
+                                        selectedTextColor: Theme.surface
+                                        font.family: Theme.font
+                                        font.pixelSize: 14
+                                        renderType: Text.NativeRendering
+                                        onCursorPositionChanged: root.held = true
+                                        onCursorRectangleChanged: if (activeFocus) flick.show(note.y + cursorRectangle.y, note.y + cursorRectangle.y + cursorRectangle.height + 50)
+                                        Keys.onPressed: event => {
+                                            const ctrl = event.modifiers & Qt.ControlModifier;
+                                            event.accepted = true;
+                                            if (event.key === Qt.Key_Escape) root.open = false;
+                                            else if (event.key === Qt.Key_Tab) win.focusNote((note.index + 1) % notes.count);
+                                            else if (event.key === Qt.Key_Backtab) win.focusNote((note.index + notes.count - 1) % notes.count);
+                                            else if (ctrl && event.key === Qt.Key_N) win.create();
+                                            else if (ctrl && event.key === Qt.Key_D) win.remove(note.index);
+                                            else event.accepted = false;
                                         }
+                                        Label { visible: !area.length; text: "Write something"; font.pixelSize: 14; color: Theme.outline }
                                     }
-                                    IconButton { icon: "󰩹"; iconSize: 14; implicitWidth: 28; implicitHeight: 26; onClicked: win.remove(note.index) }
+
+                                    Label {
+                                        anchors { left: parent.left; bottom: parent.bottom; leftMargin: 14; bottomMargin: 11 }
+                                        text: Qt.formatDateTime(new Date(note.time), "dd MMM HH:mm")
+                                        font.pixelSize: 11
+                                        color: Theme.textDim
+                                    }
+                                    Row {
+                                        anchors { right: parent.right; bottom: parent.bottom; rightMargin: 8; bottomMargin: 6 }
+                                        spacing: 2
+                                        opacity: hover.hovered || area.activeFocus ? 1 : 0
+                                        Behavior on opacity { Fade { duration: Theme.fadeFast } }
+                                        Repeater {
+                                            model: Notes.tints
+                                            Item {
+                                                id: dot
+                                                required property color modelData
+                                                required property int index
+                                                width: 20
+                                                height: 26
+                                                Rectangle {
+                                                    anchors.centerIn: parent
+                                                    width: dot.index === note.tint ? 13 : 9
+                                                    height: width
+                                                    radius: width / 2
+                                                    color: dot.modelData
+                                                    Behavior on width { Glide { duration: Theme.glideFast } }
+                                                }
+                                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Notes.paint(note.index, dot.index) }
+                                            }
+                                        }
+                                        IconButton { icon: "󰩹"; iconSize: 14; implicitWidth: 28; implicitHeight: 26; onClicked: win.remove(note.index) }
+                                    }
                                 }
                             }
                         }
                     }
-                }
-                Label {
-                    anchors { left: parent.left; bottom: parent.bottom; leftMargin: 20; bottomMargin: 14 }
-                    text: "Ctrl+N new   Ctrl+D delete   Tab next   Esc close"
-                    font.pixelSize: 11
-                    color: Theme.outline
+                    Label {
+                        anchors { left: parent.left; bottom: parent.bottom; leftMargin: 20; bottomMargin: 14 }
+                        text: "Ctrl+N new   Ctrl+D delete   Tab next   Esc close"
+                        font.pixelSize: 11
+                        color: Theme.outline
+                    }
                 }
             }
         }

@@ -77,6 +77,7 @@ Scope {
             property bool pinned: false
             property bool animate: false
             property int duration: Theme.move
+            property int heading: 0       // 1 down, -1 up: that edge of a moving popout leads
             property Item hovered: null   // bar entry under the mouse
 
             function present(target: Item, name: string): void {
@@ -88,6 +89,7 @@ Scope {
                 }
                 animate = true;
                 duration = Theme.move;
+                heading = open && item !== target ? Math.sign(target.mapToItem(slide, 0, 0).y - pop.itemY) : 0;
                 item = target;
                 current = name;
                 open = true;
@@ -95,6 +97,7 @@ Scope {
             function dismiss(): void {
                 openTimer.stop();
                 duration = Theme.glideFast;
+                heading = 0;
                 pinned = false;
                 open = false;
             }
@@ -220,17 +223,21 @@ Scope {
                     readonly property real goalHeight: win.open ? win.page.implicitHeight : itemHeight
                     readonly property real edge: Theme.frame + Theme.frameRadius + Theme.radius // room for the corner
                     readonly property real wantedY: itemY + (itemHeight - goalHeight) / 2
+                    readonly property real goalY: wantedY < edge ? Theme.frame : wantedY + goalHeight > slide.height - edge ? slide.height - Theme.frame - goalHeight : wantedY
+                    // The edges move on their own: the popout stretches on the way and settles
+                    property real head: goalY
+                    property real foot: goalY + goalHeight
                     readonly property bool atTop: y < edge
                     readonly property bool atBottom: y + height > slide.height - edge
 
                     x: win.side
                     width: win.open ? win.page.implicitWidth : 0
-                    height: goalHeight
-                    y: wantedY < edge ? Theme.frame : wantedY + goalHeight > slide.height - edge ? slide.height - Theme.frame - goalHeight : wantedY
+                    y: head
+                    height: Math.max(0, foot - head)
                     clip: true
 
-                    Behavior on y { enabled: win.animate; Glide { duration: win.duration } }
-                    Behavior on height { enabled: win.animate; Glide { duration: win.duration } }
+                    Behavior on head { enabled: win.animate; Glide { duration: win.duration * (1 + 0.3 * win.heading) } }
+                    Behavior on foot { enabled: win.animate; Glide { duration: win.duration * (1 - 0.3 * win.heading) } }
                     Behavior on width {
                         enabled: win.animate
                         NumberAnimation {

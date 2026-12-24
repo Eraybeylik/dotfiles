@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 
 // System numbers and script states shown in the bar, polled once for all monitors.
@@ -30,6 +31,11 @@ Singleton {
     property bool nightLight: false
     property bool ebook: false
 
+    // Width of the frame on a screen: a fullscreen window covers it
+    function inset(screen: ShellScreen): int {
+        const windows = Hyprland.monitorFor(screen)?.activeWorkspace?.toplevels.values ?? [];
+        return windows.some(t => t.wayland?.fullscreen) ? 0 : Theme.frame;
+    }
     function push(list: var, value: real): var {
         return [...list, value].slice(-40);
     }
