@@ -45,6 +45,7 @@ PACMAN_PKGS=(
   capitaine-cursors
   brightnessctl
   btop
+  cava
   cliphist
   curl
   ddcutil

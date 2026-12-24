@@ -14,7 +14,7 @@ Rounded glass windows, a desktop shell written in Quickshell, and one fixed high
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Last Commit](https://img.shields.io/github/last-commit/Eraybeylik/dotfiles)](https://github.com/Eraybeylik/dotfiles/commits/main)
 
-<img src="assets/screenshots/hyprland-desktop.webp" alt="Arch + Hyprland desktop: two dark glass windows over the wallpaper, floating Quickshell bar on top" width="100%">
+<img src="assets/screenshots/hyprland-desktop.webp" alt="Arch + Hyprland desktop: two dark glass windows over the wallpaper, Quickshell frame with the bar on the left" width="100%">
 
 </div>
 
@@ -57,14 +57,16 @@ The two setups share one visual language, but they are built for very different 
 
 | | |
 |---|---|
+| <img src="assets/screenshots/hyprland-dashboard.webp" alt="Big panel with calendar, weather, music and system rings"> | <img src="assets/screenshots/hyprland-performance.webp" alt="Performance page with load graphs"> |
+| **Big panel** (hover the clock): calendar, weather, music, timers | **Performance page** of the same panel |
 | <img src="assets/screenshots/hyprland-menu.webp" alt="App menu with six pages and a pixel penguin"> | <img src="assets/screenshots/hyprland-workspace-map.webp" alt="Ten workspaces as small screens with window previews"> |
-| **Menu** (`SUPER + R`): apps, windows, clipboard, web, keys, system; also a calculator and timers | **Workspace map** (`SUPER + TAB`): every window where it is, drag one to move it |
+| **Menu** (`SUPER + R`): apps, windows, clipboard, web, keys, system; also a calculator, timers and `>` commands | **Workspace map** (`SUPER + TAB`): every window where it is, drag one to move it |
 | <img src="assets/screenshots/hyprland-quick-settings.webp" alt="Quick settings with notifications below"> | <img src="assets/screenshots/hyprland-notes.webp" alt="Sticky notes in the bottom right corner"> |
 | **Quick settings and notifications** (`SUPER + N`) | **Sticky notes**: rest the pointer in the bottom right corner |
 | <img src="assets/screenshots/hyprland-wallpaper-picker.webp" alt="Slanted wallpaper previews with a colour filter"> | <img src="assets/screenshots/hyprland-power-menu.webp" alt="Power menu with slanted cards"> |
 | **Wallpaper picker** (`SUPER + SHIFT + W`) | **Power menu** (`SUPER + ESCAPE`) |
-| <img src="assets/screenshots/hyprland-lock.webp" alt="Lock screen drawn as a terminal with a hooded penguin"> | |
-| **Lock screen** (`SUPER + L`) | |
+| <img src="assets/screenshots/hyprland-lock.webp" alt="Lock screen drawn as a terminal with a hooded penguin"> | <img src="assets/screenshots/hyprland-notifications.webp" alt="Grouped notifications at the top, a toast at the bottom"> |
+| **Lock screen** (`SUPER + L`) | **Notifications** grouped by app, short toasts in the bottom corner |
 
 ### Kali · i3 (VM)
 
@@ -90,7 +92,7 @@ Every top-level directory is a **GNU Stow package**: its contents mirror `$HOME`
 │   ├── reboot-to-windows   UEFI BootNext helper behind the system menu
 │   └── sddm/               Login theme (QML) + setup script
 ├── assets/screenshots/     Images used by this README
-├── wallpapers/             12 wallpapers (see Wallpapers below)
+├── wallpapers/             31 wallpapers (see Wallpapers below)
 │
 │   ── used by both setups (Kali uses zsh, starship, rofi) ──
 ├── zsh/                    .zshrc, aliases (Zinit, fzf, atuin, zoxide, direnv)
@@ -126,10 +128,10 @@ Personal Wayland desktop: one fixed palette across every app, a Lua-configured H
 
 - **One palette, everywhere.** `matugen/palette.json` is rendered into GTK, Qt, Kitty, Rofi, Hyprland, hyprlock, the SDDM login screen, starship, and an Obsidian snippet in one pass; Quickshell reads the same file directly. Any wallpaper works, because wallpapers never touch the colours.
 - **Hyprland in Lua.** `hyprland.lua` / `keybinds.lua` / `programs.lua` use Hyprland's native Lua config (0.55+) instead of raw `hyprland.conf`: real variables, loops, and shared program definitions.
-- **Modern glass desktop.** Rounded windows with a thin blue-violet border and a neutral shadow, a floating translucent bar, matching menus, panels and notifications, calm `popin` animations, and a dense blurred terminal that stays readable on every wallpaper.
+- **Modern glass desktop.** Rounded windows with a thin blue-violet border and a neutral shadow, a thin frame around the screen with the bar on its left side, panels that grow out of that frame, one set of motion curves, and a dense blurred terminal that stays readable on every wallpaper.
 - **One shell for everything.** Bar, menus, notifications, volume popup, wallpaper picker, power menu, sticky notes and lock screen are one [Quickshell](https://quickshell.org) configuration, so they share the same colours, corners and motion.
-- **One menu, six pages.** `SUPER + R` searches apps, does maths (`12*4`) and starts timers (`10m tea`). `Tab` moves on to windows, clipboard, web, a live shortcut list and system actions.
-- **Laptop-aware.** Clamshell mode when docked, a caffeine toggle, a staged `hypridle` (lock, screen off, hibernate on battery only), automatic power profile, and brightness synced to external monitors over DDC/CI.
+- **One menu, six pages.** `SUPER + R` searches apps, does maths (`12*4`) and starts timers (`10m tea`); `>` lists commands. `Tab` moves on to windows, clipboard, web, a live shortcut list and system actions.
+- **Laptop-aware.** Clamshell mode when docked, caffeine with an optional end time, a staged `hypridle` (lock, screen off, hibernate on battery only), automatic power profile, and brightness synced to external monitors over DDC/CI.
 - **Reproducible.** `install.sh` takes a bare Arch install to the full desktop: packages, AUR, services, dotfiles, shell.
 - **Fast shell.** Zsh + Zinit in turbo mode, cached tool init, `zsh-vi-mode`, fzf-tab, autosuggestions, Atuin history, direnv, Yazi, delta for git.
 
@@ -138,7 +140,7 @@ Personal Wayland desktop: one fixed palette across every app, a Lua-configured H
 | Config | Purpose |
 |---|---|
 | `hyprland` | Compositor, keybinds, hypridle, hyprlock, helper scripts (Lua config) |
-| `quickshell` | Desktop shell: bar and panels, menus, notifications, on-screen display, notes, lock screen |
+| `quickshell` | Desktop shell: frame, bar and panels, menus, notifications, on-screen display, notes, lock screen |
 | `kitty` | Terminal, dark glass with fixed ANSI colours |
 | `rofi` | Launcher and window switcher on Kali; on Arch only the launcher, when Quickshell is not running |
 | `qtct` | Qt 5 / Qt 6 apps: Fusion style with the shared palette |
@@ -190,11 +192,11 @@ All of it lives in `hyprland/.config/hypr/hyprland.lua`:
 |---|---|
 | Windows | `rounding = 12`, `border_size = 2`, `gaps_in = 5`, `gaps_out = 10` |
 | Border / shadow | Gradient border from the palette (`matugen/colors.lua`, falls back to static colours), neutral black shadow, no glow |
-| Depth | `dim_inactive` at 10%, so the focused window stands out |
+| Depth | `dim_inactive` at 5%, so the focused window stands out |
 | Blur | Size 6, 3 passes, `brightness 0.85`, light vibrancy; motion blur off (it caused stutter) |
 | Glass layers | `layer_rule`s blur the Quickshell panels and Rofi |
 | Terminal | Blurred like every other window; opacity comes from Kitty itself (`background_opacity 0.88`) |
-| Animations | Soft `popin 94%` for windows, `fade` for workspaces, calm layer slides |
+| Animations | Soft `popin 94%` for windows, `fade` for workspaces. The shell has its own curves in `quickshell/.config/quickshell/Theme.qml`; `tempo` there slows down or speeds up all of them |
 | Cursor / icons / fonts | Capitaine cursors (32), Papirus-Dark icons, `adw-gtk3-dark`, GeistMono Nerd Font |
 
 **Readable terminal.** Background and ANSI colours are fixed (`matugen/templates/kitty-colors.conf`), so red, green and yellow keep their meaning and no wallpaper can wash the text out. Lower or raise the opacity live with `Ctrl+Shift+P` / `Ctrl+Shift+O`.
@@ -272,8 +274,10 @@ The full list is always one keypress away (`SUPER + K`), generated from `keybind
 | `CTRL + ESCAPE` | Hide or show the bar |
 | `SUPER + CTRL + I` | Caffeine toggle (hold off idle/lock) |
 | `SUPER + CTRL + N` | Night light (warm screen filter) |
+| `SUPER + CTRL + P` | Performance mode: no animations, blur, shadows or gaps |
 | `SUPER + CTRL + G` | E-book mode (grayscale screen filter) |
 | `SUPER + CTRL + Z` / `+ ALT + Z` | Screen zoom in / reset |
+| Touchpad, 3 fingers | Sideways: change workspace, up: scratchpad, down: workspace map |
 | Lid close / open | Clamshell mode when an external monitor is attached |
 
 </details>
@@ -319,14 +323,18 @@ The whole desktop shell lives in `quickshell/.config/quickshell/` and runs as a 
 
 | Part | Behaviour |
 |---|---|
-| Bar | Workspaces and window title, clock, status on the right. Hover an entry for its panel (calendar, media, CPU, memory, network, volume, battery), click to pin it. Media, VPN and updates appear only when there is something to show |
+| Frame and bar | A thin frame around the screen; the bar is its left side, with clock, workspaces, window title and status. Hover an entry for its panel, click to pin it. Panels grow out of the frame. Media, VPN and updates appear only when there is something to show |
+| Big panel | Behind the clock, four pages: home (calendar, weather, music, timers), performance, music with a live spectrum (`cava`), weather |
+| Weather | From [open-meteo.com](https://open-meteo.com), no key. Nothing is requested until you type a city on the weather page; it is kept in `~/.local/state/quickshell/weather.json`, outside this repository |
 | Privacy | An icon in the bar while the microphone, the camera or the screen is in use; click the microphone to mute it |
-| Menu | Six pages: apps, windows, clipboard, web, keys, system. Type `12*4` or `5 km to mi` for the calculator, `10m tea` for a timer |
+| Menu | Six pages: apps, windows, clipboard, web, keys, system. Type `12*4` or `5 km to mi` for the calculator, `10m tea` for a timer, `>` for commands. On the apps page `Ctrl+P` pins an app, `Ctrl+H` hides it, `Ctrl+Shift+H` shows the hidden ones |
 | Workspace map | Ten workspaces and the scratchpad as small screens; type to filter, arrows to move, drag a window to another workspace |
-| Notifications | Popups, history in the quick settings panel, do not disturb |
+| Notifications | Popups grouped by app, history in the quick settings panel, do not disturb. Short toasts in the bottom corner for things like caffeine or VPN changes |
+| Quick settings | Wi-Fi, Bluetooth, night light, e-book, performance mode, caffeine (with a time limit), volume and brightness |
+| Desktop clock | Large clock on the wallpaper |
 | Wallpaper picker | Slanted previews, colour filter, search, random |
 | Sticky notes | Rest the pointer in the bottom right corner. Kept in `~/.local/state/quickshell/notes.json`, outside this repository |
-| Lock screen | `lock.qml`, a separate process: a crash of the shell never unlocks anything. If it fails, the session stays locked and hyprlock takes over |
+| Lock screen | A penguin that opens into a terminal: system load, music, and the number of notifications per app, never their text. `lock.qml` is a separate process: a crash of the shell never unlocks anything. If it fails, the session stays locked and hyprlock takes over |
 
 The web page of the menu reads its sites from `webapps.list`. Useful commands:
 
@@ -347,7 +355,8 @@ Everything in `hyprland/.config/hypr/scripts/`, used by the keybinds and the she
 | `lock.sh` | Locks with the Quickshell lock screen, hyprlock as fallback |
 | `brightness.sh` | Laptop panel first; external monitors follow over DDC/CI after a short debounce |
 | `volume.sh` | Volume and mute keys |
-| `caffeine.sh` | Holds a systemd idle inhibitor (`hypridle` keeps running, so locking still works) |
+| `performance.sh` | Performance mode: turns the effects off and puts the old values back |
+| `caffeine.sh` | Holds a systemd idle inhibitor, `on 60` for 60 minutes (`hypridle` keeps running, so locking still works) |
 | `screen-filter.sh` | Full-screen shaders: `warm` (night light) / `grayscale` (e-book) |
 | `lid.sh` | Clamshell mode: disables the internal panel on lid close only if an external monitor is active |
 | `power-auto.sh` | Balanced by default, power-saver on battery at ≤30%, balanced again when plugged in or above 35%; a manual pick sticks until the next transition. Critical "plug in" notification at ≤10% |
@@ -549,7 +558,7 @@ These are personal configs shared for reference. Check these before using them a
 
 ## 🌄 Wallpapers
 
-`wallpapers/` holds 12 images (about 15 MB) that the picker uses. **They are third-party artwork** (game, film and Linux themed) collected from the web; sources are listed where known. **They are not covered by this repository's licence** and no rights in them are granted: they belong to their respective authors. Some screenshots in `assets/screenshots/` show one of them in the background.
+`wallpapers/` holds 31 images (about 29 MB) that the picker uses. **They are third-party artwork** (landscapes, game, film and Linux themed) collected from the web and from other dotfiles repositories; sources are listed where known. **They are not covered by this repository's licence** and no rights in them are granted: they belong to their respective authors. Some screenshots in `assets/screenshots/` show one of them in the background.
 
 If you are an author and want an image credited or removed, please open an issue. If you fork this repo, replace them with your own images or ones you have the right to redistribute. Details: [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
@@ -560,7 +569,7 @@ This setup stands on other people's work. Files that come from them keep their o
 | Project | Used for | Licence |
 |---|---|---|
 | [HyDE Project](https://github.com/HyDE-Project/HyDE) (and [adi1090x/rofi](https://github.com/adi1090x/rofi)) | Origin of the Rofi launcher and applets under `rofi/` (since rewritten) | GPL-3.0 |
-| [caelestia](https://github.com/caelestia-dots/shell) | Animation curves and the popout idea in Quickshell | GPL-3.0 |
+| [caelestia](https://github.com/caelestia-dots/shell) | Animation curves; ideas for the frame, the panels that grow out of it, the big panel and the toasts | GPL-3.0 |
 | [serpantinum](https://github.com/ilyamiro/serpantinum) | Ideas only: slanted previews, page tabs | AGPL-3.0 |
 | [quickshell-overview](https://github.com/Shanu-Kumawat/quickshell-overview), [pocket-dots](https://github.com/diegoMalagrida/pocket-dots) | Idea only: workspace map | MIT, GPL-3.0 |
 | [Catppuccin](https://github.com/catppuccin/kitty) | Kitty colour theme, palette values | MIT |
