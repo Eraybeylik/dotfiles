@@ -4,18 +4,19 @@ import Quickshell
 import Quickshell.Services.Pipewire
 import qs
 
-// Output, microphone, output device and per-app volume.
+// Output, microphone, their devices and per-app volume.
 Item {
     id: root
     required property var bar
 
     readonly property var sinks: Pipewire.nodes.values.filter(n => n.type === PwNodeType.AudioSink)
+    readonly property var sources: Pipewire.nodes.values.filter(n => n.type === PwNodeType.AudioSource)
     readonly property var streams: Pipewire.nodes.values.filter(n => n.type === PwNodeType.AudioOutStream)
 
     implicitWidth: 340
     implicitHeight: column.implicitHeight + 32
 
-    PwObjectTracker { objects: [...root.sinks, ...root.streams, Pipewire.defaultAudioSource] }
+    PwObjectTracker { objects: [...root.sinks, ...root.sources, ...root.streams] }
 
     component Level: RowLayout {
         id: level
@@ -66,6 +67,18 @@ Item {
                 text: modelData.description || modelData.name
                 selected: modelData === Pipewire.defaultAudioSink
                 onClicked: Pipewire.preferredDefaultAudioSink = modelData
+            }
+        }
+
+        Heading { text: "Microphone"; visible: root.sources.length > 1 }
+        Repeater {
+            model: root.sources.length > 1 ? root.sources : []
+            TextButton {
+                required property PwNode modelData
+                Layout.fillWidth: true
+                text: modelData.description || modelData.name
+                selected: modelData === Pipewire.defaultAudioSource
+                onClicked: Pipewire.preferredDefaultAudioSource = modelData
             }
         }
 

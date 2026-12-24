@@ -4,6 +4,7 @@ ShellRoot {
     Bar {}
     Osd {}
     NotifPopups {}
+    ToastPopups {}
     Wallpapers {}
     Menu {}
     Power {}

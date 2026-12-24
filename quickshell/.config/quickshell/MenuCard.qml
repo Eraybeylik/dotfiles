@@ -14,7 +14,7 @@ Item {
 
     property real shown: 1 // search results coming and going
 
-    opacity: progress * shown
+    opacity: progress * shown * (item.hidden ? 0.5 : 1)
     transform: Translate { x: root.kind === "row" ? -24 * (1 - root.progress) : 0; y: root.kind === "row" ? 0 : 18 * (1 - root.progress) }
 
     component Face: Rectangle {
@@ -72,6 +72,7 @@ Item {
                 Label { id: cap; anchors.centerIn: parent; anchors.verticalCenterOffset: -1; text: parent.modelData; font.pixelSize: 11; color: root.selected ? Theme.primary : Theme.textDim }
             }
         }
+        Label { visible: root.item.pinned ?? false; text: "󰐃"; font.pixelSize: 14; color: Theme.outline }
         Label { visible: root.selected && !root.item.caps; text: "󰌑"; font.pixelSize: 16; color: Theme.primary }
     }
 

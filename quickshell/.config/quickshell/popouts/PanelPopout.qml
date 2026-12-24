@@ -10,7 +10,7 @@ import qs
 Item {
     id: root
     required property var bar
-    property string page: "" // "", wifi, bluetooth
+    property string page: "" // "", wifi, bluetooth, caffeine
 
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi)?.networks.values.find(n => n.connected) ?? null
@@ -25,7 +25,10 @@ Item {
 
     implicitWidth: 400
     implicitHeight: column.implicitHeight + 32
-    Component.onCompleted: Notifs.panelOpen = true
+    Component.onCompleted: {
+        Notifs.panelOpen = true;
+        Sys.refreshToggles();
+    }
     Component.onDestruction: Notifs.panelOpen = false
 
     SystemClock { id: clock; precision: SystemClock.Minutes }
@@ -80,7 +83,10 @@ Item {
             QuickTile {
                 icon: active ? "󰅶" : "󰒲"
                 label: "Caffeine"
+                detail: Sys.caffeineTime
                 active: Sys.caffeine
+                expandable: true
+                onExpanded: root.show("caffeine")
                 onToggled: Quickshell.execDetached([Sys.scripts + "/caffeine.sh", "toggle"])
             }
             QuickTile {
@@ -93,6 +99,18 @@ Item {
                     if (root.adapter)
                         root.adapter.enabled = on;
                 }
+            }
+            QuickTile {
+                icon: "󰓅"
+                label: "Performance"
+                active: Sys.performance
+                onToggled: Quickshell.execDetached([Sys.scripts + "/performance.sh", "toggle"])
+            }
+            QuickTile {
+                icon: "󰂵"
+                label: "E-book mode"
+                active: Sys.ebook
+                onToggled: Quickshell.execDetached([Sys.scripts + "/screen-filter.sh", "grayscale"])
             }
         }
 
@@ -115,7 +133,7 @@ Item {
             Label {
                 Layout.fillWidth: true
                 Layout.leftMargin: 4
-                text: root.page === "wifi" ? "Wi-Fi networks" : root.page === "bluetooth" ? "Bluetooth devices" : "Notifications"
+                text: root.page === "wifi" ? "Wi-Fi networks" : root.page === "bluetooth" ? "Bluetooth devices" : root.page === "caffeine" ? "Keep the screen awake" : "Notifications"
                 font.weight: Font.Bold
             }
             TextButton { visible: root.page !== ""; text: "Back"; onClicked: root.page = "" }
@@ -126,9 +144,25 @@ Item {
             Layout.fillWidth: true
             visible: root.page !== ""
             active: visible
-            sourceComponent: root.page === "wifi" ? wifiList : bluetoothList
+            sourceComponent: ({ wifi: wifiList, bluetooth: bluetoothList, caffeine: caffeineTimes })[root.page]
             Component { id: wifiList; WifiList {} }
             Component { id: bluetoothList; BluetoothList { bar: root.bar } }
+            Component {
+                id: caffeineTimes
+                RowLayout {
+                    spacing: 6
+                    Repeater {
+                        model: [["1 hour", "60"], ["2 hours", "120"], ["No limit", ""]]
+                        TextButton {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                            text: modelData[0]
+                            onClicked: { Quickshell.execDetached([Sys.scripts + "/caffeine.sh", "on", modelData[1]]); root.page = ""; }
+                        }
+                    }
+                }
+            }
         }
 
         Label {

@@ -12,7 +12,7 @@ Singleton {
 
     readonly property string home: Quickshell.env("HOME")
     readonly property var pages: [
-        { id: "apps", name: "Apps", glyph: "󰀻", hint: "Search apps, 12*4 or 10m tea" },
+        { id: "apps", name: "Apps", glyph: "󰀻", hint: "Search apps, 12*4, 10m tea or > for commands" },
         { id: "windows", name: "Windows", glyph: "󱂬", hint: "Jump to a window" },
         { id: "clipboard", name: "Clipboard", glyph: "󰅍", hint: "Search the clipboard" },
         { id: "web", name: "Web", glyph: "󰖟", hint: "Search the web or pick a site" },
@@ -43,6 +43,10 @@ Singleton {
         return item.loose && i === q.length ? 1 : 0;
     }
     function list(page: string, query: string): var {
+        if (query.startsWith(">")) { // from any page
+            page = "commands";
+            query = query.slice(1);
+        }
         const all = root[page];
         const q = fold(query.trim());
         if (!q)
@@ -112,7 +116,7 @@ Singleton {
         return [{ key: "calc", name: value || "...", detail: "Enter copies the result" + whole, glyph: "󰃬", run: value ? () => root.run(`printf %s ${root.quote(value)} | wl-copy`) : null }];
     }
 
-    // ---- apps, most used first ----
+    // ---- apps: pinned, then most used first ----
     property var usage: ({})
     FileView {
         id: usageFile
@@ -121,7 +125,22 @@ Singleton {
         printErrors: false
         onLoaded: root.usage = JSON.parse(text() || "{}")
     }
-    readonly property var apps: DesktopEntries.applications.values.filter(a => !a.noDisplay).map(a => ({
+    property var marks: ({ pinned: [], hidden: [] })
+    property bool showHidden: false
+    FileView {
+        id: marksFile
+        path: root.home + "/.local/state/quickshell/app-marks.json"
+        blockLoading: true
+        printErrors: false
+        onLoaded: root.marks = Object.assign({ pinned: [], hidden: [] }, JSON.parse(text() || "{}"))
+    }
+    // kind: pinned or hidden
+    function mark(id: string, kind: string): void {
+        const ids = marks[kind];
+        marks = Object.assign({}, marks, { [kind]: ids.includes(id) ? ids.filter(i => i !== id) : [...ids, id] });
+        marksFile.setText(JSON.stringify(marks));
+    }
+    readonly property var apps: DesktopEntries.applications.values.filter(a => !a.noDisplay && (showHidden || !marks.hidden.includes(a.id))).map(a => ({
         key: a.id,
         name: a.name,
         detail: a.genericName || a.comment,
@@ -129,13 +148,15 @@ Singleton {
         icon: a.icon,
         glyph: "󰣆",
         loose: true,
+        pinned: marks.pinned.includes(a.id),
+        hidden: marks.hidden.includes(a.id),
         run: () => {
             root.usage = Object.assign({}, root.usage, { [a.id]: (root.usage[a.id] ?? 0) + 1 });
             usageFile.setText(JSON.stringify(root.usage));
             const command = [...a.command].map(root.quote).join(" ");
             root.run((a.workingDirectory ? `cd ${root.quote(a.workingDirectory)}; ` : "") + (a.runInTerminal ? "kitty " : "") + command);
         }
-    })).sort((a, b) => (usage[b.key] ?? 0) - (usage[a.key] ?? 0) || a.name.localeCompare(b.name))
+    })).sort((a, b) => b.pinned - a.pinned || (usage[b.key] ?? 0) - (usage[a.key] ?? 0) || a.name.localeCompare(b.name))
 
     // ---- windows, last used first, the current one at the end ----
     readonly property var windows: Hyprland.toplevels.values.filter(t => t.lastIpcObject.class !== undefined)
@@ -253,4 +274,15 @@ Singleton {
         ...power,
         { key: "bios", name: "BIOS", words: "firmware uefi reboot", glyph: "󰢻", run: () => root.run("systemctl reboot --firmware-setup") }
     ]
+
+    // ---- commands, after ">" ----
+    readonly property var commands: [
+        { key: "dnd", name: "Do not disturb", words: "silent notifications", glyph: "󰂛", on: Notifs.dnd, run: () => Notifs.dnd = !Notifs.dnd },
+        { key: "night", name: "Night light", words: "warm filter", glyph: "󰖔", on: Sys.nightLight, run: () => root.run(`${root.scripts}/screen-filter.sh warm`) },
+        { key: "ebook", name: "E-book mode", words: "gray filter", glyph: "󰂵", on: Sys.ebook, run: () => root.run(`${root.scripts}/screen-filter.sh grayscale`) },
+        { key: "performance", name: "Performance mode", words: "game fast animations blur", glyph: "󰓅", on: Sys.performance, run: () => root.run(`${root.scripts}/performance.sh toggle`) },
+        { key: "random", name: "Random wallpaper", glyph: "󰒝", run: () => root.run("qs ipc call wallpapers random") },
+        { key: "notes", name: "Sticky notes", glyph: "󰎞", run: () => root.run("qs ipc call notes toggle") },
+        ...system
+    ].map(c => Object.assign({ detail: c.on === undefined ? "" : c.on ? "On" : "Off" }, c))
 }

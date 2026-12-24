@@ -44,10 +44,7 @@ Item {
         Behavior on color { ColorFade { duration: Theme.fadeFast } }
         Behavior on x { enabled: !drag.active; Move { duration: Theme.moveFast } }
 
-        HoverHandler {
-            id: hover
-            onHoveredChanged: if (root.entry) root.entry.hovered = hovered
-        }
+        HoverHandler { id: hover }
         DragHandler {
             id: drag
             yAxis.enabled: false

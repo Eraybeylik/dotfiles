@@ -61,7 +61,8 @@ Scope {
             id: win
 
             readonly property var info: MenuItems.pages.find(p => p.id === root.page)
-            readonly property string kind: ({ windows: "map", system: "tile" })[root.page] ?? "row"
+            readonly property bool commanding: input.text.startsWith(">")
+            readonly property string kind: commanding ? "row" : ({ windows: "map", system: "tile" })[root.page] ?? "row"
             readonly property int columns: ({ map: 1, tile: 5, row: 1 })[kind]
             readonly property int cellHeight: ({ map: 54, tile: 104, row: 54 })[kind]
             readonly property var items: MenuItems.list(root.page, input.text)
@@ -87,6 +88,15 @@ Scope {
                 root.open = false;
                 if (!item.afterClose)
                     item.run();
+            }
+            // Pin or hide an app; the mark stays on it while the list changes
+            function mark(kind: string): void {
+                const key = items[index]?.key;
+                if (!MenuItems.apps.some(a => a.key === key))
+                    return;
+                MenuItems.mark(key, kind);
+                const i = items.findIndex(item => item.key === key);
+                select(i < 0 ? index : i);
             }
             function turn(step: int): void {
                 const n = MenuItems.pages.length;
@@ -123,6 +133,7 @@ Scope {
                     input.text = "";
                     win.index = 0;
                     win.wiping = false;
+                    MenuItems.showHidden = false;
                     view.positionViewAtBeginning();
                     waving.restart();
                 }
@@ -211,7 +222,7 @@ Scope {
                         border.color: input.text ? Theme.primary : Theme.border
                         Behavior on border.color { ColorFade {} }
 
-                        Label { id: glass; x: 18; anchors.verticalCenter: parent.verticalCenter; text: win.info.glyph; font.pixelSize: 20; color: Theme.primary }
+                        Label { id: glass; x: 18; anchors.verticalCenter: parent.verticalCenter; text: win.commanding ? "󰘳" : win.info.glyph; font.pixelSize: 20; color: Theme.primary }
                         TextInput {
                             id: input
                             anchors { left: glass.right; right: parent.right; leftMargin: 14; rightMargin: 18; verticalCenter: parent.verticalCenter }
@@ -246,12 +257,22 @@ Scope {
                                 case Qt.Key_PageUp: win.select(win.index - 7 * win.columns); break;
                                 case Qt.Key_Return: case Qt.Key_Enter:
                                     // Ctrl+Enter on the web page searches even if a site matches
-                                    win.run(ctrl && root.page === "web" ? win.items.length - 1 : win.index);
+                                    win.run(ctrl && root.page === "web" && !win.commanding ? win.items.length - 1 : win.index);
                                     break;
                                 case Qt.Key_Left: grid ? win.select(win.index - 1) : event.accepted = false; break;
                                 case Qt.Key_Right: grid ? win.select(win.index + 1) : event.accepted = false; break;
+                                case Qt.Key_P: case Qt.Key_H:
+                                    if (!ctrl || root.page !== "apps" || win.commanding)
+                                        event.accepted = false;
+                                    else if (event.key === Qt.Key_P)
+                                        win.mark("pinned");
+                                    else if (event.modifiers & Qt.ShiftModifier)
+                                        MenuItems.showHidden = !MenuItems.showHidden;
+                                    else
+                                        win.mark("hidden");
+                                    break;
                                 case Qt.Key_Delete:
-                                    if (root.page !== "clipboard" || !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier))) {
+                                    if (root.page !== "clipboard" || win.commanding || !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier))) {
                                         event.accepted = false;
                                     } else if (ctrl) {
                                         if (win.items.length) MenuItems.clipDelete(win.items[win.index]);
@@ -320,7 +341,7 @@ Scope {
                         cellWidth: Math.floor(width / win.columns)
                         cellHeight: win.cellHeight
                         boundsBehavior: Flickable.StopAtBounds
-                        model: ScriptModel { values: win.kind === "map" ? [] : win.items }
+                        model: ScriptModel { values: win.kind === "map" ? [] : win.items; objectProp: "key" }
 
                         add: Transition {
                             enabled: win.typing
@@ -389,8 +410,10 @@ Scope {
                         font.pixelSize: 11
                         color: win.wiping ? Theme.error : Theme.outline
                         text: win.wiping ? "Alt+Del again deletes the whole clipboard history"
+                            : win.commanding ? "Enter run   Esc clear"
                             : (root.page === "keys" ? "" : root.page === "clipboard" ? "Enter copy   " : "Enter open   ") + "Tab next page   Esc close"
-                                + (root.page === "windows" ? "   Drag a window to move it" : root.page === "clipboard" ? "   Ctrl+Del delete   Alt+Del clear" : root.page === "web" ? "   Ctrl+Enter search" : "")
+                                + (root.page === "windows" ? "   Drag a window to move it" : root.page === "clipboard" ? "   Ctrl+Del delete   Alt+Del clear" : root.page === "web" ? "   Ctrl+Enter search"
+                                : root.page === "apps" ? "   Ctrl+P pin   Ctrl+H hide" + (MenuItems.marks.hidden.length ? `   Ctrl+Shift+H hidden (${MenuItems.marks.hidden.length})` : "") : "")
                     }
                     Label {
                         visible: win.kind === "map"

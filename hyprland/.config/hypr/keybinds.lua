@@ -112,6 +112,9 @@ hl.bind("CTRL + ESCAPE", hl.dsp.exec_cmd("qs ipc call bar toggle"), { descriptio
 -- Caffeine: keep screen awake (blocks idle actions until toggled back)
 hl.bind(mainMod .. " + CTRL + I", hl.dsp.exec_cmd("~/.config/hypr/scripts/caffeine.sh toggle"), { description = "Caffeine" })
 
+-- Performance mode: no animations, blur, shadows or gaps
+hl.bind(mainMod .. " + CTRL + P", hl.dsp.exec_cmd("~/.config/hypr/scripts/performance.sh toggle"), { description = "Performance mode" })
+
 -- Screen filters: night light (warm) / e-book (grayscale)
 hl.bind(mainMod .. " + CTRL + N", hl.dsp.exec_cmd("~/.config/hypr/scripts/screen-filter.sh warm"), { description = "Night light" })
 hl.bind(mainMod .. " + CTRL + G", hl.dsp.exec_cmd("~/.config/hypr/scripts/screen-filter.sh grayscale"), { description = "E-book mode" })

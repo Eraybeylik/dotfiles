@@ -34,6 +34,12 @@ Scope {
     IpcHandler {
         target: "wallpapers"
         function toggle(): void { root.open ? root.open = false : root.show(); }
+        function random(): void {
+            last.reload();
+            const others = root.all.filter(w => root.folder + w.name !== last.text().trim());
+            if (others.length)
+                root.apply(others[Math.floor(Math.random() * others.length)].name);
+        }
     }
 
     FileView { id: last; path: Quickshell.env("HOME") + "/.cache/last_wallpaper"; blockLoading: true; printErrors: false }

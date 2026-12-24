@@ -28,8 +28,10 @@ Singleton {
     property string updateList: ""
     property bool caps: false
     property bool caffeine: false
+    property string caffeineTime: "" // "since 14:10" or "until 16:00"
     property bool nightLight: false
     property bool ebook: false
+    property bool performance: false
 
     // Width of the frame on a screen: a fullscreen window covers it
     function inset(screen: ShellScreen): int {
@@ -159,17 +161,20 @@ Singleton {
         stdout: StdioCollector { onStreamFinished: root.caps = text.trim() === "on" }
     }
 
-    // caffeine.sh and screen-filter.sh call `qs ipc call status refresh` after a change
+    // caffeine.sh, screen-filter.sh and performance.sh call `qs ipc call status refresh` after a change
     Process {
         id: toggles
         running: true
-        command: ["sh", "-c", 'cd "$0"; ./caffeine.sh status; ./screen-filter.sh status warm; ./screen-filter.sh status grayscale', root.scripts]
+        command: ["sh", "-c", 'cd "$0"; ./caffeine.sh status; ./screen-filter.sh status warm; ./screen-filter.sh status grayscale; ./performance.sh status', root.scripts]
         stdout: StdioCollector {
             onStreamFinished: {
-                const on = text.trim().split("\n").map(l => JSON.parse(l).class === "active");
+                const states = text.trim().split("\n").map(l => JSON.parse(l));
+                const on = states.map(s => s.class === "active");
                 root.caffeine = on[0];
                 root.nightLight = on[1];
                 root.ebook = on[2];
+                root.performance = on[3];
+                root.caffeineTime = states[0].detail;
             }
         }
     }

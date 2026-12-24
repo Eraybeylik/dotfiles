@@ -12,15 +12,16 @@ Singleton {
     property var list: []
     property bool dnd: false
     property bool panelOpen: false // the panel lists them already, no popups meanwhile
-    readonly property var popups: panelOpen ? [] : list.filter(e => e.popup)
     // One entry per app, latest first: { app, items }
-    readonly property var groups: {
-        const byApp = new Map();
-        for (const e of list) {
+    readonly property var groups: byApp(list)
+    readonly property var popups: panelOpen ? [] : byApp(list.filter(e => e.popup))
+    function byApp(entries: var): var {
+        const apps = new Map();
+        for (const e of entries) {
             const app = e.notification?.appName || "Other";
-            byApp.has(app) ? byApp.get(app).push(e) : byApp.set(app, [e]);
+            apps.has(app) ? apps.get(app).push(e) : apps.set(app, [e]);
         }
-        return [...byApp].map(([app, items]) => ({ app, items }));
+        return [...apps].map(([app, items]) => ({ app, items }));
     }
 
     // For the lock screen, which is another program
@@ -28,6 +29,8 @@ Singleton {
         target: "notifications"
         function count(): int { return root.list.length; }
     }
+
+    readonly property var tagIcons: ({ caffeine: "󰅶", "screen-filter": "󰖔", performance: "󰓅", wallpaper: "󰸉" })
 
     function clear(): void { for (const e of [...list]) e.notification?.dismiss(); }
 
@@ -90,12 +93,13 @@ Singleton {
         imageSupported: true
 
         onNotification: n => {
-            n.tracked = true;
-            // Same tag means "replace the last one" (caffeine, screen filter)
+            // Tagged ones come from the scripts in hypr/scripts: a toast, nothing to keep
             const tag = n.hints["x-canonical-private-synchronous"];
-            if (tag)
-                for (const e of root.list.filter(e => e.notification?.hints["x-canonical-private-synchronous"] === tag))
-                    e.notification.dismiss();
+            if (tag) {
+                Toasts.show(tag, root.tagIcons[tag] ?? "󰋼", n.summary, n.body);
+                return;
+            }
+            n.tracked = true;
             const entry = entryComponent.createObject(root, { notification: n });
             root.list = [entry, ...root.list];
             entry.announce();

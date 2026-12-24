@@ -521,7 +521,7 @@ Scope {
                             bar: win
                             icon: Sys.caffeine ? "󰅶" : "󰒲"
                             iconColor: Sys.caffeine ? Theme.primary : Theme.outline
-                            tip: Sys.caffeine ? "Caffeine on: screen stays awake" : "Caffeine off"
+                            tip: Sys.caffeine ? "Caffeine on " + Sys.caffeineTime : "Caffeine off"
                             onClicked: Quickshell.execDetached([Sys.scripts + "/caffeine.sh", "toggle"])
                         }
                         BarItem {

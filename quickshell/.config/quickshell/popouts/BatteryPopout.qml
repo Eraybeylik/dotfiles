@@ -44,21 +44,16 @@ Item {
         InfoRow { Layout.topMargin: 4; visible: Math.abs(root.battery.changeRate) > 0.1; label: UPower.onBattery ? "Usage" : "Charging"; value: Math.abs(root.battery.changeRate).toFixed(1) + " W" }
         InfoRow { visible: root.cell?.healthSupported ?? false; label: "Health"; value: Math.round(root.cell?.healthPercentage ?? 0) + "%" }
 
-        RowLayout {
+        Tabs {
             Layout.topMargin: 4
-            spacing: 6
-            Repeater {
-                model: [[PowerProfile.PowerSaver, "󰌪  Saver"], [PowerProfile.Balanced, "󰗑  Normal"], [PowerProfile.Performance, "󰓅  Fast"]]
-                TextButton {
-                    required property var modelData
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                    visible: modelData[0] !== PowerProfile.Performance || PowerProfiles.hasPerformanceProfile
-                    text: modelData[1]
-                    selected: PowerProfiles.profile === modelData[0]
-                    onClicked: PowerProfiles.profile = modelData[0]
-                }
-            }
+            Layout.fillWidth: true
+            pages: [
+                { id: "0", name: "Saver", glyph: "󰌪", profile: PowerProfile.PowerSaver },
+                { id: "1", name: "Normal", glyph: "󰗑", profile: PowerProfile.Balanced },
+                { id: "2", name: "Fast", glyph: "󰓅", profile: PowerProfile.Performance }
+            ].filter(p => p.profile !== PowerProfile.Performance || PowerProfiles.hasPerformanceProfile)
+            current: pages.find(p => p.profile === PowerProfiles.profile)?.id ?? ""
+            onPicked: id => PowerProfiles.profile = pages.find(p => p.id === id).profile
         }
     }
 }
