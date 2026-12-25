@@ -14,7 +14,8 @@ output_path = '~/.config/rofi/matugen/matugen-rofi.rasi'
 [templates.hyprland]
 input_path = '~/.config/matugen/templates/matugen-hyprland-colors.lua'
 output_path = '~/.config/hypr/matugen/colors.lua'
-post_hook = 'hyprctl reload'
+# Only the borders: a reload would reset night light, performance mode and a closed lid
+post_hook = 'hyprctl eval "hl.config({ general = { col = border_colors() } })"'
 
 [templates.starship]
 input_path = '~/.config/matugen/templates/matugen-starship.toml'

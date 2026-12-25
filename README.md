@@ -46,7 +46,7 @@ The two setups share one visual language, but they are built for very different 
 | Terminal | Kitty, blurred dark glass | QTerminal, Qt palette via `qt6ct` |
 | Notifications | Quickshell | dunst |
 | Lock / login | Quickshell (hyprlock as fallback), SDDM with the same terminal look | Kali's default |
-| Theme source | One fixed palette (`matugen/palette.json`), rendered by **Matugen** | Static copy of the same palette |
+| Theme source | Six themes (`matugen/themes.json`), picked in the menu, rendered by **Matugen** | Static copy of the default theme |
 | Install | `install.sh` (one command) | `install-kali.sh`, see [Part II](#installation-1) |
 
 **Why two stacks?** Hyprland needs a real GPU and Wayland, which a VM with no 3D acceleration cannot give. The Kali side keeps the same keybindings, colours, fonts and prompt, but swaps every piece that depends on the GPU for something that stays fast in software rendering. The measurements behind those choices are in [Part II](#terminal-qterminal).
@@ -105,7 +105,7 @@ Every top-level directory is a **GNU Stow package**: its contents mirror `$HOME`
 ├── hyprland/               hyprland.lua, keybinds.lua, programs.lua, hypridle, hyprlock, scripts/
 ├── quickshell/             Desktop shell: bar, menus, notifications, notes, lock screen, user service
 ├── qtct/                   Qt 5 / Qt 6 palette
-├── matugen/                palette.json, config.toml + templates/ (one palette → every app)
+├── matugen/                themes.json, config.toml + templates/ (one theme → every app)
 │
 │   ── Kali · i3 only ──
 ├── i3/                     i3 config, scripts/ (screenshot, lock, keybind list, dropdown, exit), target command
@@ -126,7 +126,7 @@ Personal Wayland desktop: one fixed palette across every app, a Lua-configured H
 
 ## Highlights
 
-- **One palette, everywhere.** `matugen/palette.json` is rendered into GTK, Qt, Kitty, Rofi, Hyprland, hyprlock, the SDDM login screen, starship, and an Obsidian snippet in one pass; Quickshell reads the same file directly. Any wallpaper works, because wallpapers never touch the colours.
+- **One theme, everywhere.** Type `>theme` in the menu and pick one: Midnight (the default), Catppuccin Mocha, Gruvbox, Nightfox, Nord or Tokyo Night. It is rendered into GTK, Qt, Kitty, Rofi, Hyprland, hyprlock, the SDDM login screen, starship, and an Obsidian snippet in one pass; Quickshell reads the same colours directly. Any wallpaper works, because wallpapers never touch the colours.
 - **Hyprland in Lua.** `hyprland.lua` / `keybinds.lua` / `programs.lua` use Hyprland's native Lua config (0.55+) instead of raw `hyprland.conf`: real variables, loops, and shared program definitions.
 - **Modern glass desktop.** Rounded windows with a thin blue-violet border and a neutral shadow, a thin frame around the screen with the bar on its left side, panels that grow out of that frame, one set of motion curves, and a dense blurred terminal that stays readable on every wallpaper.
 - **One shell for everything.** Bar, menus, notifications, volume popup, wallpaper picker, power menu, sticky notes and lock screen are one [Quickshell](https://quickshell.org) configuration, so they share the same colours, corners and motion.
@@ -144,7 +144,7 @@ Personal Wayland desktop: one fixed palette across every app, a Lua-configured H
 | `kitty` | Terminal, dark glass with fixed ANSI colours |
 | `rofi` | Launcher and window switcher on Kali; on Arch only the launcher, when Quickshell is not running |
 | `qtct` | Qt 5 / Qt 6 apps: Fusion style with the shared palette |
-| `matugen` | Theme: `palette.json`, `config.toml` plus one template per app |
+| `matugen` | Themes: `themes.json`, `config.toml` plus one template per app |
 | `starship` | Prompt: path on the left, git / duration / clock on the right |
 | `zsh` | Shell, Zinit plugins, aliases |
 | `nvim` (LazyVim), `btop`, `fastfetch`, `gtk-3.0`, `gtk-4.0` | Supporting configs |
@@ -199,20 +199,20 @@ All of it lives in `hyprland/.config/hypr/hyprland.lua`:
 | Animations | Soft `popin 94%` for windows, `fade` for workspaces. The shell has its own curves in `quickshell/.config/quickshell/Theme.qml`; `tempo` there slows down or speeds up all of them |
 | Cursor / icons / fonts | Capitaine cursors (32), Papirus-Dark icons, `adw-gtk3-dark`, GeistMono Nerd Font |
 
-**Readable terminal.** Background and ANSI colours are fixed (`matugen/templates/kitty-colors.conf`), so red, green and yellow keep their meaning and no wallpaper can wash the text out. Lower or raise the opacity live with `Ctrl+Shift+P` / `Ctrl+Shift+O`.
+**Readable terminal.** Background and ANSI colours come from the theme, never from the wallpaper, so red, green and yellow keep their meaning and no wallpaper can wash the text out. Lower or raise the opacity live with `Ctrl+Shift+P` / `Ctrl+Shift+O`.
 
 ## Theming pipeline
 
-Colours live in one file, `matugen/.config/matugen/palette.json`. After editing it (or a template), run `apply-theme.sh`; Matugen reads `config.toml` and regenerates every wired template in one pass:
+Themes live in one file, `matugen/.config/matugen/themes.json`. Pick one with `>theme` in the menu or `apply-theme.sh nord`; after editing a theme or a template run `apply-theme.sh` alone. To add a theme, copy a block and change its colours. The script writes the chosen one to `palette.json`; Matugen reads `config.toml` and regenerates every wired template in one pass:
 
 ```
-palette.json ──▶ apply-theme.sh ──▶ matugen ──▶ GTK 3/4 · Qt 5/6 · Kitty · Rofi · Hyprland · hyprlock · SDDM · starship · Obsidian
-             │   └─ post hooks: reload Kitty (SIGUSR1) · hyprctl reload
-             └─▶ Quickshell reads the file itself
-wallpaper    ──▶ apply-wallpaper.sh ──▶ lock screen image · sddm-sync.sh (no colours)
+themes.json ──▶ apply-theme.sh ──▶ palette.json ──▶ matugen ──▶ GTK 3/4 · Qt 5/6 · Kitty · Rofi · Hyprland · hyprlock · SDDM · starship · Obsidian
+                                   │                └─ post hooks: reload Kitty (SIGUSR1) · new Hyprland borders
+                                   └─▶ Quickshell reads the file itself
+wallpaper   ──▶ apply-wallpaper.sh ──▶ lock screen image · sddm-sync.sh (no colours)
 ```
 
-- **Neutral glass.** The Quickshell panels, Kitty, Rofi and hyprlock backgrounds all use the same near-black (`#111318`) plus an alpha; only accents are coloured.
+- **Neutral glass.** The Quickshell panels, Kitty, Rofi and hyprlock backgrounds all use the same surface colour of the theme (near-black `#111318` in Midnight) plus an alpha.
 - **Login screen.** SDDM shows the same terminal and penguin as the lock screen (`system/sddm/theme/`). `F1` or a click changes the session. The greeter runs as the `sddm` user and cannot read `$HOME`, so `sddm-sync.sh` copies the rendered config and wallpaper into the user-owned `/var/lib/sddm-theme`; `system/sddm/setup-sddm-theme.sh` (run with sudo, again after changing the theme) creates that directory, copies the theme to `/usr/share/sddm/themes/terminal` and turns it on. Only data lives in the user-owned directory, never QML. Preview without logging out: `sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/terminal`.
 
 ## Keybindings
@@ -327,7 +327,7 @@ The whole desktop shell lives in `quickshell/.config/quickshell/` and runs as a 
 | Big panel | Behind the clock, four pages: home (calendar, weather, music, timers), performance, music with a live spectrum (`cava`), weather |
 | Weather | From [open-meteo.com](https://open-meteo.com), no key. Nothing is requested until you type a city on the weather page; it is kept in `~/.local/state/quickshell/weather.json`, outside this repository |
 | Privacy | An icon in the bar while the microphone, the camera or the screen is in use; click the microphone to mute it |
-| Menu | Six pages: apps, windows, clipboard, web, keys, system. Type `12*4` or `5 km to mi` for the calculator, `10m tea` for a timer, `>` for commands. On the apps page `Ctrl+P` pins an app, `Ctrl+H` hides it, `Ctrl+Shift+H` shows the hidden ones |
+| Menu | Six pages: apps, windows, clipboard, web, keys, system. Type `12*4` or `5 km to mi` for the calculator, `10m tea` for a timer, `>` for commands, `>theme` for themes. On the apps page `Ctrl+P` pins an app, `Ctrl+H` hides it, `Ctrl+Shift+H` shows the hidden ones |
 | Workspace map | Ten workspaces and the scratchpad as small screens; type to filter, arrows to move, drag a window to another workspace |
 | Notifications | Popups grouped by app, history in the quick settings panel, do not disturb. Short toasts in the bottom corner for things like caffeine or VPN changes |
 | Quick settings | Wi-Fi, Bluetooth, night light, e-book, performance mode, caffeine (with a time limit), volume and brightness |
@@ -350,7 +350,7 @@ Everything in `hyprland/.config/hypr/scripts/`, used by the keybinds and the she
 
 | Script | Purpose |
 |---|---|
-| `apply-theme.sh` | Renders `matugen/palette.json` into every app and reloads them |
+| `apply-theme.sh` | Renders a theme of `matugen/themes.json` into every app and reloads them |
 | `apply-wallpaper.sh`, `restore-wallpaper.sh`, `wall-list.sh` | Apply and restore the wallpaper; list and preview them for the picker |
 | `lock.sh` | Locks with the Quickshell lock screen, hyprlock as fallback |
 | `brightness.sh` | Laptop panel first; external monitors follow over DDC/CI after a short debounce |

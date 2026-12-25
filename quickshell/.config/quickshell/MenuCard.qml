@@ -25,6 +25,15 @@ Item {
         radius: size * 0.28
         color: root.item.swatch || (root.selected ? Theme.primary : Theme.track)
         Behavior on color { ColorFade {} }
+        // Second half of a theme's colors
+        Rectangle {
+            visible: !!root.item.accent
+            anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
+            width: parent.width / 2
+            topRightRadius: face.radius
+            bottomRightRadius: face.radius
+            color: root.item.accent ?? "transparent"
+        }
         readonly property string path: root.item.icon ? Quickshell.iconPath(root.item.icon, true) : ""
         IconImage { anchors.centerIn: parent; implicitSize: face.size * 0.68; source: face.path; visible: face.path; asynchronous: true }
         Label {
@@ -73,6 +82,7 @@ Item {
             }
         }
         Label { visible: root.item.pinned ?? false; text: "󰐃"; font.pixelSize: 14; color: Theme.outline }
+        Label { visible: root.item.checked ?? false; text: "󰄬"; font.pixelSize: 18; color: Theme.primary }
         Label { visible: root.selected && !root.item.caps; text: "󰌑"; font.pixelSize: 16; color: Theme.primary }
     }
 

@@ -1,0 +1,92 @@
+[
+  {
+    "id": "midnight", "name": "Midnight", "detail": "Neutral near-black with a clear blue",
+    "colors": {
+      "primary": "#4d9fff", "on_primary": "#06101f", "primary_container": "#16345c", "on_primary_container": "#cfe3ff", "primary_fixed_dim": "#3d86dc", "inverse_primary": "#1f66b8",
+      "secondary": "#2bbac5", "on_secondary": "#04191b", "secondary_container": "#12383c", "on_secondary_container": "#c4f0f4", "secondary_fixed_dim": "#239aa3",
+      "tertiary": "#8b7cf6", "on_tertiary": "#120b2e", "tertiary_container": "#2c2659", "on_tertiary_container": "#dcd6ff", "tertiary_fixed_dim": "#7466d6",
+      "error": "#ef596f", "on_error": "#2a060c", "error_container": "#5c1a26", "on_error_container": "#ffd9de",
+      "surface": "#111318", "surface_dim": "#0d0f13", "surface_bright": "#2e333d", "surface_container_lowest": "#0b0d10", "surface_container_low": "#15181e", "surface_container": "#1a1d24", "surface_container_high": "#21252d", "surface_container_highest": "#2a2f39",
+      "on_surface": "#e6e8ee", "on_surface_variant": "#b4bac6", "outline": "#868e9d", "outline_variant": "#2f3541"
+    },
+    "ansi": [
+      "#1d2027", "#ef596f", "#89ca78", "#e5c07b", "#61afef", "#d55fde", "#2bbac5", "#d7dae0",
+      "#868e9d", "#ff7a8d", "#a5e075", "#f0cd8a", "#7dc0ff", "#e583ec", "#4fd0da", "#ffffff"
+    ]
+  },
+  {
+    "id": "catppuccin", "name": "Catppuccin Mocha", "detail": "Soothing pastel dark theme",
+    "colors": {
+      "primary": "#89b4fa", "on_primary": "#171a26", "primary_container": "#3c4867", "on_primary_container": "#d6e5fd", "primary_fixed_dim": "#7496d1", "inverse_primary": "#5975a2",
+      "secondary": "#94e2d5", "on_secondary": "#181d24", "secondary_container": "#3f555d", "on_secondary_container": "#daf5f0", "secondary_fixed_dim": "#7cbbb4",
+      "tertiary": "#cba6f7", "on_tertiary": "#1b1926", "tertiary_container": "#4e4466", "on_tertiary_container": "#ede0fc", "tertiary_fixed_dim": "#a88bcf",
+      "error": "#f38ba8", "on_error": "#1e1722", "error_container": "#5a3d50", "on_error_container": "#fbd6e1",
+      "surface": "#1e1e2e", "surface_dim": "#181825", "surface_bright": "#45475a", "surface_container_lowest": "#11111b", "surface_container_low": "#181825", "surface_container": "#262637", "surface_container_high": "#313244", "surface_container_highest": "#3b3d50",
+      "on_surface": "#cdd6f4", "on_surface_variant": "#a6adc8", "outline": "#7f849c", "outline_variant": "#3b3d50"
+    },
+    "ansi": [
+      "#45475a", "#f38ba8", "#a6e3a1", "#f9e2af", "#89b4fa", "#f5c2e7", "#94e2d5", "#bac2de",
+      "#7f849c", "#f38ba8", "#a6e3a1", "#f9e2af", "#89b4fa", "#f5c2e7", "#94e2d5", "#a6adc8"
+    ]
+  },
+  {
+    "id": "gruvbox", "name": "Gruvbox", "detail": "Retro groove, warm palette",
+    "colors": {
+      "primary": "#fabd2f", "on_primary": "#1e1c14", "primary_container": "#5b4c25", "on_primary_container": "#fde8b6", "primary_fixed_dim": "#ce9e2c", "inverse_primary": "#a27b1f",
+      "secondary": "#8ec07c", "on_secondary": "#181c18", "secondary_container": "#3d4d3a", "on_secondary_container": "#d7e9d1", "secondary_fixed_dim": "#77a06a",
+      "tertiary": "#fe8019", "on_tertiary": "#1e1912", "tertiary_container": "#5c3b1f", "on_tertiary_container": "#ffd3ae", "tertiary_fixed_dim": "#d16d1b",
+      "error": "#fb4934", "on_error": "#1e1514", "error_container": "#5b2b26", "on_error_container": "#febfb8",
+      "surface": "#1d2021", "surface_dim": "#181a1b", "surface_bright": "#504945", "surface_container_lowest": "#141617", "surface_container_low": "#212425", "surface_container": "#282828", "surface_container_high": "#32302f", "surface_container_highest": "#3c3836",
+      "on_surface": "#ebdbb2", "on_surface_variant": "#d5c4a1", "outline": "#a89984", "outline_variant": "#3c3836"
+    },
+    "ansi": [
+      "#282828", "#fb4934", "#b8bb26", "#fabd2f", "#83a598", "#d3869b", "#8ec07c", "#a89984",
+      "#928374", "#fb4934", "#b8bb26", "#fabd2f", "#83a598", "#d3869b", "#8ec07c", "#ebdbb2"
+    ]
+  },
+  {
+    "id": "nightfox", "name": "Nightfox", "detail": "Deep navy with muted blue accents",
+    "colors": {
+      "primary": "#719cd6", "on_primary": "#141b25", "primary_container": "#32455e", "on_primary_container": "#cddcf1", "primary_fixed_dim": "#5f84b5", "inverse_primary": "#49658b",
+      "secondary": "#63cdcf", "on_secondary": "#131e25", "secondary_container": "#2e535d", "on_secondary_container": "#c8eeee", "secondary_fixed_dim": "#54abaf",
+      "tertiary": "#9d79d6", "on_tertiary": "#171925", "tertiary_container": "#3e3b5e", "on_tertiary_container": "#ddd0f1", "tertiary_fixed_dim": "#8368b5",
+      "error": "#c94f6d", "on_error": "#19171f", "error_container": "#4a2f41", "on_error_container": "#ecc1cc",
+      "surface": "#192330", "surface_dim": "#131a24", "surface_bright": "#39506d", "surface_container_lowest": "#0f151d", "surface_container_low": "#1d2836", "surface_container": "#212e3f", "surface_container_high": "#29394f", "surface_container_highest": "#31435c",
+      "on_surface": "#cdcecf", "on_surface_variant": "#aeafb0", "outline": "#738091", "outline_variant": "#29394f"
+    },
+    "ansi": [
+      "#393b44", "#c94f6d", "#81b29a", "#dbc074", "#719cd6", "#9d79d6", "#63cdcf", "#dfdfe0",
+      "#738091", "#d16983", "#8ebaa4", "#e0c989", "#86abdc", "#baa1e2", "#7ad5d6", "#e4e4e5"
+    ]
+  },
+  {
+    "id": "nord", "name": "Nord", "detail": "Arctic blue-grey palette",
+    "colors": {
+      "primary": "#88c0d0", "on_primary": "#20272d", "primary_container": "#475b68", "on_primary_container": "#d5e9ef", "primary_fixed_dim": "#76a4b3", "inverse_primary": "#587d87",
+      "secondary": "#8fbcbb", "on_secondary": "#20272c", "secondary_container": "#495a62", "on_secondary_container": "#d8e8e7", "secondary_fixed_dim": "#7ca1a2",
+      "tertiary": "#b48ead", "on_tertiary": "#22242b", "tertiary_container": "#544d5f", "on_tertiary_container": "#e5d7e2", "tertiary_fixed_dim": "#997c97",
+      "error": "#bf616a", "on_error": "#232127", "error_container": "#57414c", "on_error_container": "#e9c8cb",
+      "surface": "#2e3440", "surface_dim": "#272c36", "surface_bright": "#4c566a", "surface_container_lowest": "#242933", "surface_container_low": "#323845", "surface_container": "#3b4252", "surface_container_high": "#434c5e", "surface_container_highest": "#4c566a",
+      "on_surface": "#eceff4", "on_surface_variant": "#d8dee9", "outline": "#97a3b9", "outline_variant": "#434c5e"
+    },
+    "ansi": [
+      "#3b4252", "#bf616a", "#a3be8c", "#ebcb8b", "#81a1c1", "#b48ead", "#88c0d0", "#e5e9f0",
+      "#7b88a1", "#bf616a", "#a3be8c", "#ebcb8b", "#81a1c1", "#b48ead", "#8fbcbb", "#eceff4"
+    ]
+  },
+  {
+    "id": "tokyo-night", "name": "Tokyo Night", "detail": "Dark blues and violets",
+    "colors": {
+      "primary": "#7aa2f7", "on_primary": "#141823", "primary_container": "#354161", "on_primary_container": "#d0defc", "primary_fixed_dim": "#6787cd", "inverse_primary": "#4f69a1",
+      "secondary": "#7dcfff", "on_secondary": "#151b23", "secondary_container": "#364d63", "on_secondary_container": "#d2eeff", "secondary_fixed_dim": "#69abd4",
+      "tertiary": "#bb9af7", "on_tertiary": "#181723", "tertiary_container": "#473f61", "on_tertiary_container": "#e7dcfc", "tertiary_fixed_dim": "#9b81cd",
+      "error": "#f7768e", "on_error": "#1c151c", "error_container": "#583443", "on_error_container": "#fccfd7",
+      "surface": "#1a1b26", "surface_dim": "#16161e", "surface_bright": "#3b4261", "surface_container_lowest": "#101014", "surface_container_low": "#1e202e", "surface_container": "#24283b", "surface_container_high": "#292e42", "surface_container_highest": "#343a55",
+      "on_surface": "#c0caf5", "on_surface_variant": "#a9b1d6", "outline": "#737aa2", "outline_variant": "#2f354d"
+    },
+    "ansi": [
+      "#15161e", "#f7768e", "#9ece6a", "#e0af68", "#7aa2f7", "#bb9af7", "#7dcfff", "#a9b1d6",
+      "#737aa2", "#f7768e", "#9ece6a", "#e0af68", "#7aa2f7", "#bb9af7", "#7dcfff", "#c0caf5"
+    ]
+  }
+]

@@ -38,7 +38,7 @@
     error-container: #5c1a26;
     on-error-container: #ffd9de;
     surface: #111318;
-    surface-alpha: rgba(17, 19, 24, 0.80);
+    surface-alpha: #111318cc;
     on-surface: #e6e8ee;
     on-surface-variant: #b4bac6;
     outline: #868e9d;

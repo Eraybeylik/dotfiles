@@ -84,18 +84,19 @@ hl.env("XDG_SESSION_DESKTOP", "Hyprland")
 ---- LOOK AND FEEL ----
 -----------------------
 
--- Fixed palette, rendered by scripts/apply-theme.sh (matugen/colors.lua).
+-- Theme colors, rendered by scripts/apply-theme.sh, which also calls this again.
+-- dofile, not require: Hyprland reloads itself when a required file changes.
 -- Falls back to static Catppuccin colors if not generated yet.
-local haveMat, mat = pcall(require, "matugen.colors")
-
-local function rgba(hex, alpha)
-	return "rgba(" .. hex .. alpha .. ")"
+function border_colors()
+	local ok, mat = pcall(dofile, os.getenv("HOME") .. "/.config/hypr/matugen/colors.lua")
+	if not ok then
+		mat = { primary = "b4befe", tertiary = "cba6f7", surface_container_high = "1e1e2e" }
+	end
+	return {
+		active_border = { colors = { "rgba(" .. mat.primary .. "ff)", "rgba(" .. mat.tertiary .. "ff)" }, angle = 45 },
+		inactive_border = "rgba(" .. mat.surface_container_high .. "99)",
+	}
 end
-
-local borderColors = haveMat and { rgba(mat.primary, "ff"), rgba(mat.tertiary, "ff") }
-	or { "rgba(b4befeff)", "rgba(89b4faff)", "rgba(cba6f7ff)" }
-
-local borderInactive = haveMat and rgba(mat.surface_container_high, "99") or "rgba(1e1e2e99)"
 
 hl.config({
 	general = {
@@ -103,10 +104,7 @@ hl.config({
 		gaps_out = 10,
 		border_size = 2,
 
-		col = {
-			active_border = { colors = borderColors, angle = 45 },
-			inactive_border = borderInactive,
-		},
+		col = border_colors(),
 
 		resize_on_border = true,
 		allow_tearing = false,

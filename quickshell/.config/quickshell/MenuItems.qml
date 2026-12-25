@@ -7,6 +7,7 @@ import Quickshell.Io
 
 // What the menu lists. Every entry: { key, name, detail, run } plus one of
 // icon (theme icon), image (file), swatch (color) or glyph, and page extras.
+// `stay` keeps the menu open, `fill` only types something into the search field.
 Singleton {
     id: root
 
@@ -44,8 +45,9 @@ Singleton {
     }
     function list(page: string, query: string): var {
         if (query.startsWith(">")) { // from any page
-            page = "commands";
-            query = query.slice(1);
+            const themes = /^>\s*themes?\b/i;
+            page = themes.test(query) ? "themes" : "commands";
+            query = page === "themes" ? query.replace(themes, "") : query.slice(1);
         }
         const all = root[page];
         const q = fold(query.trim());
@@ -275,12 +277,27 @@ Singleton {
         { key: "bios", name: "BIOS", words: "firmware uefi reboot", glyph: "󰢻", run: () => root.run("systemctl reboot --firmware-setup") }
     ]
 
+    // ---- themes, after ">theme" ----
+    FileView { id: themesFile; path: root.home + "/.config/matugen/themes.json"; watchChanges: true; onFileChanged: reload() }
+    readonly property var themes: JSON.parse(themesFile.text() || "[]").map(t => ({
+        key: "theme:" + t.id,
+        name: t.name,
+        detail: t.detail,
+        swatch: t.colors.surface_container_highest,
+        accent: t.colors.primary,
+        glyph: "",
+        checked: t.id === Theme.current,
+        stay: true, // to try one after another
+        run: () => root.run(`${root.scripts}/apply-theme.sh ${t.id}`)
+    }))
+
     // ---- commands, after ">" ----
     readonly property var commands: [
         { key: "dnd", name: "Do not disturb", words: "silent notifications", glyph: "󰂛", on: Notifs.dnd, run: () => Notifs.dnd = !Notifs.dnd },
         { key: "night", name: "Night light", words: "warm filter", glyph: "󰖔", on: Sys.nightLight, run: () => root.run(`${root.scripts}/screen-filter.sh warm`) },
         { key: "ebook", name: "E-book mode", words: "gray filter", glyph: "󰂵", on: Sys.ebook, run: () => root.run(`${root.scripts}/screen-filter.sh grayscale`) },
         { key: "performance", name: "Performance mode", words: "game fast animations blur", glyph: "󰓅", on: Sys.performance, run: () => root.run(`${root.scripts}/performance.sh toggle`) },
+        { key: "theme", name: "Theme", words: "colors palette", glyph: "󰏘", fill: ">theme " },
         { key: "random", name: "Random wallpaper", glyph: "󰒝", run: () => root.run("qs ipc call wallpapers random") },
         { key: "notes", name: "Sticky notes", glyph: "󰎞", run: () => root.run("qs ipc call notes toggle") },
         ...system

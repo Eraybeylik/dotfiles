@@ -82,8 +82,17 @@ Scope {
             }
             function run(i: int): void { launch(items[i]); }
             function launch(item: var): void {
+                if (item?.fill) {
+                    input.text = item.fill;
+                    index = 0;
+                    return;
+                }
                 if (!item?.run)
                     return;
+                if (item.stay) {
+                    item.run();
+                    return;
+                }
                 root.pending = item.afterClose ? item.run : null;
                 root.open = false;
                 if (!item.afterClose)
@@ -410,7 +419,7 @@ Scope {
                         font.pixelSize: 11
                         color: win.wiping ? Theme.error : Theme.outline
                         text: win.wiping ? "Alt+Del again deletes the whole clipboard history"
-                            : win.commanding ? "Enter run   Esc clear"
+                            : win.commanding ? (win.items[win.index]?.stay ? "Enter apply   Esc clear" : "Enter run   Esc clear")
                             : (root.page === "keys" ? "" : root.page === "clipboard" ? "Enter copy   " : "Enter open   ") + "Tab next page   Esc close"
                                 + (root.page === "windows" ? "   Drag a window to move it" : root.page === "clipboard" ? "   Ctrl+Del delete   Alt+Del clear" : root.page === "web" ? "   Ctrl+Enter search"
                                 : root.page === "apps" ? "   Ctrl+P pin   Ctrl+H hide" + (MenuItems.marks.hidden.length ? `   Ctrl+Shift+H hidden (${MenuItems.marks.hidden.length})` : "") : "")

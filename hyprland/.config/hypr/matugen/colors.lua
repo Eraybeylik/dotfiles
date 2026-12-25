@@ -1,6 +1,38 @@
 -- Generated from matugen/palette.json by apply-theme.sh, do not edit by hand.
 return {
 
+    ansi0 = "1d2027",
+
+    ansi1 = "ef596f",
+
+    ansi10 = "a5e075",
+
+    ansi11 = "f0cd8a",
+
+    ansi12 = "7dc0ff",
+
+    ansi13 = "e583ec",
+
+    ansi14 = "4fd0da",
+
+    ansi15 = "ffffff",
+
+    ansi2 = "89ca78",
+
+    ansi3 = "e5c07b",
+
+    ansi4 = "61afef",
+
+    ansi5 = "d55fde",
+
+    ansi6 = "2bbac5",
+
+    ansi7 = "d7dae0",
+
+    ansi8 = "868e9d",
+
+    ansi9 = "ff7a8d",
+
     background = "111318",
 
     error = "ef596f",

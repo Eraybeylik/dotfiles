@@ -38,7 +38,7 @@
     error-container: {{colors.error_container.default.hex}};
     on-error-container: {{colors.on_error_container.default.hex}};
     surface: {{colors.surface.default.hex}};
-    surface-alpha: rgba(17, 19, 24, 0.80);
+    surface-alpha: {{colors.surface.default.hex}}cc;
     on-surface: {{colors.on_surface.default.hex}};
     on-surface-variant: {{colors.on_surface_variant.default.hex}};
     outline: {{colors.outline.default.hex}};
