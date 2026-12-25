@@ -9,6 +9,7 @@ Singleton {
     id: root
 
     property var list: [] // { label, end }, the next one first
+    property var ringing: [] // run out, not answered yet
     property double now: Date.now()
 
     // "10m tea", "1h30m", "90 sn", "1,5 saat": { ms, label } or null
@@ -36,6 +37,8 @@ Singleton {
         save([...list, { label: label || "Timer", end: now + ms }].sort((a, b) => a.end - b.end));
     }
     function cancel(timer: var): void { save(list.filter(t => t !== timer)); }
+    function done(timer: var): void { ringing = ringing.filter(t => t !== timer); }
+    function snooze(timer: var): void { done(timer); start(300000, timer.label); }
     function save(timers: var): void {
         list = timers;
         store.setText(JSON.stringify(timers));
@@ -59,8 +62,7 @@ Singleton {
             if (!done.length)
                 return;
             root.save(root.list.filter(t => t.end > root.now));
-            for (const t of done)
-                Quickshell.execDetached(["notify-send", "-a", "Timer", "-u", "critical", "-i", "alarm-symbolic", "--", t.label, "Time is up  " + root.clock(t.end)]);
+            root.ringing = [...root.ringing, ...done];
             Quickshell.execDetached(["pw-play", "/usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga"]);
         }
     }

@@ -32,10 +32,10 @@ Singleton {
     readonly property string font: "GeistMono Nerd Font"
     readonly property int radius: 12
 
-    // ---- frame around the screen ----
-    readonly property int barWidth: 48
-    readonly property int frame: 10
-    readonly property int frameRadius: 22 // window corner + gap, so both curves run parallel
+    // ---- bar ----
+    readonly property int barHeight: 34
+    readonly property int barMargin: 16
+    readonly property int edgeRadius: 22 // where a drawer meets the edge of the screen
 
     // ---- motion ----
     // Every animation uses one of three kinds, see Move, Glide and Fade.

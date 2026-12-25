@@ -1,25 +1,28 @@
 import QtQuick
 
-// One of the two pages of the popout. They take turns, so the old one can fade
+// One of the two pages of a pill. They take turns, so the old one can fade
 // while the new one appears.
 Loader {
     id: root
 
-    required property var bar
+    required property Pill pill
     required property var pages // name -> Component
     property string name: ""
-    readonly property bool front: bar.page === this
+    readonly property bool front: pill.page === this
+    readonly property bool wanted: front && pill.grown && name !== ""
 
-    // Slides out of the bar together with the edge of the popout
-    anchors.right: parent.right
-    anchors.verticalCenter: parent.verticalCenter
+    // As wide as the pill will be, fixed to the edge that stays
+    width: Math.max(implicitWidth, pill.goalWidth)
+    x: pill.side === "right" ? parent.width - width : pill.side === "center" ? (parent.width - width) / 2 : 0
     enabled: front
     sourceComponent: pages[name] ?? null
-    opacity: front && bar.open && name ? 1 : 0
+    opacity: wanted ? 1 : 0
     Behavior on opacity {
-        Fade {
-            duration: root.front && root.bar.open ? Theme.fadeSlow : Theme.fadeFast
-            onRunningChanged: if (!running && !root.front) root.name = ""
+        SequentialAnimation {
+            // The pill gets some room first
+            PauseAnimation { duration: root.wanted ? 90 : 0 }
+            Fade { duration: root.wanted ? Theme.fadeSlow : Theme.fadeFast }
+            ScriptAction { script: if (!root.front) root.name = "" }
         }
     }
 }

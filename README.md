@@ -14,7 +14,7 @@ Rounded glass windows, a desktop shell written in Quickshell, and one fixed high
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Last Commit](https://img.shields.io/github/last-commit/Eraybeylik/dotfiles)](https://github.com/Eraybeylik/dotfiles/commits/main)
 
-<img src="assets/screenshots/hyprland-desktop.webp" alt="Arch + Hyprland desktop: two dark glass windows over the wallpaper, Quickshell frame with the bar on the left" width="100%">
+<img src="assets/screenshots/hyprland-desktop.webp" alt="Arch + Hyprland desktop: two dark glass windows over the wallpaper, the bar as separate islands along the top" width="100%">
 
 </div>
 
@@ -128,7 +128,7 @@ Personal Wayland desktop: one fixed palette across every app, a Lua-configured H
 
 - **One theme, everywhere.** Type `>theme` in the menu and pick one: Midnight (the default), Catppuccin Mocha, Gruvbox, Nightfox, Nord or Tokyo Night. It is rendered into GTK, Qt, Kitty, Rofi, Hyprland, hyprlock, the SDDM login screen, starship, and an Obsidian snippet in one pass; Quickshell reads the same colours directly. Any wallpaper works, because wallpapers never touch the colours.
 - **Hyprland in Lua.** `hyprland.lua` / `keybinds.lua` / `programs.lua` use Hyprland's native Lua config (0.55+) instead of raw `hyprland.conf`: real variables, loops, and shared program definitions.
-- **Modern glass desktop.** Rounded windows with a thin blue-violet border and a neutral shadow, a thin frame around the screen with the bar on its left side, panels that grow out of that frame, one set of motion curves, and a dense blurred terminal that stays readable on every wallpaper.
+- **Modern glass desktop.** Rounded windows with a thin blue-violet border and a neutral shadow, a bar of separate islands along the top, islands that grow into their panels, one set of motion curves, and a dense blurred terminal that stays readable on every wallpaper.
 - **One shell for everything.** Bar, menus, notifications, volume popup, wallpaper picker, power menu, sticky notes and lock screen are one [Quickshell](https://quickshell.org) configuration, so they share the same colours, corners and motion.
 - **One menu, six pages.** `SUPER + R` searches apps, does maths (`12*4`) and starts timers (`10m tea`); `>` lists commands. `Tab` moves on to windows, clipboard, web, a live shortcut list and system actions.
 - **Laptop-aware.** Clamshell mode when docked, caffeine with an optional end time, a staged `hypridle` (lock, screen off, hibernate on battery only), automatic power profile, and brightness synced to external monitors over DDC/CI.
@@ -140,7 +140,7 @@ Personal Wayland desktop: one fixed palette across every app, a Lua-configured H
 | Config | Purpose |
 |---|---|
 | `hyprland` | Compositor, keybinds, hypridle, hyprlock, helper scripts (Lua config) |
-| `quickshell` | Desktop shell: frame, bar and panels, menus, notifications, on-screen display, notes, lock screen |
+| `quickshell` | Desktop shell: bar and panels, menus, notifications, on-screen display, notes, lock screen |
 | `kitty` | Terminal, dark glass with fixed ANSI colours |
 | `rofi` | Launcher and window switcher on Kali; on Arch only the launcher, when Quickshell is not running |
 | `qtct` | Qt 5 / Qt 6 apps: Fusion style with the shared palette |
@@ -323,10 +323,10 @@ The whole desktop shell lives in `quickshell/.config/quickshell/` and runs as a 
 
 | Part | Behaviour |
 |---|---|
-| Frame and bar | A thin frame around the screen; the bar is its left side, with clock, workspaces, window title and status. Hover an entry for its panel, click to pin it. Panels grow out of the frame. Media, VPN and updates appear only when there is something to show |
+| Bar | Separate islands along the top: workspaces with their apps, music or window title, tray, clock, notifications, status. Hover an entry and its island grows into the panel, click to pin it. New notifications grow out of the bell, a finished timer out of the clock. Music, tray, VPN, updates and modes such as night light appear only when there is something to show |
 | Big panel | Behind the clock, four pages: home (calendar, weather, music, timers), performance, music with a live spectrum (`cava`), weather |
 | Weather | From [open-meteo.com](https://open-meteo.com), no key. Nothing is requested until you type a city on the weather page; it is kept in `~/.local/state/quickshell/weather.json`, outside this repository |
-| Privacy | An icon in the bar while the microphone, the camera or the screen is in use; click the microphone to mute it |
+| Privacy | The microphone in the bar turns red while a program listens; the camera and the screen appear while they are in use. Click the microphone to mute it |
 | Menu | Six pages: apps, windows, clipboard, web, keys, system. Type `12*4` or `5 km to mi` for the calculator, `10m tea` for a timer, `>` for commands, `>theme` for themes. On the apps page `Ctrl+P` pins an app, `Ctrl+H` hides it, `Ctrl+Shift+H` shows the hidden ones |
 | Workspace map | Ten workspaces and the scratchpad as small screens; type to filter, arrows to move, drag a window to another workspace |
 | Notifications | Popups grouped by app, history in the quick settings panel, do not disturb. Short toasts in the bottom corner for things like caffeine or VPN changes |
@@ -569,7 +569,8 @@ This setup stands on other people's work. Files that come from them keep their o
 | Project | Used for | Licence |
 |---|---|---|
 | [HyDE Project](https://github.com/HyDE-Project/HyDE) (and [adi1090x/rofi](https://github.com/adi1090x/rofi)) | Origin of the Rofi launcher and applets under `rofi/` (since rewritten) | GPL-3.0 |
-| [caelestia](https://github.com/caelestia-dots/shell) | Animation curves; ideas for the frame, the panels that grow out of it, the big panel and the toasts | GPL-3.0 |
+| [caelestia](https://github.com/caelestia-dots/shell) | Animation curves; ideas for the drawers at the edges of the screen, the big panel and the toasts | GPL-3.0 |
+| [Lucid, a video by Sn3aky](https://www.youtube.com/watch?v=aWvHemiTUkw) | Idea of a bar made of islands that grow into their panels; no code used | - |
 | [serpantinum](https://github.com/ilyamiro/serpantinum) | Ideas only: slanted previews, page tabs | AGPL-3.0 |
 | [quickshell-overview](https://github.com/Shanu-Kumawat/quickshell-overview), [pocket-dots](https://github.com/diegoMalagrida/pocket-dots) | Idea only: workspace map | MIT, GPL-3.0 |
 | [Catppuccin](https://github.com/catppuccin/kitty) | Kitty colour theme, palette values | MIT |

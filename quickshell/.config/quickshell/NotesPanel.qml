@@ -145,11 +145,11 @@ Scope {
                 height: panel.height
                 corner: "bottom"
             }
-            // Cuts the panel off at the frame while it slides
+            // Cuts the panel off at the edge while it slides
             Item {
                 id: room
-                width: parent.width - Sys.inset(win.screen)
-                height: parent.height - Sys.inset(win.screen)
+                width: parent.width
+                height: parent.height
                 clip: true
 
                 Item {

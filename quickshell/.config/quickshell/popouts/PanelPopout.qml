@@ -51,6 +51,7 @@ Item {
         spacing: 10
 
         RowLayout {
+            Layout.rightMargin: root.bar.host.restWidth - 6 // the bell stays in this corner
             Greeting { Layout.fillWidth: true }
             IconButton { icon: "󰌾"; onClicked: { root.bar.dismiss(); MenuItems.run(MenuItems.scripts + "/lock.sh"); } }
             IconButton { icon: "󰐥"; onClicked: { root.bar.dismiss(); Quickshell.execDetached(["qs", "ipc", "call", "power", "toggle", "lock"]); } }

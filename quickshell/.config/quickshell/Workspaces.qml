@@ -3,8 +3,9 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Widgets
 
-// Workspaces of this monitor with the apps on them; the filled pill slides to the active one.
-Rectangle {
+// Workspaces of this monitor with the apps on them; the filled pill slides to the active one,
+// a pale one follows the pointer.
+Item {
     id: root
 
     required property ShellScreen screen
@@ -13,6 +14,7 @@ Rectangle {
     readonly property int activeIndex: list.findIndex(w => w === monitor?.activeWorkspace)
     readonly property Item activeCell: cells.count > activeIndex && activeIndex >= 0 ? cells.itemAt(activeIndex) : null
     readonly property int maxIcons: 3
+    property Item hovered: null
 
     // One icon per app, in the order the windows were opened
     function icons(workspace: HyprlandWorkspace): var {
@@ -20,10 +22,8 @@ Rectangle {
         return [...new Set(apps)].map(a => Quickshell.iconPath(DesktopEntries.heuristicLookup(a)?.icon ?? a, "application-x-executable"));
     }
 
-    implicitWidth: 36
-    implicitHeight: column.height + 6
-    radius: 13
-    color: Theme.card
+    implicitWidth: row.width
+    implicitHeight: Theme.barHeight
 
     WheelHandler {
         property real turned: 0
@@ -37,24 +37,32 @@ Rectangle {
     }
 
     // Leading edge moves faster than the trailing one, so the pill stretches on the way
-    Rectangle {
-        property real a: root.activeCell?.y ?? 0
-        property real b: (root.activeCell?.y ?? 0) + (root.activeCell?.height ?? 0)
-        visible: root.activeCell !== null
-        x: 3
-        y: 3 + Math.min(a, b)
-        width: 30
-        height: Math.abs(b - a)
-        radius: 10
-        color: Theme.primary
+    component Marker: Rectangle {
+        property Item cell: null
+        property real a: cell?.x ?? 0
+        property real b: (cell?.x ?? 0) + (cell?.width ?? 0)
+        x: Math.min(a, b)
+        y: 4
+        width: Math.abs(b - a)
+        height: 26
+        radius: 13
         Behavior on a { Glide {} }
         Behavior on b { Glide { duration: Theme.glideFast } }
     }
+    Marker { cell: root.activeCell; visible: cell !== null; color: Theme.primary }
+    Marker {
+        id: pale
+        property bool on: root.hovered !== null && root.hovered !== root.activeCell
+        opacity: on ? 1 : 0
+        color: Theme.track
+        Behavior on opacity { Fade { duration: Theme.fadeFast } }
+        // Stays where it was while it fades
+        Connections { target: root; function onHoveredChanged(): void { if (root.hovered) pale.cell = root.hovered; } }
+    }
 
-    Column {
-        id: column
-        x: 3
-        y: 3
+    Row {
+        id: row
+        y: 4
         Repeater {
             id: cells
             model: root.list
@@ -64,53 +72,45 @@ Rectangle {
                 required property int index
                 readonly property bool current: index === root.activeIndex
                 readonly property var apps: root.icons(modelData)
-                width: 30
-                height: 28 + content.height
+                width: Math.max(26, content.width + 18)
+                height: 26
 
-                Rectangle {
-                    anchors.fill: parent
-                    radius: 10
-                    color: hover.containsMouse && !cell.current ? Theme.hover : "transparent"
-                    Ripple { area: hover }
-                }
-                Label {
-                    width: parent.width
-                    height: 28
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    text: cell.modelData.id
-                    font.weight: cell.current ? Font.Bold : Font.Medium
-                    color: cell.current ? Theme.onPrimary : cell.modelData.urgent ? Theme.error : cell.apps.length ? Theme.text : Theme.outline
-                    Behavior on color { ColorFade {} }
-                }
-                Column {
+                Ripple { area: mouse; radius: 13 }
+                Row {
                     id: content
-                    y: 26
-                    width: parent.width
-                    spacing: 4
-                    bottomPadding: cell.apps.length ? 4 : 0
+                    anchors.centerIn: parent
+                    spacing: 5
+                    Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: cell.modelData.id
+                        font.weight: cell.current ? Font.Bold : Font.Medium
+                        color: cell.current ? Theme.onPrimary : cell.modelData.urgent ? Theme.error : cell.apps.length ? Theme.text : Theme.outline
+                        Behavior on color { ColorFade {} }
+                    }
                     Repeater {
                         model: cell.apps.slice(0, root.maxIcons)
                         IconImage {
                             required property string modelData
-                            anchors.horizontalCenter: parent.horizontalCenter
+                            anchors.verticalCenter: parent.verticalCenter
                             implicitSize: 16
                             source: modelData
                         }
                     }
                     Label {
                         visible: cell.apps.length > root.maxIcons
-                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.verticalCenter: parent.verticalCenter
                         text: "+" + (cell.apps.length - root.maxIcons)
                         font.pixelSize: 10
                         color: cell.current ? Theme.onPrimary : Theme.textDim
                     }
                 }
                 MouseArea {
-                    id: hover
+                    id: mouse
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
+                    onEntered: root.hovered = cell
+                    onExited: if (root.hovered === cell) root.hovered = null
                     onClicked: cell.modelData.activate()
                 }
             }

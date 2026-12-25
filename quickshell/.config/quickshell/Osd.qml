@@ -143,7 +143,7 @@ Scope {
                         onRunningChanged: if (!running && !root.open) { root.mounted = false; root.mic = false; }
                     }
                 }
-                anchors { right: parent.right; rightMargin: Sys.inset(win.screen); verticalCenter: parent.verticalCenter }
+                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                 width: (levels.width + 28) * reveal
                 height: levels.height + 28
 
@@ -152,7 +152,7 @@ Scope {
                     onHoveredChanged: root.hold(hovered || levels.pressed)
                 }
 
-                // Slides out with the left edge, cut off at the frame
+                // Slides out with the left edge, cut off at the screen
                 Item {
                     anchors.fill: parent
                     clip: true

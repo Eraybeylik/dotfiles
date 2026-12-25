@@ -6,6 +6,7 @@ Item {
     id: root
 
     required property var bar
+    readonly property Pill pill: parent?.pill ?? null
     property string popout: ""
     property string tip: ""
     property string icon: ""
@@ -13,50 +14,59 @@ Item {
     property color iconColor: Theme.outline
     property color textColor: Theme.text
     property bool pinOnClick: popout !== ""
-    property bool upright: false
+    property bool alert: false // red dot: something is listening or watching
+    default property alias content: row.data
     signal clicked(var event)
     signal scrolled(int direction)
 
-    implicitWidth: Theme.barWidth
-    implicitHeight: column.implicitHeight + 10
+    implicitWidth: row.width + 14
+    implicitHeight: Theme.barHeight
 
     Rectangle {
         anchors.fill: parent
-        anchors.leftMargin: 5
-        anchors.rightMargin: 5
-        radius: 10
-        color: mouse.containsMouse || (root.bar.open && root.bar.item === root) ? Theme.hover : "transparent"
+        anchors.topMargin: 4
+        anchors.bottomMargin: 4
+        radius: height / 2
+        color: mouse.containsMouse || (root.pill?.keep && root.bar.open && root.bar.item === root) ? Theme.hover : "transparent"
         Behavior on color { ColorFade { duration: Theme.fadeFast } }
-        Ripple { area: mouse; radius: 10 }
+        Ripple { area: mouse; radius: 13 }
     }
 
-    Column {
-        id: column
+    Row {
+        id: row
         anchors.centerIn: parent
-        spacing: 1
+        spacing: 6
         Label {
-            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.verticalCenter: parent.verticalCenter
             visible: text
             text: root.icon
             font.pixelSize: 16
             color: root.iconColor
             Behavior on color { ColorFade {} }
         }
-        // Long texts run along the bar
-        Item {
-            anchors.horizontalCenter: parent.horizontalCenter
-            visible: root.text
-            implicitWidth: root.upright ? label.implicitHeight : label.implicitWidth
-            implicitHeight: root.upright ? label.implicitWidth + 4 : label.implicitHeight
-            Label {
-                id: label
-                anchors.centerIn: parent
-                rotation: root.upright ? 90 : 0
-                textFormat: Text.PlainText
-                text: root.text
-                font.pixelSize: root.upright ? 11 : 10
-                color: root.textColor
-            }
+        Label {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: text
+            textFormat: Text.PlainText
+            text: root.text
+            font.pixelSize: 12
+            color: root.textColor
+        }
+    }
+
+    Rectangle {
+        x: parent.width - 11
+        y: 7
+        width: 6
+        height: 6
+        radius: 3
+        color: Theme.error
+        visible: root.alert
+        SequentialAnimation on opacity {
+            running: root.alert
+            loops: 4 // draws the eye, then rests: an endless blink would keep the bar repainting
+            NumberAnimation { to: 0.2; duration: 500 }
+            NumberAnimation { to: 1; duration: 500 }
         }
     }
 
@@ -69,11 +79,7 @@ Item {
         cursorShape: Qt.PointingHandCursor
         onEntered: root.bar.enter(root)
         onExited: root.bar.exit(root)
-        onClicked: event => {
-            if (root.pinOnClick && event.button === Qt.LeftButton)
-                root.bar.pin(root, root.popout);
-            root.clicked(event);
-        }
+        onClicked: event => root.clicked(event)
         onWheel: event => {
             turned += event.angleDelta.y;
             if (Math.abs(turned) < 120)
@@ -81,5 +87,9 @@ Item {
             root.scrolled(turned > 0 ? 1 : -1);
             turned = 0;
         }
+    }
+    onClicked: event => {
+        if (pinOnClick && event.button === Qt.LeftButton)
+            bar.pin(this, popout);
     }
 }

@@ -1,20 +1,11 @@
 import Quickshell
 import Quickshell.Wayland
 
-// Keeps windows off one side of the screen; draws nothing.
+// Keeps windows off the top of the screen; draws nothing.
 PanelWindow {
-    id: root
+    required property int size
 
-    required property string side // left, right, top, bottom
-    property int size: Theme.frame
-
-    anchors {
-        left: root.side !== "right"
-        right: root.side !== "left"
-        top: root.side !== "bottom"
-        bottom: root.side !== "top"
-    }
-    implicitWidth: 1
+    anchors { top: true; left: true; right: true }
     implicitHeight: 1
     exclusiveZone: size
     color: "transparent"

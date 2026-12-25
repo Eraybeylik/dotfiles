@@ -28,7 +28,7 @@ PanelWindow {
 
     Drawer {
         id: drawer
-        anchors { bottom: parent.bottom; right: parent.right; margins: Sys.inset(win.screen) }
+        anchors { bottom: parent.bottom; right: parent.right }
         width: 310
         height: win.wanted ? view.contentHeight + 16 : 0
         corner: "bottom"
