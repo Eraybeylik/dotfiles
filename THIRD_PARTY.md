@@ -13,7 +13,7 @@ If you are an author listed here (or one who should be) and something is wrong, 
 | Look of `Wallpapers.qml` and `Menu.qml` in `quickshell/.config/quickshell/` | [ilyamiro/serpantinum](https://github.com/ilyamiro/serpantinum) | AGPL-3.0 | Ideas only (slanted previews, colour filter, page tabs, gliding selection); no code was copied. |
 | Idea of `quickshell/.config/quickshell/WorkspaceMap.qml` | [Shanu-Kumawat/quickshell-overview](https://github.com/Shanu-Kumawat/quickshell-overview), [diegoMalagrida/pocket-dots](https://github.com/diegoMalagrida/pocket-dots) | MIT, GPL-3.0 | Idea only (workspaces as small screens, dragging windows); no code was copied. |
 | `kitty/.config/kitty/theme.conf` | [Catppuccin for Kitty](https://github.com/catppuccin/kitty), by Pocco81 | MIT, (c) 2021 Catppuccin | Licence text: [`LICENSES/Catppuccin-MIT.txt`](LICENSES/Catppuccin-MIT.txt). |
-| Colour values of the themes in `matugen/.config/matugen/themes.json` | [Catppuccin](https://github.com/catppuccin/catppuccin), [gruvbox](https://github.com/morhetz/gruvbox), [nightfox.nvim](https://github.com/EdenEast/nightfox.nvim), [Nord](https://github.com/nordtheme/nord), [tokyonight.nvim](https://github.com/folke/tokyonight.nvim) | MIT; tokyonight.nvim: Apache-2.0 | Colour values only; in-between shades are mixed from them. "Midnight" is this repository's own. |
+| Colour values of the themes in `matugen/.config/matugen/themes.json` | [Catppuccin](https://github.com/catppuccin/catppuccin), [gruvbox](https://github.com/morhetz/gruvbox), [nightfox.nvim](https://github.com/EdenEast/nightfox.nvim), [Nord](https://github.com/nordtheme/nord), [tokyonight.nvim](https://github.com/folke/tokyonight.nvim) | MIT; tokyonight.nvim: Apache-2.0 | Colour values only; in-between shades are mixed from them. "Midnight" and "Black & White" are this repository's own. |
 | Catppuccin Mocha palette values in `starship/.config/starship.toml` | [Catppuccin](https://github.com/catppuccin) | MIT | Colour names/values only. Most of them are overridden by Matugen colours at runtime. |
 | `nvim/.config/nvim/` | [LazyVim starter](https://github.com/LazyVim/starter) | Apache-2.0 | The original `LICENSE` is kept in that directory. |
 
@@ -26,7 +26,7 @@ These came from the owner's earlier setup and the original authors were not writ
 
 ## 3. Wallpapers and images
 
-`wallpapers/` contains 31 images that are **third-party artwork** (landscapes, game, film and Linux themed) collected from the web and from other dotfiles repositories. The licences of the artworks were not stated; a licence on a collection does not cover the artists' works in it. The images from the collections were scaled down to 2560 pixels and saved again. **No rights in them are granted by this repository**, and the GPL-3.0 above does not apply to them. They belong to their respective authors.
+`wallpapers/` contains 46 images that are **third-party artwork** (landscapes, game, film, Linux themed and black-and-white) collected from the web and from other dotfiles repositories. Unless the table says otherwise, the licences of the artworks were not stated; a licence on a collection does not cover the artists' works in it. The images from the collections were scaled down to 2560 pixels and saved again. **No rights in them are granted by this repository**, and the GPL-3.0 above does not apply to them. They belong to their respective authors.
 
 | File | Found at |
 |---|---|
@@ -58,6 +58,21 @@ These came from the owner's earlier setup and the original authors were not writ
 | `linux-is-coming.png` | [linuxdotexe/nordic-wallpapers](https://github.com/linuxdotexe/nordic-wallpapers/blob/HEAD/wallpapers/linux-is-coming-4k.png), artist not recorded |
 | `snow-valley.jpg` | [JaKooLit/Wallpaper-Bank](https://github.com/JaKooLit/Wallpaper-Bank/blob/HEAD/wallpapers/Fantasy-Snow-Valley.png), artist not recorded |
 | `planets.jpg` | [D3Ext/aesthetic-wallpapers](https://github.com/D3Ext/aesthetic-wallpapers/blob/HEAD/images/colorful-planets.jpg), artist not recorded |
+| `understand.png` | [Wallhaven](https://wallhaven.cc/w/6ox1ql), artist not recorded; converted to gray |
+| `moon-penguin.png` | [Wallhaven](https://wallhaven.cc/w/763ryv), artist not recorded; converted to gray |
+| `desert-peak.jpg` | [Wallhaven](https://wallhaven.cc/w/5golj1), artist not recorded; converted to gray |
+| `moonrise-tree.jpg` | [Wallhaven](https://wallhaven.cc/w/495xd1), artist not recorded; converted to gray |
+| `star-swirl.jpg` | [Wallhaven](https://wallhaven.cc/w/gpj7mq), artist not recorded; converted to gray |
+| `contour-lines.jpg` | [Wallhaven](https://wallhaven.cc/w/x6m913), artist not recorded; converted to gray |
+| `wireframe-horizon.jpg` | [Wallhaven](https://wallhaven.cc/w/ml3jm8), artist not recorded; converted to gray |
+| `dotted-planet.png` | [Wallhaven](https://wallhaven.cc/w/mlr3x1), artist not recorded; converted to gray |
+| `rocket-launch.png` | [Wallhaven](https://wallhaven.cc/w/yjkd1k), artist not recorded; converted to gray |
+| `light-ring.png` | [Wallhaven](https://wallhaven.cc/w/l3peqp), artist not recorded; converted to gray |
+| `arch-mono.png` | [Wallhaven](https://wallhaven.cc/w/zp92gy), artist not recorded; converted to gray |
+| `focus-statue.jpg` | [Wallhaven](https://wallhaven.cc/w/1qqv39), artist not recorded; converted to gray |
+| `space-whale.png` | [Wallhaven](https://wallhaven.cc/w/rqqy5m), artist not recorded; converted to gray |
+| `circuit-board.jpg` | [Wallhaven](https://wallhaven.cc/w/01j93v), artist not recorded; converted to gray |
+| `keep-it-simple.png` | [formicasoftware/Minimalist-productivity-wallpapers](https://github.com/formicasoftware/Minimalist-productivity-wallpapers), CC0-1.0; background darkened to black |
 | `1320630.jpeg`, `linus.jpeg`, `lotr.jpg` | not recorded |
 
 Some screenshots under `assets/screenshots/` show one of these wallpapers behind the windows. The screenshots are provided to illustrate the configuration.

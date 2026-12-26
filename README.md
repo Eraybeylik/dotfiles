@@ -46,7 +46,7 @@ The two setups share one visual language, but they are built for very different 
 | Terminal | Kitty, blurred dark glass | QTerminal, Qt palette via `qt6ct` |
 | Notifications | Quickshell | dunst |
 | Lock / login | Quickshell (hyprlock as fallback), SDDM with the same terminal look | Kali's default |
-| Theme source | Six themes (`matugen/themes.json`), picked in the menu, rendered by **Matugen** | Static copy of the default theme |
+| Theme source | Seven themes (`matugen/themes.json`), picked in the menu, rendered by **Matugen** | Static copy of Midnight |
 | Install | `install.sh` (one command) | `install-kali.sh`, see [Part II](#installation-1) |
 
 **Why two stacks?** Hyprland needs a real GPU and Wayland, which a VM with no 3D acceleration cannot give. The Kali side keeps the same keybindings, colours, fonts and prompt, but swaps every piece that depends on the GPU for something that stays fast in software rendering. The measurements behind those choices are in [Part II](#terminal-qterminal).
@@ -126,7 +126,7 @@ Personal Wayland desktop: one fixed palette across every app, a Lua-configured H
 
 ## Highlights
 
-- **One theme, everywhere.** Type `>theme` in the menu and pick one: Midnight (the default), Catppuccin Mocha, Gruvbox, Nightfox, Nord or Tokyo Night. It is rendered into GTK, Qt, Kitty, Rofi, Hyprland, hyprlock, the SDDM login screen, starship, and an Obsidian snippet in one pass; Quickshell reads the same colours directly. Any wallpaper works, because wallpapers never touch the colours.
+- **One theme, everywhere.** Type `>theme` in the menu and pick one: Black & White (in use now), Midnight, Catppuccin Mocha, Gruvbox, Nightfox, Nord or Tokyo Night. It is rendered into GTK, Qt, Kitty, Rofi, Hyprland, hyprlock, the SDDM login screen, starship, and an Obsidian snippet in one pass; Quickshell reads the same colours directly. Black & White keeps soft colours in the terminal only and also turns the penguin and Neovim gray. Any wallpaper works, because wallpapers never touch the colours.
 - **Hyprland in Lua.** `hyprland.lua` / `keybinds.lua` / `programs.lua` use Hyprland's native Lua config (0.55+) instead of raw `hyprland.conf`: real variables, loops, and shared program definitions.
 - **Modern glass desktop.** Rounded windows with a thin blue-violet border and a neutral shadow, a bar of separate islands along the top, islands that grow into their panels, one set of motion curves, and a dense blurred terminal that stays readable on every wallpaper.
 - **One shell for everything.** Bar, menus, notifications, volume popup, wallpaper picker, power menu, sticky notes and lock screen are one [Quickshell](https://quickshell.org) configuration, so they share the same colours, corners and motion.
@@ -559,7 +559,7 @@ These are personal configs shared for reference. Check these before using them a
 
 ## 🌄 Wallpapers
 
-`wallpapers/` holds 31 images (about 29 MB) that the picker uses. **They are third-party artwork** (landscapes, game, film and Linux themed) collected from the web and from other dotfiles repositories; sources are listed where known. **They are not covered by this repository's licence** and no rights in them are granted: they belong to their respective authors. Some screenshots in `assets/screenshots/` show one of them in the background.
+`wallpapers/` holds 46 images (about 36 MB) that the picker uses. **They are third-party artwork** (landscapes, game, film, Linux themed and black-and-white) collected from the web and from other dotfiles repositories; sources are listed where known. **They are not covered by this repository's licence** and no rights in them are granted: they belong to their respective authors. Some screenshots in `assets/screenshots/` show one of them in the background.
 
 If you are an author and want an image credited or removed, please open an issue. If you fork this repo, replace them with your own images or ones you have the right to redistribute. Details: [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
