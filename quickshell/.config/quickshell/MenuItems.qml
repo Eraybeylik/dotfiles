@@ -270,6 +270,7 @@ Singleton {
         { key: "window", name: "Capture window", words: "screenshot", glyph: "󱂬", run: () => root.shot("active") },
         { key: "ocr", name: "Copy text", words: "ocr screenshot", glyph: "󰦨", run: () => root.run(`sleep 0.4; ${root.scripts}/ocr.sh`) },
         { key: "wallpaper", name: "Wallpaper", glyph: "󰸉", run: () => root.run("qs ipc call wallpapers toggle") },
+        { key: "network", name: "Network", words: "wifi vpn internet hostname nmtui", glyph: "󰖩", run: () => Nets.show("wifi") },
         { key: "caffeine", name: "Caffeine", words: "awake", glyph: "󰅶", on: Sys.caffeine, run: () => root.run(`${root.scripts}/caffeine.sh toggle`) },
         { key: "bar", name: "Bar", words: "hide show", glyph: "󰍜", run: () => root.run("qs ipc call bar toggle") },
         { key: "laptop", name: "Laptop screen", words: "monitor", glyph: "󰌢", run: () => root.run(`if hyprctl monitors -j | jq -e '.[] | select(.name == "eDP-1")' >/dev/null; then ${root.scripts}/lid.sh close; else ${root.scripts}/lid.sh open; fi`) },

@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import Quickshell.Networking
 import qs
 
@@ -43,8 +42,8 @@ Item {
             Layout.topMargin: 4
             text: "Networks"
             onClicked: {
-                Quickshell.execDetached(["kitty", "--title", "KittyNmtui", "sh", "-c", ". ~/.config/nmtui-colors.sh; sleep 0.1; nmtui"]);
                 root.bar.dismiss();
+                Nets.show("wifi");
             }
         }
     }

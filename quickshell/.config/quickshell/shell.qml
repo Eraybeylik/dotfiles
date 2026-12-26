@@ -9,6 +9,7 @@ ShellRoot {
     ToastPopups {}
     Wallpapers {}
     Menu {}
+    NetworkPanel {}
     Power {}
     NotesPanel {}
 }

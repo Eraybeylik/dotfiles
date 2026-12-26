@@ -331,6 +331,7 @@ The whole desktop shell lives in `quickshell/.config/quickshell/` and runs as a 
 | Workspace map | Ten workspaces and the scratchpad as small screens; type to filter, arrows to move, drag a window to another workspace |
 | Notifications | Popups grouped by app, history in the quick settings panel, do not disturb. Short toasts in the bottom corner for things like caffeine or VPN changes |
 | Quick settings | Wi-Fi, Bluetooth, night light, e-book, performance mode, caffeine (with a time limit), volume and brightness |
+| Network | Networks around, saved connections (automatic, fixed address, DNS, forget), Wi-Fi switch and the computer's name, in place of `nmtui`. Opens from the network icon or the system page of the menu |
 | Desktop clock | Large clock on the wallpaper |
 | Wallpaper picker | Slanted previews, colour filter, search, random |
 | Sticky notes | Rest the pointer in the bottom right corner. Kept in `~/.local/state/quickshell/notes.json`, outside this repository |
