@@ -207,7 +207,7 @@ Scope {
                         anchors.right: field.right
                         anchors.rightMargin: 22
                         y: field.y - height + 1 + (1 - Math.min(1, win.wave * 3)) * 40 - hop
-                        source: Qt.resolvedUrl("sprites/penguin.png")
+                        source: Theme.penguin
                         cell: Qt.size(12, 12)
                         factor: 4
                         frame: hop > 1 ? 2 : blink ? 3 : 0

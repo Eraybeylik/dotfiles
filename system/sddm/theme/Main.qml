@@ -18,7 +18,9 @@ Rectangle {
     property int userIndex: Math.max(0, userModel.lastIndex)
     readonly property string sessionName: sessions.count > sessionIndex ? sessions.itemAt(sessionIndex).name : ""
     readonly property string user: users.count > userIndex ? users.itemAt(userIndex).name : userModel.lastUser
-    readonly property color green: "#5fe3a1"
+    // The theme "mono" has no color of its own, so the penguin has none either
+    readonly property bool mono: Qt.color(config.primary).hsvSaturation === 0
+    readonly property color green: mono ? "#9ccc8f" : "#5fe3a1"
     readonly property color amber: "#e5c07b"
 
     color: config.surface
@@ -143,7 +145,7 @@ Rectangle {
             y: 84 - hop
             width: 216
             height: 216
-            source: "penguin.png"
+            source: root.mono ? "penguin-mono.png" : "penguin.png"
             sourceClipRect: Qt.rect(frame * 12, 0, 12, 12)
             smooth: false
             Timer { id: peek; interval: 1500 }
@@ -203,7 +205,7 @@ Rectangle {
             x: 32
             y: 350
             spacing: 12
-            Label { text: root.user + "@" + sddm.hostName; font.pixelSize: 21; color: root.green }
+            Label { text: root.user + "@" + sddm.hostName; font.pixelSize: 21; color: root.mono ? config.text : root.green }
             Label { text: "password:"; font.pixelSize: 21 }
             Label { text: "*".repeat(Math.min(input.text.length, 30)); font.pixelSize: 21; color: config.primary }
             Rectangle {

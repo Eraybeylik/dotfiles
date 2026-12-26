@@ -11,7 +11,7 @@ Column {
         height: 84
         PixelArt {
             y: 24
-            source: Qt.resolvedUrl("sprites/penguin.png")
+            source: Theme.penguin
             cell: Qt.size(12, 12)
             factor: 5
             frame: 3

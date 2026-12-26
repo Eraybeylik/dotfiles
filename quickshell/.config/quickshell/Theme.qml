@@ -10,6 +10,8 @@ Singleton {
 
     property var palette: ({})
     property string current: "" // id of the theme in themes.json
+    readonly property bool mono: current === "mono"
+    readonly property url penguin: Qt.resolvedUrl(mono ? "sprites/penguin-mono.png" : "sprites/penguin.png")
     function c(name: string): color {
         return palette[name]?.default.color ?? "#ff00ff";
     }

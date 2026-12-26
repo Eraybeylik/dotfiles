@@ -14,7 +14,7 @@ RowLayout {
     PixelArt {
         id: penguin
         property bool blink: false
-        source: Qt.resolvedUrl("sprites/penguin.png")
+        source: Theme.penguin
         cell: Qt.size(12, 12)
         factor: 5
         Layout.preferredWidth: width

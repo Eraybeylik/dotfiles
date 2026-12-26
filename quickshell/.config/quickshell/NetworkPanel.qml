@@ -134,7 +134,7 @@ Scope {
                         onOnlineChanged: if (online) hopping.restart()
                         anchors { right: parent.right; rightMargin: 38 }
                         y: parent.height + 7 - height - hop
-                        source: Qt.resolvedUrl("sprites/penguin.png")
+                        source: Theme.penguin
                         cell: Qt.size(12, 12)
                         factor: 5
                         frame: hop > 1 ? 2 : online ? 0 : 3

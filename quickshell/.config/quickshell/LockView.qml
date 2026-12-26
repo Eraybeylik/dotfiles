@@ -12,7 +12,7 @@ Item {
     property real reveal: 0
     property real pop: 0 // first the penguin, in the middle
     property real spread: 0 // then the terminal opens around it
-    readonly property color green: "#5fe3a1"
+    readonly property color green: Theme.mono ? Theme.c("ansi2") : "#5fe3a1"
 
     Component.onCompleted: { reveal = 1; input.forceActiveFocus(); }
     Connections {
@@ -135,7 +135,7 @@ Item {
             y: terminal.between(24, 84) - hop
             scale: view.pop
             opacity: Math.min(1, view.pop * 2)
-            source: Qt.resolvedUrl("sprites/penguin.png")
+            source: Theme.penguin
             cell: Qt.size(12, 12)
             factor: 18
             frame: view.session.leaving ? 2 : peek.running || view.session.checking || blink ? 3 : hop > 1 ? 2 : 0
@@ -197,7 +197,7 @@ Item {
             y: 420
             spacing: 12
             opacity: terminal.text
-            Label { text: view.session.user + "@" + view.session.host; font.pixelSize: 21; color: view.green }
+            Label { text: view.session.user + "@" + view.session.host; font.pixelSize: 21; color: Theme.mono ? Theme.text : view.green }
             Label { text: "password:"; font.pixelSize: 21 }
             Label { text: "*".repeat(Math.min(view.session.password.length, 30)); font.pixelSize: 21; color: Theme.primary }
             Rectangle {

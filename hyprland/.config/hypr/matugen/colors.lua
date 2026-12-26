@@ -1,136 +1,136 @@
 -- Generated from matugen/palette.json by apply-theme.sh, do not edit by hand.
 return {
 
-    ansi0 = "1d2027",
+    ansi0 = "1e1e1e",
 
-    ansi1 = "ef596f",
+    ansi1 = "ef7a85",
 
-    ansi10 = "a5e075",
+    ansi10 = "b4dca9",
 
-    ansi11 = "f0cd8a",
+    ansi11 = "eed7a6",
 
-    ansi12 = "7dc0ff",
+    ansi12 = "a9ccf2",
 
-    ansi13 = "e583ec",
+    ansi13 = "dfb6e8",
 
-    ansi14 = "4fd0da",
+    ansi14 = "9ad6d6",
 
     ansi15 = "ffffff",
 
-    ansi2 = "89ca78",
+    ansi2 = "9ccc8f",
 
-    ansi3 = "e5c07b",
+    ansi3 = "e3c68b",
 
-    ansi4 = "61afef",
+    ansi4 = "8db8e8",
 
-    ansi5 = "d55fde",
+    ansi5 = "cf9ddb",
 
-    ansi6 = "2bbac5",
+    ansi6 = "7fc4c4",
 
-    ansi7 = "d7dae0",
+    ansi7 = "d6d6d6",
 
-    ansi8 = "868e9d",
+    ansi8 = "7d7d7d",
 
-    ansi9 = "ff7a8d",
+    ansi9 = "f79aa3",
 
-    background = "111318",
+    background = "0a0a0a",
 
-    error = "ef596f",
+    error = "ef7a85",
 
-    error_container = "5c1a26",
+    error_container = "4a2228",
 
-    inverse_on_surface = "1a1d24",
+    inverse_on_surface = "161616",
 
-    inverse_primary = "1f66b8",
+    inverse_primary = "5a5a5a",
 
-    inverse_surface = "e6e8ee",
+    inverse_surface = "ededed",
 
-    on_background = "e6e8ee",
+    on_background = "ededed",
 
-    on_error = "2a060c",
+    on_error = "1f0a0c",
 
-    on_error_container = "ffd9de",
+    on_error_container = "fbd5d9",
 
-    on_primary = "06101f",
+    on_primary = "0a0a0a",
 
-    on_primary_container = "cfe3ff",
+    on_primary_container = "f5f5f5",
 
-    on_primary_fixed = "06101f",
+    on_primary_fixed = "0a0a0a",
 
-    on_primary_fixed_variant = "16345c",
+    on_primary_fixed_variant = "333333",
 
-    on_secondary = "04191b",
+    on_secondary = "0a0a0a",
 
-    on_secondary_container = "c4f0f4",
+    on_secondary_container = "e6e6e6",
 
-    on_secondary_fixed = "04191b",
+    on_secondary_fixed = "0a0a0a",
 
-    on_secondary_fixed_variant = "12383c",
+    on_secondary_fixed_variant = "2b2b2b",
 
-    on_surface = "e6e8ee",
+    on_surface = "ededed",
 
-    on_surface_variant = "b4bac6",
+    on_surface_variant = "a3a3a3",
 
-    on_tertiary = "120b2e",
+    on_tertiary = "0a0a0a",
 
-    on_tertiary_container = "dcd6ff",
+    on_tertiary_container = "dcdcdc",
 
-    on_tertiary_fixed = "120b2e",
+    on_tertiary_fixed = "0a0a0a",
 
-    on_tertiary_fixed_variant = "2c2659",
+    on_tertiary_fixed_variant = "262626",
 
-    outline = "868e9d",
+    outline = "7d7d7d",
 
-    outline_variant = "2f3541",
+    outline_variant = "2b2b2b",
 
-    primary = "4d9fff",
+    primary = "f5f5f5",
 
-    primary_container = "16345c",
+    primary_container = "333333",
 
-    primary_fixed = "4d9fff",
+    primary_fixed = "f5f5f5",
 
-    primary_fixed_dim = "3d86dc",
+    primary_fixed_dim = "cfcfcf",
 
     scrim = "000000",
 
-    secondary = "2bbac5",
+    secondary = "c4c4c4",
 
-    secondary_container = "12383c",
+    secondary_container = "2b2b2b",
 
-    secondary_fixed = "2bbac5",
+    secondary_fixed = "c4c4c4",
 
-    secondary_fixed_dim = "239aa3",
+    secondary_fixed_dim = "a3a3a3",
 
     shadow = "000000",
 
-    source_color = "4d9fff",
+    source_color = "f5f5f5",
 
-    surface = "111318",
+    surface = "0a0a0a",
 
-    surface_bright = "2e333d",
+    surface_bright = "333333",
 
-    surface_container = "1a1d24",
+    surface_container = "161616",
 
-    surface_container_high = "21252d",
+    surface_container_high = "1e1e1e",
 
-    surface_container_highest = "2a2f39",
+    surface_container_highest = "282828",
 
-    surface_container_low = "15181e",
+    surface_container_low = "101010",
 
-    surface_container_lowest = "0b0d10",
+    surface_container_lowest = "000000",
 
-    surface_dim = "0d0f13",
+    surface_dim = "060606",
 
-    surface_tint = "4d9fff",
+    surface_tint = "f5f5f5",
 
-    surface_variant = "2a2f39",
+    surface_variant = "282828",
 
-    tertiary = "8b7cf6",
+    tertiary = "8f8f8f",
 
-    tertiary_container = "2c2659",
+    tertiary_container = "262626",
 
-    tertiary_fixed = "8b7cf6",
+    tertiary_fixed = "8f8f8f",
 
-    tertiary_fixed_dim = "7466d6",
+    tertiary_fixed_dim = "7a7a7a",
 
 }
